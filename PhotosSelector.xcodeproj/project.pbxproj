@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		7CD377081D3D063A00BBFEA7 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377071D3D063A00BBFEA7 /* main.m */; };
-		7CD3770B1D3D063A00BBFEA7 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD3770A1D3D063A00BBFEA7 /* AppDelegate.m */; };
+		7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */; };
 		7CD3770D1D3D063A00BBFEA7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */; };
 		7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3770E1D3D063A00BBFEA7 /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
@@ -16,8 +16,8 @@
 /* Begin PBXFileReference section */
 		7CD377031D3D063A00BBFEA7 /* PhotosSelector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotosSelector.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7CD377071D3D063A00BBFEA7 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		7CD377091D3D063A00BBFEA7 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
-		7CD3770A1D3D063A00BBFEA7 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TFSAppDelegate.h; sourceTree = "<group>"; };
+		7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TFSAppDelegate.m; sourceTree = "<group>"; };
 		7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7CD3770F1D3D063A00BBFEA7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		7CD377111D3D063A00BBFEA7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -53,8 +53,8 @@
 		7CD377051D3D063A00BBFEA7 /* PhotosSelector */ = {
 			isa = PBXGroup;
 			children = (
-				7CD377091D3D063A00BBFEA7 /* AppDelegate.h */,
-				7CD3770A1D3D063A00BBFEA7 /* AppDelegate.m */,
+				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
+				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
 				7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */,
 				7CD3770E1D3D063A00BBFEA7 /* LaunchScreen.storyboard */,
 				7CD377111D3D063A00BBFEA7 /* Info.plist */,
@@ -140,7 +140,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7CD3770B1D3D063A00BBFEA7 /* AppDelegate.m in Sources */,
+				7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -6,13 +6,13 @@
 //  Copyright © 2016 TunaFishSandwich. All rights reserved.
 //
 
-#import "AppDelegate.h"
+#import "TFSAppDelegate.h"
 
-@interface AppDelegate ()
+@interface TFSAppDelegate ()
 
 @end
 
-@implementation AppDelegate
+@implementation TFSAppDelegate
 
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
