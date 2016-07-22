@@ -7,13 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
+		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
 		7CD377081D3D063A00BBFEA7 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377071D3D063A00BBFEA7 /* main.m */; };
 		7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */; };
 		7CD3770D1D3D063A00BBFEA7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */; };
 		7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3770E1D3D063A00BBFEA7 /* LaunchScreen.storyboard */; };
+		7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377181D3D093600BBFEA7 /* TFSPhotoSourceViewController.m */; };
+		7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD3771B1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m */; };
+		7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3771C1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib */; };
+		7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */; };
+		7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
+		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
+		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
 		7CD377031D3D063A00BBFEA7 /* PhotosSelector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotosSelector.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7CD377071D3D063A00BBFEA7 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TFSAppDelegate.h; sourceTree = "<group>"; };
@@ -21,6 +31,14 @@
 		7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7CD3770F1D3D063A00BBFEA7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		7CD377111D3D063A00BBFEA7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSourceViewController.h; sourceTree = "<group>"; };
+		7CD377181D3D093600BBFEA7 /* TFSPhotoSourceViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSourceViewController.m; sourceTree = "<group>"; };
+		7CD3771A1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectGridViewController.h; sourceTree = "<group>"; };
+		7CD3771B1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectGridViewController.m; sourceTree = "<group>"; };
+		7CD3771C1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectGridViewController.xib; sourceTree = "<group>"; };
+		7CD3771F1D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSelectGridViewController.h; sourceTree = "<group>"; };
+		7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSelectGridViewController.m; sourceTree = "<group>"; };
+		7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSPhotoSelectGridViewController.xib; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,6 +73,17 @@
 			children = (
 				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
 				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
+				7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */,
+				7CD377181D3D093600BBFEA7 /* TFSPhotoSourceViewController.m */,
+				7CD3771A1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.h */,
+				7CD3771B1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m */,
+				7CD3771C1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib */,
+				7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */,
+				7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */,
+				7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */,
+				7CD3771F1D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.h */,
+				7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */,
+				7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */,
 				7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */,
 				7CD3770E1D3D063A00BBFEA7 /* LaunchScreen.storyboard */,
 				7CD377111D3D063A00BBFEA7 /* Info.plist */,
@@ -128,7 +157,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
+				7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */,
 				7CD3770D1D3D063A00BBFEA7 /* Assets.xcassets in Resources */,
+				7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */,
 				7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -141,7 +173,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */,
+				7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */,
+				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
+				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
+				7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -248,6 +284,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.3;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -259,6 +296,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.3;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -284,6 +322,7 @@
 				7CD377161D3D063A00BBFEA7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};

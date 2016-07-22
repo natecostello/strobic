@@ -7,6 +7,7 @@
 //
 
 #import "TFSAppDelegate.h"
+#import "TFSPhotoSourceViewController.h"
 
 @interface TFSAppDelegate ()
 
@@ -15,12 +16,34 @@
 @implementation TFSAppDelegate
 
 
+/*
+ // Will be required for implementing persistance
+ - (BOOL)application:(UIApplication *)application willFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+ {
+ self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+ self.window.backgroundColor = [UIColor whiteColor];
+ return YES;
+ }
+ 
+ */
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    // TODO: Implement Persistance: migrate the window set up to willFinishLaunching...
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    // Override point for customization after application launch.
-    // TODO: Substitute UIViewController with your own subclass.
-    self.window.rootViewController = [[UIViewController alloc] init];
     self.window.backgroundColor = [UIColor whiteColor];
+    
+    // Override point for customization after application launch.
+    TFSPhotoSourceViewController *photoSourceViewController = [[TFSPhotoSourceViewController alloc] init];
+    
+    // Create an instance of a UINavigationController
+    // It's stack only contains photoSourceViewController
+    UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:photoSourceViewController];
+    
+    // TODO: Implement Persistance: Give the navigation controller a restoration identifier
+    // that is the same name as the class
+    
+    // Place the navigation controller's view in the the window hierarchy
+    self.window.rootViewController = navController;
+    
     [self.window makeKeyAndVisible];
     return YES;
 }
