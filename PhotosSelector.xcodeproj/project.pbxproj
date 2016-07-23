@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
+		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
 		7CD377081D3D063A00BBFEA7 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377071D3D063A00BBFEA7 /* main.m */; };
@@ -21,6 +23,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
+		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
+		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
+		7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UICollectionView+Convenience.m"; sourceTree = "<group>"; };
 		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
@@ -84,6 +90,10 @@
 				7CD3771F1D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.h */,
 				7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */,
 				7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */,
+				7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */,
+				7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */,
+				7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */,
+				7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */,
 				7CD3770C1D3D063A00BBFEA7 /* Assets.xcassets */,
 				7CD3770E1D3D063A00BBFEA7 /* LaunchScreen.storyboard */,
 				7CD377111D3D063A00BBFEA7 /* Info.plist */,
@@ -175,8 +185,10 @@
 				7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */,
 				7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */,
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
+				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
+				7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */,
 				7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -284,7 +296,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -296,7 +308,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
 				PRODUCT_NAME = "$(TARGET_NAME)";

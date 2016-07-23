@@ -159,9 +159,17 @@ static int favoritesRow = 3;
     // TODO: I'm thinking that I should break out bursts from the other sections since that results in different behavior than all other smart albums
     if (indexPath.section == smartAlbumIndex && indexPath.row == burstRow)
     {
-        PHFetchResult *burstFetchResult = self.sectionFetchResults[indexPath.section][indexPath.row];
+        //PHFetchResult *burstFetchResult = self.sectionFetchResults[indexPath.section][indexPath.row];
+        PHFetchResult *burstFetchResult = nil;
         TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
+        
+        PHAssetCollection *burstCollection = nil;
+        NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
+        burstCollection = fetchResult[indexPath.row][0];
+        burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:nil];
         burstSelectGVC.burstFetchResult = burstFetchResult;
+        burstSelectGVC.burstCollection = burstCollection;
+        
         [self.navigationController pushViewController:burstSelectGVC animated:YES];
         //TODO: Set up burst select grid view controller
     
