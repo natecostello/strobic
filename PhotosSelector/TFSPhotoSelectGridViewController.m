@@ -7,14 +7,60 @@
 //
 
 #import "TFSPhotoSelectGridViewController.h"
+#import "TFSPhotoSelectCollectionViewCell.h"
+#import "NSIndexSet+Convenience.h"
+#import "UICollectionView+Convenience.h"
 
-@interface TFSPhotoSelectGridViewController ()
+@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver>
+
+@property (nonatomic, strong) PHCachingImageManager *imageManager;
+@property CGRect previousPreheatRect;
+@property (nonatomic, strong) NSMutableArray *selectedPHAssets;
 
 @end
 
 @implementation TFSPhotoSelectGridViewController
 
-static NSString * const reuseIdentifier = @"Cell";
+static NSString * const reuseIdentifier = @"PhotoSelectCell";
+static CGSize assetGridThumbnailSize;
+
+#pragma mark - ViewController
+
+
+// This is the designated initializer
+- (instancetype)init
+{
+    self = [super initWithNibName:@"TFSPhotoSelectGridViewController" bundle:nil];
+    
+    if (self)
+    {
+        self.imageManager = [[PHCachingImageManager alloc] init];
+        
+        
+        self.selectedPHAssets = [[NSMutableArray alloc] init];
+    }
+    
+    return self;
+}
+
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
+{
+    NSAssert(NO, @"Initialize with -init");
+    return nil;
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    // Determine the size of the thumbnails to request from the PHCachingImageManager
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
+    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    
+    NSLog(@"In view will appear (TFSPhotoSelectGVC");
+    NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
+    
+    //TODO: select all assets
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -22,10 +68,27 @@ static NSString * const reuseIdentifier = @"Cell";
     // Uncomment the following line to preserve selection between presentations
     // self.clearsSelectionOnViewWillAppear = NO;
     
-    // Register cell classes
-    [self.collectionView registerClass:[UICollectionViewCell class] forCellWithReuseIdentifier:reuseIdentifier];
+    
+    //Load the cell Nib file
+    UINib *nib = [UINib nibWithNibName:@"TFSPhotoSelectCollectionViewCell" bundle:nil];
+    
+    //Register the cell
+    [self.collectionView registerNib:nib forCellWithReuseIdentifier:reuseIdentifier];
     
     // Do any additional setup after loading the view.
+    self.collectionView.allowsMultipleSelection = YES;
+    
+    // Select all cells by default
+    long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
+    for (int i = 0; i < cellCount; i++)
+    {
+        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:i inSection:0];
+        NSLog(@"Initial Default Selection in viewDidLoad, indexPath index= %ld, item= %ld", (long)indexPath.section, (long)indexPath.item);
+        [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
+        [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
+    }
+    
+    
 }
 
 - (void)didReceiveMemoryWarning {
@@ -46,39 +109,95 @@ static NSString * const reuseIdentifier = @"Cell";
 #pragma mark <UICollectionViewDataSource>
 
 - (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
-#warning Incomplete implementation, return the number of sections
-    return 0;
+    return 1;
 }
 
 
 - (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
-#warning Incomplete implementation, return the number of items
-    return 0;
+    return self.assetsFetchResults.count;
 }
 
+
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
-    UICollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
+    TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
     // Configure the cell
+    PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    cell.representedAssetIdentifier = asset.localIdentifier;
+    
+    // Request an image for the asset from the PHCachingImageManager.
+    [self.imageManager requestImageForAsset:asset
+                                 targetSize:assetGridThumbnailSize
+                                contentMode:PHImageContentModeAspectFill
+                                    options:nil
+                              resultHandler:^(UIImage *result, NSDictionary *info) {
+                                  // Set the cell's thumbnail image if it's still showing the same asset.
+                                  if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
+                                      cell.thumbnailImage.image = result;
+                                  }
+                              }];
+    
     
     return cell;
 }
 
+
 #pragma mark <UICollectionViewDelegate>
 
-/*
+// Uncomment this method to specify if the specified item should be selected
+- (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    NSLog(@"In shouldSelectItemAtIndexPath (TFSPhotoSelectGVC");
+    return YES;
+}
+
+- (BOOL)collectionView:(UICollectionView *)collectionView shouldDeselectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    NSLog(@"In shouldDeelectItemAtIndexPath (TFSPhotoSelectGVC");
+    return YES;
+}
+
+
+- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    [self.selectedPHAssets addObject:asset];
+    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
+    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
+    for (PHAsset *asset in self.selectedPHAssets)
+    {
+        NSLog(@"Selected Asset date : %f", [asset.creationDate timeIntervalSince1970]);
+    }
+}
+
+- (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    [self.selectedPHAssets removeObject:asset];
+    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
+    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
+    
+}
+
+
 // Uncomment this method to specify if the specified item should be highlighted during tracking
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldHighlightItemAtIndexPath:(NSIndexPath *)indexPath {
 	return YES;
 }
-*/
 
-/*
-// Uncomment this method to specify if the specified item should be selected
-- (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath {
-    return YES;
+- (void)collectionView:(UICollectionView *)collectionView didHighlightItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //UICollectionViewCell *cell = [self collectionView:collectionView cellForItemAtIndexPath:indexPath];
+    //cell.backgroundColor = [UIColor blueColor];
 }
-*/
+
+- (void)collectionView:(UICollectionView *)collectionView didUnhighlightItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //UICollectionViewCell *cell = [self collectionView:collectionView cellForItemAtIndexPath:indexPath];
+    //cell.backgroundColor = [UIColor clearColor];
+    
+}
+
 
 /*
 // Uncomment these methods to specify if an action menu should be displayed for the specified item, and react to actions performed on the item
@@ -94,5 +213,101 @@ static NSString * const reuseIdentifier = @"Cell";
 	
 }
 */
+
+#pragma mark - Asset Caching
+
+- (void)resetCachedAssets {
+    [self.imageManager stopCachingImagesForAllAssets];
+    self.previousPreheatRect = CGRectZero;
+}
+
+- (void)updateCachedAssets {
+    BOOL isViewVisible = [self isViewLoaded] && [[self view] window] != nil;
+    if (!isViewVisible) { return; }
+    
+    // The preheat window is twice the height of the visible rect.
+    CGRect preheatRect = self.collectionView.bounds;
+    preheatRect = CGRectInset(preheatRect, 0.0f, -0.5f * CGRectGetHeight(preheatRect));
+    
+    /*
+     Check if the collection view is showing an area that is significantly
+     different to the last preheated area.
+     */
+    CGFloat delta = ABS(CGRectGetMidY(preheatRect) - CGRectGetMidY(self.previousPreheatRect));
+    if (delta > CGRectGetHeight(self.collectionView.bounds) / 3.0f) {
+        
+        // Compute the assets to start caching and to stop caching.
+        NSMutableArray *addedIndexPaths = [NSMutableArray array];
+        NSMutableArray *removedIndexPaths = [NSMutableArray array];
+        
+        [self computeDifferenceBetweenRect:self.previousPreheatRect andRect:preheatRect removedHandler:^(CGRect removedRect) {
+            NSArray *indexPaths = [self.collectionView aapl_indexPathsForElementsInRect:removedRect];
+            [removedIndexPaths addObjectsFromArray:indexPaths];
+        } addedHandler:^(CGRect addedRect) {
+            NSArray *indexPaths = [self.collectionView aapl_indexPathsForElementsInRect:addedRect];
+            [addedIndexPaths addObjectsFromArray:indexPaths];
+        }];
+        
+        NSArray *assetsToStartCaching = [self assetsAtIndexPaths:addedIndexPaths];
+        NSArray *assetsToStopCaching = [self assetsAtIndexPaths:removedIndexPaths];
+        
+        // Update the assets the PHCachingImageManager is caching.
+        [self.imageManager startCachingImagesForAssets:assetsToStartCaching
+                                            targetSize:assetGridThumbnailSize
+                                           contentMode:PHImageContentModeAspectFill
+                                               options:nil];
+        [self.imageManager stopCachingImagesForAssets:assetsToStopCaching
+                                           targetSize:assetGridThumbnailSize
+                                          contentMode:PHImageContentModeAspectFill
+                                              options:nil];
+        
+        // Store the preheat rect to compare against in the future.
+        self.previousPreheatRect = preheatRect;
+    }
+}
+
+- (void)computeDifferenceBetweenRect:(CGRect)oldRect andRect:(CGRect)newRect removedHandler:(void (^)(CGRect removedRect))removedHandler addedHandler:(void (^)(CGRect addedRect))addedHandler {
+    if (CGRectIntersectsRect(newRect, oldRect)) {
+        CGFloat oldMaxY = CGRectGetMaxY(oldRect);
+        CGFloat oldMinY = CGRectGetMinY(oldRect);
+        CGFloat newMaxY = CGRectGetMaxY(newRect);
+        CGFloat newMinY = CGRectGetMinY(newRect);
+        
+        if (newMaxY > oldMaxY) {
+            CGRect rectToAdd = CGRectMake(newRect.origin.x, oldMaxY, newRect.size.width, (newMaxY - oldMaxY));
+            addedHandler(rectToAdd);
+        }
+        
+        if (oldMinY > newMinY) {
+            CGRect rectToAdd = CGRectMake(newRect.origin.x, newMinY, newRect.size.width, (oldMinY - newMinY));
+            addedHandler(rectToAdd);
+        }
+        
+        if (newMaxY < oldMaxY) {
+            CGRect rectToRemove = CGRectMake(newRect.origin.x, newMaxY, newRect.size.width, (oldMaxY - newMaxY));
+            removedHandler(rectToRemove);
+        }
+        
+        if (oldMinY < newMinY) {
+            CGRect rectToRemove = CGRectMake(newRect.origin.x, oldMinY, newRect.size.width, (newMinY - oldMinY));
+            removedHandler(rectToRemove);
+        }
+    } else {
+        addedHandler(newRect);
+        removedHandler(oldRect);
+    }
+}
+
+- (NSArray *)assetsAtIndexPaths:(NSArray *)indexPaths {
+    if (indexPaths.count == 0) { return nil; }
+    
+    NSMutableArray *assets = [NSMutableArray arrayWithCapacity:indexPaths.count];
+    for (NSIndexPath *indexPath in indexPaths) {
+        PHAsset *asset = self.assetsFetchResults[indexPath.item];
+        [assets addObject:asset];
+    }
+    
+    return assets;
+}
 
 @end

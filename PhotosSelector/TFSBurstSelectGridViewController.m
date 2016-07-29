@@ -8,6 +8,7 @@
 
 #import "TFSBurstSelectGridViewController.h"
 #import "TFSBurstSelectCollectionViewCell.h"
+#import "TFSPhotoSelectGridViewController.h"
 #import "NSIndexSet+Convenience.h"
 #import "UICollectionView+Convenience.h"
 
@@ -25,14 +26,13 @@
 @implementation TFSBurstSelectGridViewController
 
 static NSString * const reuseIdentifier = @"BurstSelectCell";
-static CGSize AssetGridThumbnailSize;
+static CGSize assetGridThumbnailSize;
 
 #pragma mark - ViewController
 
 // This is the designated initializer
 - (instancetype)init
 {
-    NSLog(@"About to call super initWithNibName...");
     self = [super initWithNibName:@"TFSBurstSelectGridViewController" bundle:nil];
     
     if (self)
@@ -58,9 +58,9 @@ static CGSize AssetGridThumbnailSize;
     // Determine the size of the thumbnails to request from the PHCachingImageManager
     CGFloat scale = [UIScreen mainScreen].scale;
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    AssetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
     
-    NSLog(@"In view will appear");
+    NSLog(@"In view will appear (TFSBurstSelectGVC");
     NSLog(@"Number of bursts: %lu", (unsigned long)self.burstFetchResult.count);
     
 }
@@ -126,7 +126,7 @@ static CGSize AssetGridThumbnailSize;
     
     // Request an image for the asset from the PHCachingImageManager.
     [self.imageManager requestImageForAsset:asset
-                                 targetSize:AssetGridThumbnailSize
+                                 targetSize:assetGridThumbnailSize
                                 contentMode:PHImageContentModeAspectFill
                                     options:nil
                               resultHandler:^(UIImage *result, NSDictionary *info) {
@@ -136,6 +136,26 @@ static CGSize AssetGridThumbnailSize;
                                   }
                               }];
     return cell;
+}
+
+
+-(void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    
+    PHFetchOptions *options = [[PHFetchOptions alloc] init];
+    options.includeAllBurstAssets = YES;
+    options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+    
+    PHAsset *asset = self.burstFetchResult[indexPath.item];
+    
+    PHFetchResult *selectedBurstFetch = [PHAsset fetchAssetsWithBurstIdentifier:asset.burstIdentifier options:options];
+    
+    TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+    
+    photoSelectGVC.assetsFetchResults = selectedBurstFetch;
+    
+    [self.navigationController pushViewController:photoSelectGVC animated:YES];
+    
 }
 
 #pragma mark <UICollectionViewDelegate>
@@ -208,11 +228,11 @@ static CGSize AssetGridThumbnailSize;
         
         // Update the assets the PHCachingImageManager is caching.
         [self.imageManager startCachingImagesForAssets:assetsToStartCaching
-                                            targetSize:AssetGridThumbnailSize
+                                            targetSize:assetGridThumbnailSize
                                            contentMode:PHImageContentModeAspectFill
                                                options:nil];
         [self.imageManager stopCachingImagesForAssets:assetsToStopCaching
-                                           targetSize:AssetGridThumbnailSize
+                                           targetSize:assetGridThumbnailSize
                                           contentMode:PHImageContentModeAspectFill
                                               options:nil];
         

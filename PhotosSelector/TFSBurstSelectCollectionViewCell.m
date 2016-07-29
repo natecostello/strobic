@@ -8,6 +8,7 @@
 
 #import "TFSBurstSelectCollectionViewCell.h"
 
+
 @implementation TFSBurstSelectCollectionViewCell
 
 - (void)awakeFromNib {
