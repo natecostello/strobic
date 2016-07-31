@@ -1,0 +1,19 @@
+/*
+A Core Image kernel routine that computes a multiply effect.
+*/
+
+kernel vec4 _multiplyImages(__sample srcImg, __sample multiplier)
+{
+vec4 pix;
+vec4 multvec;
+
+pix = srcImg;
+multvec = multiplier;
+
+pix.r = pix.r * multvec.r;
+pix.g = pix.g * multvec.g;
+pix.b = pix.b * multvec.b;
+pix.a = 1.0;
+
+return pix;
+}

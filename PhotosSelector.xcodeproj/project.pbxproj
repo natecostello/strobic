@@ -12,6 +12,25 @@
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
 		7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C89D66C1D4D9695000B5247 /* opencv2.framework */; };
+		7C89D6751D4E5DC4000B5247 /* UIImage+Rotate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */; };
+		7C89D6761D4E5DC4000B5247 /* UIImage+OpenCV.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6721D4E5DC4000B5247 /* UIImage+OpenCV.mm */; };
+		7C89D6771D4E5DC4000B5247 /* CIImage+OpenCV.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6741D4E5DC4000B5247 /* CIImage+OpenCV.mm */; };
+		7C89D6951D4E5E02000B5247 /* CVWrapper.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6791D4E5E02000B5247 /* CVWrapper.mm */; };
+		7C89D6961D4E5E02000B5247 /* TSUtility.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D67B1D4E5E02000B5247 /* TSUtility.mm */; };
+		7C89D6971D4E5E02000B5247 /* TSImageCorners.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D67D1D4E5E02000B5247 /* TSImageCorners.m */; };
+		7C89D6981D4E5E02000B5247 /* TSHomography.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D67F1D4E5E02000B5247 /* TSHomography.m */; };
+		7C89D6991D4E5E02000B5247 /* TSTranslationMatrix.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6811D4E5E02000B5247 /* TSTranslationMatrix.m */; };
+		7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6831D4E5E02000B5247 /* TSSize.m */; };
+		7C89D69B1D4E5E02000B5247 /* stamping.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6841D4E5E02000B5247 /* stamping.cpp */; };
+		7C89D69C1D4E5E02000B5247 /* stitching.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6861D4E5E02000B5247 /* stitching.cpp */; };
+		7C89D69D1D4E5E02000B5247 /* multiplyImages.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D6881D4E5E02000B5247 /* multiplyImages.cikernel */; };
+		7C89D69E1D4E5E02000B5247 /* TSMultiplyImagesFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D68A1D4E5E02000B5247 /* TSMultiplyImagesFilter.m */; };
+		7C89D69F1D4E5E02000B5247 /* countNonBlack.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D68B1D4E5E02000B5247 /* countNonBlack.cikernel */; };
+		7C89D6A01D4E5E02000B5247 /* TSCountNonBlackFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */; };
+		7C89D6A11D4E5E02000B5247 /* maxDifference.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D68E1D4E5E02000B5247 /* maxDifference.cikernel */; };
+		7C89D6A21D4E5E02000B5247 /* TSMaxDifferenceFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6901D4E5E02000B5247 /* TSMaxDifferenceFilter.m */; };
+		7C89D6A31D4E5E02000B5247 /* addImages.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D6911D4E5E02000B5247 /* addImages.cikernel */; };
+		7C89D6A41D4E5E02000B5247 /* TSAddImagesFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6931D4E5E02000B5247 /* TSAddImagesFilter.m */; };
 		7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */; };
 		7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */; };
 		7CD377081D3D063A00BBFEA7 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377071D3D063A00BBFEA7 /* main.m */; };
@@ -34,6 +53,41 @@
 		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
 		7C89D66C1D4D9695000B5247 /* opencv2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = opencv2.framework; sourceTree = "<group>"; };
+		7C89D66F1D4E5DC4000B5247 /* UIImage+Rotate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImage+Rotate.h"; sourceTree = "<group>"; };
+		7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIImage+Rotate.m"; sourceTree = "<group>"; };
+		7C89D6711D4E5DC4000B5247 /* UIImage+OpenCV.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImage+OpenCV.h"; sourceTree = "<group>"; };
+		7C89D6721D4E5DC4000B5247 /* UIImage+OpenCV.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = "UIImage+OpenCV.mm"; sourceTree = "<group>"; };
+		7C89D6731D4E5DC4000B5247 /* CIImage+OpenCV.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "CIImage+OpenCV.h"; sourceTree = "<group>"; };
+		7C89D6741D4E5DC4000B5247 /* CIImage+OpenCV.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = "CIImage+OpenCV.mm"; sourceTree = "<group>"; };
+		7C89D6781D4E5E02000B5247 /* CVWrapper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CVWrapper.h; sourceTree = "<group>"; };
+		7C89D6791D4E5E02000B5247 /* CVWrapper.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = CVWrapper.mm; sourceTree = "<group>"; };
+		7C89D67A1D4E5E02000B5247 /* TSUtility.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSUtility.h; sourceTree = "<group>"; };
+		7C89D67B1D4E5E02000B5247 /* TSUtility.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TSUtility.mm; sourceTree = "<group>"; };
+		7C89D67C1D4E5E02000B5247 /* TSImageCorners.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSImageCorners.h; sourceTree = "<group>"; };
+		7C89D67D1D4E5E02000B5247 /* TSImageCorners.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSImageCorners.m; sourceTree = "<group>"; };
+		7C89D67E1D4E5E02000B5247 /* TSHomography.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSHomography.h; sourceTree = "<group>"; };
+		7C89D67F1D4E5E02000B5247 /* TSHomography.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSHomography.m; sourceTree = "<group>"; };
+		7C89D6801D4E5E02000B5247 /* TSTranslationMatrix.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSTranslationMatrix.h; sourceTree = "<group>"; };
+		7C89D6811D4E5E02000B5247 /* TSTranslationMatrix.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSTranslationMatrix.m; sourceTree = "<group>"; };
+		7C89D6821D4E5E02000B5247 /* TSSize.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSSize.h; sourceTree = "<group>"; };
+		7C89D6831D4E5E02000B5247 /* TSSize.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSSize.m; sourceTree = "<group>"; };
+		7C89D6841D4E5E02000B5247 /* stamping.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = stamping.cpp; sourceTree = "<group>"; };
+		7C89D6851D4E5E02000B5247 /* stamping.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = stamping.hpp; sourceTree = "<group>"; };
+		7C89D6861D4E5E02000B5247 /* stitching.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = stitching.cpp; sourceTree = "<group>"; };
+		7C89D6871D4E5E02000B5247 /* stitching.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = stitching.h; sourceTree = "<group>"; };
+		7C89D6881D4E5E02000B5247 /* multiplyImages.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = multiplyImages.cikernel; sourceTree = "<group>"; };
+		7C89D6891D4E5E02000B5247 /* TSMultiplyImagesFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSMultiplyImagesFilter.h; sourceTree = "<group>"; };
+		7C89D68A1D4E5E02000B5247 /* TSMultiplyImagesFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMultiplyImagesFilter.m; sourceTree = "<group>"; };
+		7C89D68B1D4E5E02000B5247 /* countNonBlack.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = countNonBlack.cikernel; sourceTree = "<group>"; };
+		7C89D68C1D4E5E02000B5247 /* TSCountNonBlackFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSCountNonBlackFilter.h; sourceTree = "<group>"; };
+		7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSCountNonBlackFilter.m; sourceTree = "<group>"; };
+		7C89D68E1D4E5E02000B5247 /* maxDifference.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = maxDifference.cikernel; sourceTree = "<group>"; };
+		7C89D68F1D4E5E02000B5247 /* TSMaxDifferenceFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSMaxDifferenceFilter.h; sourceTree = "<group>"; };
+		7C89D6901D4E5E02000B5247 /* TSMaxDifferenceFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMaxDifferenceFilter.m; sourceTree = "<group>"; };
+		7C89D6911D4E5E02000B5247 /* addImages.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = addImages.cikernel; sourceTree = "<group>"; };
+		7C89D6921D4E5E02000B5247 /* TSAddImagesFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSAddImagesFilter.h; sourceTree = "<group>"; };
+		7C89D6931D4E5E02000B5247 /* TSAddImagesFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSAddImagesFilter.m; sourceTree = "<group>"; };
+		7C89D6941D4E5E02000B5247 /* SwiftStitch-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "SwiftStitch-Bridging-Header.h"; sourceTree = "<group>"; };
 		7C929F8B1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSPhotoSelectCollectionViewCell.xib; sourceTree = "<group>"; };
@@ -69,6 +123,36 @@
 		7C89D66A1D4D94C3000B5247 /* BackEnd */ = {
 			isa = PBXGroup;
 			children = (
+				7C89D6781D4E5E02000B5247 /* CVWrapper.h */,
+				7C89D6791D4E5E02000B5247 /* CVWrapper.mm */,
+				7C89D67A1D4E5E02000B5247 /* TSUtility.h */,
+				7C89D67B1D4E5E02000B5247 /* TSUtility.mm */,
+				7C89D67C1D4E5E02000B5247 /* TSImageCorners.h */,
+				7C89D67D1D4E5E02000B5247 /* TSImageCorners.m */,
+				7C89D67E1D4E5E02000B5247 /* TSHomography.h */,
+				7C89D67F1D4E5E02000B5247 /* TSHomography.m */,
+				7C89D6801D4E5E02000B5247 /* TSTranslationMatrix.h */,
+				7C89D6811D4E5E02000B5247 /* TSTranslationMatrix.m */,
+				7C89D6821D4E5E02000B5247 /* TSSize.h */,
+				7C89D6831D4E5E02000B5247 /* TSSize.m */,
+				7C89D6841D4E5E02000B5247 /* stamping.cpp */,
+				7C89D6851D4E5E02000B5247 /* stamping.hpp */,
+				7C89D6861D4E5E02000B5247 /* stitching.cpp */,
+				7C89D6871D4E5E02000B5247 /* stitching.h */,
+				7C89D6881D4E5E02000B5247 /* multiplyImages.cikernel */,
+				7C89D6891D4E5E02000B5247 /* TSMultiplyImagesFilter.h */,
+				7C89D68A1D4E5E02000B5247 /* TSMultiplyImagesFilter.m */,
+				7C89D68B1D4E5E02000B5247 /* countNonBlack.cikernel */,
+				7C89D68C1D4E5E02000B5247 /* TSCountNonBlackFilter.h */,
+				7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */,
+				7C89D68E1D4E5E02000B5247 /* maxDifference.cikernel */,
+				7C89D68F1D4E5E02000B5247 /* TSMaxDifferenceFilter.h */,
+				7C89D6901D4E5E02000B5247 /* TSMaxDifferenceFilter.m */,
+				7C89D6911D4E5E02000B5247 /* addImages.cikernel */,
+				7C89D6921D4E5E02000B5247 /* TSAddImagesFilter.h */,
+				7C89D6931D4E5E02000B5247 /* TSAddImagesFilter.m */,
+				7C89D6941D4E5E02000B5247 /* SwiftStitch-Bridging-Header.h */,
+				7C89D66E1D4E5DA9000B5247 /* Convienence */,
 			);
 			name = BackEnd;
 			sourceTree = "<group>";
@@ -98,6 +182,19 @@
 				7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */,
 			);
 			name = FrontEnd;
+			sourceTree = "<group>";
+		};
+		7C89D66E1D4E5DA9000B5247 /* Convienence */ = {
+			isa = PBXGroup;
+			children = (
+				7C89D66F1D4E5DC4000B5247 /* UIImage+Rotate.h */,
+				7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */,
+				7C89D6711D4E5DC4000B5247 /* UIImage+OpenCV.h */,
+				7C89D6721D4E5DC4000B5247 /* UIImage+OpenCV.mm */,
+				7C89D6731D4E5DC4000B5247 /* CIImage+OpenCV.h */,
+				7C89D6741D4E5DC4000B5247 /* CIImage+OpenCV.mm */,
+			);
+			name = Convienence;
 			sourceTree = "<group>";
 		};
 		7CD376FA1D3D063A00BBFEA7 = {
@@ -197,9 +294,13 @@
 			files = (
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
 				7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */,
+				7C89D69F1D4E5E02000B5247 /* countNonBlack.cikernel in Resources */,
+				7C89D6A11D4E5E02000B5247 /* maxDifference.cikernel in Resources */,
 				7CD3770D1D3D063A00BBFEA7 /* Assets.xcassets in Resources */,
 				7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */,
 				7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */,
+				7C89D69D1D4E5E02000B5247 /* multiplyImages.cikernel in Resources */,
+				7C89D6A31D4E5E02000B5247 /* addImages.cikernel in Resources */,
 				7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -216,10 +317,25 @@
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
 				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
+				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
+				7C89D69B1D4E5E02000B5247 /* stamping.cpp in Sources */,
+				7C89D69E1D4E5E02000B5247 /* TSMultiplyImagesFilter.m in Sources */,
+				7C89D6771D4E5DC4000B5247 /* CIImage+OpenCV.mm in Sources */,
+				7C89D6951D4E5E02000B5247 /* CVWrapper.mm in Sources */,
 				7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */,
+				7C89D69C1D4E5E02000B5247 /* stitching.cpp in Sources */,
+				7C89D6961D4E5E02000B5247 /* TSUtility.mm in Sources */,
 				7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */,
+				7C89D6991D4E5E02000B5247 /* TSTranslationMatrix.m in Sources */,
+				7C89D6A21D4E5E02000B5247 /* TSMaxDifferenceFilter.m in Sources */,
+				7C89D6751D4E5DC4000B5247 /* UIImage+Rotate.m in Sources */,
+				7C89D6A41D4E5E02000B5247 /* TSAddImagesFilter.m in Sources */,
 				7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */,
+				7C89D6971D4E5E02000B5247 /* TSImageCorners.m in Sources */,
+				7C89D6981D4E5E02000B5247 /* TSHomography.m in Sources */,
+				7C89D6A01D4E5E02000B5247 /* TSCountNonBlackFilter.m in Sources */,
+				7C89D6761D4E5DC4000B5247 /* UIImage+OpenCV.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

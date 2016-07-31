@@ -1,0 +1,65 @@
+/*
+A Core Image kernel routine that computes a maxDifference Image between input images and an average of those images.
+*/
+
+kernel vec4 _maxDifference(__sample image, __sample avg_image, __sample diff_image, float threshold_in)
+{
+//float threshold = threshold_in/255.0;
+float threshold = 0.0;
+
+float eps = 0.000001;
+float img_difference;
+float max_difference;
+float non_zero;
+vec4 diff_pix;
+vec4 output_pix;
+vec4 avg_pix;
+vec4 img_pix;
+
+diff_pix = diff_image;
+avg_pix = avg_image;
+img_pix = image;
+
+//unpremultiply(diff_pix); // 4
+//unpremultiply(avg_pix); // 4
+//unpremultiply(img_pix);
+
+// calculate the difference from the average
+img_difference = abs(avg_pix.r - img_pix.r) + abs(avg_pix.g - img_pix.g) + abs(avg_pix.b - img_pix.b);
+max_difference = abs(avg_pix.r - diff_pix.r) + abs(avg_pix.g - diff_pix.g) + abs(avg_pix.b - diff_pix.b);
+
+
+// if difference exceeds max_diff by more than threshold, use this images pixel, otherwise leave unchanged
+output_pix.r = compare(img_difference - threshold - max_difference, diff_pix.r, img_pix.r);
+output_pix.g = compare(img_difference - threshold - max_difference, diff_pix.g, img_pix.g);
+output_pix.b = compare(img_difference - threshold - max_difference, diff_pix.b, img_pix.b);
+//output_pix.a = compare(img_difference - threshold - max_difference, diff_pix.a, img_pix.a);
+output_pix.a = 1.0;
+
+// make sure difference isn't due to image being black
+//non_zero = img_pix.r + img_pix.g + img_pix.b;
+
+// if image pixel is black, stick with diff_pix
+// this isn't a good definition of black
+// i'm going to get rid of it, since it shouldn't matter
+// anymore since alpha is the designator of picture bounderies
+//output_pix.r = compare(non_zero - eps, diff_pix.r, output_pix.r);
+//output_pix.g = compare(non_zero - eps, diff_pix.g, output_pix.g);
+//output_pix.b = compare(non_zero - eps, diff_pix.b, output_pix.b);
+//output_pix.a = compare(non_zero - eps, diff_pix.a, output_pix.a);
+//output_pix.a = 1.0;
+// instead:
+// if alpha is less than 1, then stick with diff pix
+non_zero = img_pix.a - .99;
+output_pix.r = compare(non_zero - eps, diff_pix.r, output_pix.r);
+output_pix.g = compare(non_zero - eps, diff_pix.g, output_pix.g);
+output_pix.b = compare(non_zero - eps, diff_pix.b, output_pix.b);
+output_pix.a = compare(non_zero - eps, diff_pix.a, output_pix.a);
+output_pix.a = 1.0;
+
+
+
+//premultiply(output_pix); // 4
+
+return output_pix;
+}
