@@ -803,13 +803,13 @@ cv::Mat preprocessImage(cv::Mat image)
 {
     cvtColor(image, image, COLOR_BGR2GRAY);
     
-    int clahe_clip_limit = 13;
-    int clahe_grid_size = 7;
-    
-    Ptr<CLAHE> clahe = createCLAHE();
-    clahe->setClipLimit(clahe_clip_limit);
-    clahe->setTilesGridSize(Size(clahe_grid_size,clahe_grid_size));
-    clahe->apply(image, image);
+//    int clahe_clip_limit = 13;
+//    int clahe_grid_size = 7;
+//    
+//    Ptr<CLAHE> clahe = createCLAHE();
+//    clahe->setClipLimit(clahe_clip_limit);
+//    clahe->setTilesGridSize(Size(clahe_grid_size,clahe_grid_size));
+//    clahe->apply(image, image);
     return image;
 }
 
