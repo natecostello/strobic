@@ -10,6 +10,7 @@
 #import "TFSPhotoSelectCollectionViewCell.h"
 #import "NSIndexSet+Convenience.h"
 #import "UICollectionView+Convenience.h"
+#import "TFSStampViewController.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver>
 
@@ -35,9 +36,15 @@ static CGSize assetGridThumbnailSize;
     if (self)
     {
         self.imageManager = [[PHCachingImageManager alloc] init];
-        
-        
         self.selectedPHAssets = [[NSMutableArray alloc] init];
+        
+        // Set a title in the navigation bar
+        UINavigationItem *navItem = self.navigationItem;
+        // Actually, not gonna do this to avoid language dependancy
+        // Create a new bar button item that initiate timeStamping
+        UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
+        
+        navItem.rightBarButtonItem = timeStampButton;
     }
     
     return self;
@@ -58,8 +65,6 @@ static CGSize assetGridThumbnailSize;
     
     NSLog(@"In view will appear (TFSPhotoSelectGVC");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
-    
-    //TODO: select all assets
 }
 
 - (void)viewDidLoad {
@@ -96,9 +101,42 @@ static CGSize assetGridThumbnailSize;
     // Dispose of any resources that can be recreated.
 }
 
-/*
 #pragma mark - Navigation
+- (void)pushStampViewController
+{
+    // sort the selectedAssets by date;
+    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
+    NSArray *sortedSelectedPHAssets = [self.selectedPHAssets sortedArrayUsingDescriptors:@[sortDescriptor]];
+    
+    // retrieve UIImages from the assets
+    PHImageRequestOptions *requestOptions = [[PHImageRequestOptions alloc] init];
+    requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
+    requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
+    requestOptions.synchronous = YES;
+    
+    NSMutableArray *sortedSelectedUIImages = [[NSMutableArray alloc] init];
+    __block UIImage *ima;
+    
+    for (PHAsset *asset in sortedSelectedPHAssets)
+    {
+        [self.imageManager requestImageForAsset:asset
+                                     targetSize:PHImageManagerMaximumSize
+                                    contentMode:PHImageContentModeDefault
+                                        options:requestOptions
+                                  resultHandler:^void(UIImage *image, NSDictionary *info){
+                                      ima = image;
+                                      [sortedSelectedUIImages addObject:ima];
+                                  }];
+    }
+    
+    // setup and push the stampVC
+    TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
+    stampVC.stampImages = sortedSelectedUIImages;
+    [self.navigationController pushViewController:stampVC animated:YES];
+}
 
+
+/*
 // In a storyboard-based application, you will often want to do a little preparation before navigation
 - (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
     // Get the new view controller using [segue destinationViewController].
@@ -176,7 +214,6 @@ static CGSize assetGridThumbnailSize;
     [self.selectedPHAssets removeObject:asset];
     NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
     NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
-    
 }
 
 
@@ -187,15 +224,10 @@ static CGSize assetGridThumbnailSize;
 
 - (void)collectionView:(UICollectionView *)collectionView didHighlightItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //UICollectionViewCell *cell = [self collectionView:collectionView cellForItemAtIndexPath:indexPath];
-    //cell.backgroundColor = [UIColor blueColor];
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didUnhighlightItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //UICollectionViewCell *cell = [self collectionView:collectionView cellForItemAtIndexPath:indexPath];
-    //cell.backgroundColor = [UIColor clearColor];
-    
 }
 
 

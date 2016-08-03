@@ -657,6 +657,10 @@
     cv::Mat key_image_descriptors;
     computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
     
+    //test to remove memory usage
+    scaledImageCI = nil;
+    ppKeyImageMat.release();
+    
     // Iterate through the remaining images:
     for (CIImage *image in self.imagesCI)
     {

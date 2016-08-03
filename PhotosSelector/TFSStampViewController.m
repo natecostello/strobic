@@ -1,0 +1,108 @@
+//
+//  TFSStampViewController.m
+//  PhotosSelector
+//
+//  Created by Nathaniel Costello on 7/31/16.
+//  Copyright © 2016 TunaFishSandwich. All rights reserved.
+//
+
+#import "TFSStampViewController.h"
+#import "CVWrapper.h"
+
+@interface TFSStampViewController () <UIScrollViewDelegate>
+
+@property (weak, nonatomic) IBOutlet UIActivityIndicatorView *activityIndicator;
+@property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
+@property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
+
+@property (nonatomic, strong) PHCachingImageManager *imageManager;
+@property (nonatomic, strong) NSMutableArray *timeStampPHAssets;
+
+@end
+
+@implementation TFSStampViewController
+
+#pragma mark - ViewController
+
+// This is the designated initializer
+- (instancetype)init
+{
+    self = [super initWithNibName:@"TFSStampViewController" bundle:nil];
+    
+    if (self)
+    {
+//        self.activityIndicator.hidesWhenStopped = YES;
+//        self.stampScrollView.delegate = self;
+//        self.stampScrollView.maximumZoomScale = 10.0;
+//        self.stampScrollView.minimumZoomScale = 1.0;
+//        
+    }
+    
+    return self;
+}
+
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
+{
+    NSAssert(NO, @"Initialize with -init");
+    return nil;
+}
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // Do any additional setup after loading the view from its nib.
+    self.activityIndicator.hidesWhenStopped = YES;
+    self.stampScrollView.delegate = self;
+    self.stampScrollView.maximumZoomScale = 10.0;
+    self.stampScrollView.minimumZoomScale = 1.0;
+    
+}
+
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    // Dispose of any resources that can be recreated.
+}
+
+// TODO: Figure out if this is the correct place for the call to stamp
+- (void)viewDidAppear:(BOOL)animated
+{
+    [self timeStamp];
+}
+
+/*
+#pragma mark - Navigation
+
+// In a storyboard-based application, you will often want to do a little preparation before navigation
+- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
+    // Get the new view controller using [segue destinationViewController].
+    // Pass the selected object to the new view controller.
+}
+*/
+
+#pragma mark - ScrollViewDelegate Methods
+
+- (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView
+{
+    NSLog(@"Inside 'viewForZoomingInScrollView");
+    return self.stampImageView;
+}
+
+
+#pragma mark - Stamping
+- (void)timeStamp
+{
+    //TODO: Need to get rid of this array of UIImages hanging out
+    [self.activityIndicator startAnimating];
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        
+        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.stampImageView.image = stampedImage;
+            NSLog(@"Success?");
+            [self.activityIndicator stopAnimating];
+            
+        });
+        
+    });
+}
+
+@end
