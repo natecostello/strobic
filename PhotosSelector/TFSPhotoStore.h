@@ -1,0 +1,22 @@
+//
+//  TFSPhotoStore.h
+//  PhotosSelector
+//
+//  Created by Nathaniel Costello on 8/6/16.
+//  Copyright © 2016 TunaFishSandwich. All rights reserved.
+//
+
+#import <Foundation/Foundation.h>
+@import Photos;
+
+@interface TFSPhotoStore : NSObject
+
+@property (nonatomic) NSUInteger count;
+
++ (instancetype)photoStore;
+
+- (void)setPHAssets:(NSArray *)assets;
+- (CIImage *)scaledImageAtIndex:(NSUInteger)index;
+- (CIImage *)imageAtIndex:(NSUInteger)index;
+
+@end

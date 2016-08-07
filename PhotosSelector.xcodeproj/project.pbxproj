@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
+		7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
 		7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C89D66C1D4D9695000B5247 /* opencv2.framework */; };
@@ -50,6 +51,8 @@
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
 		7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UICollectionView+Convenience.m"; sourceTree = "<group>"; };
+		7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoStore.h; sourceTree = "<group>"; };
+		7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoStore.m; sourceTree = "<group>"; };
 		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
@@ -181,6 +184,8 @@
 				7C89D6A51D4E6C71000B5247 /* TFSStampViewController.h */,
 				7C89D6A61D4E6C71000B5247 /* TFSStampViewController.m */,
 				7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */,
+				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
+				7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */,
 			);
 			name = FrontEnd;
 			sourceTree = "<group>";
@@ -318,6 +323,7 @@
 				7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */,
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
 				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
+				7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,

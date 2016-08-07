@@ -566,13 +566,15 @@
     [maxDiffFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
     [maxDiffFilter setValue:self.averageImageCI forKey:@"inputAverageImage"];
     [maxDiffFilter setValue:self.averageImageCI forKey:@"inputDifferenceImage"];
-    [maxDiffFilter setValue:[NSNumber numberWithFloat:30.0] forKey:@"inputThreshold"];
+    //[maxDiffFilter setValue:[NSNumber numberWithFloat:30.0] forKey:@"inputThreshold"];
+    [maxDiffFilter setValue:[NSNumber numberWithFloat:50.0] forKey:@"inputThreshold"];
     [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
     
     for (CIImage *img in self.imagesCanvasCI){
         [maxDiffFilter setValue:img forKey:kCIInputImageKey];
         [maxDiffFilter setValue:self.averageImageCI forKey:@"inputAverageImage"];
-        [maxDiffFilter setValue:[NSNumber numberWithFloat:30.0] forKey:@"inputThreshold"];
+        //[maxDiffFilter setValue:[NSNumber numberWithFloat:30.0] forKey:@"inputThreshold"];
+        [maxDiffFilter setValue:[NSNumber numberWithFloat:50.0] forKey:@"inputThreshold"];
         [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
         [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
     }

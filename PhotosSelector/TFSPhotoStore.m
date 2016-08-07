@@ -1,0 +1,105 @@
+//
+//  TFSPhotoStore.m
+//  PhotosSelector
+//
+//  Created by Nathaniel Costello on 8/6/16.
+//  Copyright © 2016 TunaFishSandwich. All rights reserved.
+//
+
+#import "TFSPhotoStore.h"
+#import <UIKit/UIKit.h>
+
+@interface TFSPhotoStore ()
+
+@property (nonatomic, strong) NSArray *assets;
+@property (nonatomic, strong) PHImageManager *imageManager;
+@property (nonatomic, strong) PHImageRequestOptions *requestOptions;
+
+@end
+
+@implementation TFSPhotoStore
+
++ (instancetype)photoStore
+{
+    static TFSPhotoStore *photoStore;
+    
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        photoStore = [[self alloc] initPrivate];
+    });
+    
+    return photoStore;
+}
+
+- (instancetype)init
+{
+    [NSException raise:@"Singleton" format:@"Use +[TFSPhotoStore photoStore]"];
+    return nil;
+}
+
+- (instancetype)initPrivate
+{
+    self = [super init];
+    
+    if (self)
+    {
+        _assets = [[NSMutableArray alloc] init];
+        _imageManager = [[PHImageManager alloc] init];
+        _requestOptions = [[PHImageRequestOptions alloc] init];
+        _requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
+        _requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
+        _requestOptions.synchronous = YES;
+        
+        //TODO: May want to cache images and thus purge on mem warnings
+        //register with notificaiton center for memory warnings
+    }
+    
+    return self;
+}
+
+- (void)setPHAssets:(NSArray *)assets
+{
+    // sort the selectedAssets by date;
+    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
+    
+    NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
+    
+    self.assets = sortedAssets;
+}
+
+- (CIImage *)scaledImageAtIndex:(NSUInteger)index
+{
+    //TODO: Conisder requesting image data and bypassing UIImage
+    PHAsset *asset = self.assets[index];
+    __block UIImage *ima;
+    [self.imageManager requestImageForAsset:asset
+                                 targetSize:PHImageManagerMaximumSize
+                                contentMode:PHImageContentModeDefault
+                                    options:self.requestOptions
+                              resultHandler:^void(UIImage *image, NSDictionary *info){
+                                  ima = image;
+                              }];
+    
+    CIImage *ciimage = [[CIImage alloc] initWithCGImage:ima.CGImage];
+    //TODO scale
+    return ciimage;
+}
+
+- (CIImage *)imageAtIndex:(NSUInteger)index
+{
+    //TODO: Conisder requesting image data and bypassing UIImage
+    PHAsset *asset = self.assets[index];
+    __block UIImage *ima;
+    [self.imageManager requestImageForAsset:asset
+                                 targetSize:PHImageManagerMaximumSize
+                                contentMode:PHImageContentModeDefault
+                                    options:self.requestOptions
+                              resultHandler:^void(UIImage *image, NSDictionary *info){
+                                  ima = image;
+                              }];
+    
+    CIImage *ciimage = [[CIImage alloc] initWithCGImage:ima.CGImage];
+    return ciimage;
+}
+
+@end
