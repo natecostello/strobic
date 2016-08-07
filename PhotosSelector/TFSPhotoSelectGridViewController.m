@@ -11,6 +11,7 @@
 #import "NSIndexSet+Convenience.h"
 #import "UICollectionView+Convenience.h"
 #import "TFSStampViewController.h"
+#import "TFSPhotoStore.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver>
 
@@ -104,34 +105,38 @@ static CGSize assetGridThumbnailSize;
 #pragma mark - Navigation
 - (void)pushStampViewController
 {
-    // sort the selectedAssets by date;
-    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
-    NSArray *sortedSelectedPHAssets = [self.selectedPHAssets sortedArrayUsingDescriptors:@[sortDescriptor]];
+//    // sort the selectedAssets by date;
+//    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
+//    NSArray *sortedSelectedPHAssets = [self.selectedPHAssets sortedArrayUsingDescriptors:@[sortDescriptor]];
+//    
+//    // retrieve UIImages from the assets
+//    PHImageRequestOptions *requestOptions = [[PHImageRequestOptions alloc] init];
+//    requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
+//    requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
+//    requestOptions.synchronous = YES;
+//    
+//    NSMutableArray *sortedSelectedUIImages = [[NSMutableArray alloc] init];
+//    __block UIImage *ima;
+//    
+//    for (PHAsset *asset in sortedSelectedPHAssets)
+//    {
+//        [self.imageManager requestImageForAsset:asset
+//                                     targetSize:PHImageManagerMaximumSize
+//                                    contentMode:PHImageContentModeDefault
+//                                        options:requestOptions
+//                                  resultHandler:^void(UIImage *image, NSDictionary *info){
+//                                      ima = image;
+//                                      [sortedSelectedUIImages addObject:ima];
+//                                  }];
+//    }
     
-    // retrieve UIImages from the assets
-    PHImageRequestOptions *requestOptions = [[PHImageRequestOptions alloc] init];
-    requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
-    requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
-    requestOptions.synchronous = YES;
-    
-    NSMutableArray *sortedSelectedUIImages = [[NSMutableArray alloc] init];
-    __block UIImage *ima;
-    
-    for (PHAsset *asset in sortedSelectedPHAssets)
-    {
-        [self.imageManager requestImageForAsset:asset
-                                     targetSize:PHImageManagerMaximumSize
-                                    contentMode:PHImageContentModeDefault
-                                        options:requestOptions
-                                  resultHandler:^void(UIImage *image, NSDictionary *info){
-                                      ima = image;
-                                      [sortedSelectedUIImages addObject:ima];
-                                  }];
-    }
+    // setup photoStore
+    TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
+    [photoStore setPHAssets:self.selectedPHAssets];
     
     // setup and push the stampVC
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
-    stampVC.stampImages = sortedSelectedUIImages;
+//    stampVC.stampImages = sortedSelectedUIImages;
     [self.navigationController pushViewController:stampVC animated:YES];
 }
 

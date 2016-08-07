@@ -12,7 +12,7 @@
 #import "UIImage+Rotate.h"
 #import "stamping.hpp"
 #import "TSUtility.h"
-
+#import "TFSPhotoStore.h"
 
 @implementation CVWrapper
 
@@ -42,6 +42,33 @@
         i++;
     }
 
+    [util computeWarpedCorners];
+    [util warpImages];
+    [util averageAllImages];
+    [util computeMaxDifferenceImage];
+    
+    NSLog(@"TSUtility portion complete");
+    return util.testImage;
+}
+
++ (UIImage *) processWithPhotoStoreTS
+{
+    TSUtility *util = [[TSUtility alloc] init];
+    
+    TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
+    int numImages = (int)photoStore.count;
+    int keyIndex = numImages/2;
+    for (int i = 0; i < numImages; i++)
+    {
+        CIImage *image;
+        if (i == keyIndex){
+            image = [photoStore imageAtIndex:i];
+            [util addKeyCIImage:image];
+        } else {
+            image = [photoStore imageAtIndex:i];
+            [util addCIImage:image];
+        }
+    }
     [util computeWarpedCorners];
     [util warpImages];
     [util averageAllImages];

@@ -15,9 +15,6 @@
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 
-@property (nonatomic, strong) PHCachingImageManager *imageManager;
-@property (nonatomic, strong) NSMutableArray *timeStampPHAssets;
-
 @end
 
 @implementation TFSStampViewController
@@ -31,6 +28,7 @@
     
     if (self)
     {
+        //Note: The below assignments had to happen in viewDidLoad to work
 //        self.activityIndicator.hidesWhenStopped = YES;
 //        self.stampScrollView.delegate = self;
 //        self.stampScrollView.maximumZoomScale = 10.0;
@@ -93,7 +91,8 @@
     [self.activityIndicator startAnimating];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
-        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
+//        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
+        UIImage *stampedImage = [CVWrapper processWithPhotoStoreTS];
         
         dispatch_async(dispatch_get_main_queue(), ^{
             self.stampImageView.image = stampedImage;

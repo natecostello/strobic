@@ -11,6 +11,4 @@
 
 @interface TFSStampViewController : UIViewController
 
-@property (nonatomic, strong) NSArray *stampImages;
-
 @end

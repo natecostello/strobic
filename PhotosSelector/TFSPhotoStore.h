@@ -7,7 +7,8 @@
 //
 
 #import <Foundation/Foundation.h>
-@import Photos;
+#import <UIKit/UIKit.h>
+#import <Photos/Photos.h>
 
 @interface TFSPhotoStore : NSObject
 
