@@ -18,38 +18,38 @@
 
 
 
-+ (UIImage*) processWithArrayTS:(NSArray*)imageArray
-{
-    TSUtility *util = [[TSUtility alloc] init];
-    
-    int i = 0;
-    for (UIImage *image in imageArray){
-        if (i == 1){
-            [util addKeyUIImage:image];
-        } else {
-            [util addUIImage:image];
-        }
-        i++;
-    }
-    
-    i = 0;
-    for (UIImage *image in imageArray){
-        if (i == 1){
-            [util addKeyCIImage:[[CIImage alloc] initWithCGImage:image.CGImage]];
-        } else {
-            [util addCIImage:[[CIImage alloc] initWithCGImage:image.CGImage]];
-        }
-        i++;
-    }
-
-    [util computeWarpedCorners];
-    [util warpImages];
-    [util averageAllImages];
-    [util computeMaxDifferenceImage];
-    
-    NSLog(@"TSUtility portion complete");
-    return util.testImage;
-}
+//+ (UIImage*) processWithArrayTS:(NSArray*)imageArray
+//{
+//    TSUtility *util = [[TSUtility alloc] init];
+//    
+//    int i = 0;
+//    for (UIImage *image in imageArray){
+//        if (i == 1){
+//            [util addKeyUIImage:image];
+//        } else {
+//            [util addUIImage:image];
+//        }
+//        i++;
+//    }
+//    
+//    i = 0;
+//    for (UIImage *image in imageArray){
+//        if (i == 1){
+//            [util addKeyCIImage:[[CIImage alloc] initWithCGImage:image.CGImage]];
+//        } else {
+//            [util addCIImage:[[CIImage alloc] initWithCGImage:image.CGImage]];
+//        }
+//        i++;
+//    }
+//
+//    [util computeWarpedCorners];
+//    [util warpImages];
+//    [util averageAllImages];
+//    [util computeMaxDifferenceImage];
+//    
+//    NSLog(@"TSUtility portion complete");
+//    return util.testImage;
+//}
 
 + (UIImage *) processWithPhotoStoreTS
 {

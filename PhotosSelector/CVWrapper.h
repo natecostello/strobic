@@ -17,7 +17,7 @@
 //
 //+ (UIImage*) processWithArray:(NSArray*)imageArray;
 
-+ (UIImage *) processWithArrayTS:(NSArray*)imageArray;
+//+ (UIImage *) processWithArrayTS:(NSArray*)imageArray;
 
 + (UIImage *) processWithPhotoStoreTS;
 

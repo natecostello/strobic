@@ -158,88 +158,6 @@
 }
 
 
-
-- (void)setUpFileSystem
-{
-    NSString *appSupportDir = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) lastObject];
-    //If there isn't an App Support Directory yet ...
-    if (![[NSFileManager defaultManager] fileExistsAtPath:appSupportDir isDirectory:NULL]) {
-        NSError *error = nil;
-        //Create one
-        if (![[NSFileManager defaultManager] createDirectoryAtPath:appSupportDir withIntermediateDirectories:YES attributes:nil error:&error]) {
-            NSLog(@"%@", error.localizedDescription);
-        }
-        else {
-            // *** OPTIONAL *** Mark the directory as excluded from iCloud backups
-            NSURL *url = [NSURL fileURLWithPath:appSupportDir];
-            if (![url setResourceValue:@YES
-                                forKey:NSURLIsExcludedFromBackupKey
-                                 error:&error])
-            {
-                NSLog(@"Error excluding %@ from backup %@", url.lastPathComponent, error.localizedDescription);
-            }
-            else {
-                NSLog(@"Yay");
-            }
-        }
-    }
-}
-
-- (void)addKeyImage:(UIImage *)keyImage withImageIndex:(int)keyImageIndex
-{
-    //NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
-    //NSString *documentsDirectory = [paths objectAtIndex:0];
-    NSString *appSupportDir = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) lastObject];
-    
-    NSString *imagePath =[appSupportDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%d.png",keyImageIndex]];
-    
-    NSData *imageData = UIImagePNGRepresentation(keyImage);
-    
-    NSLog(@"pre writing to file");
-    if (![imageData writeToFile:imagePath atomically:NO])
-    {
-        NSLog(@"Failed to cache image data to disk");
-    }
-    else
-    {
-        NSLog(@"the cachedImagedPath is %@",imagePath);
-        self.keyImagePath = imagePath;
-        self.keyImageIndex = [NSNumber numberWithInt:keyImageIndex];
-    }
-}
-
--(void)addImage:(UIImage *)image withImageIndex:(int)imageIndex
-{
-    NSLog(@"get directory:");
-    NSString *appSupportDir = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) lastObject];
-    
-    NSLog(@"get imagename:");
-    NSString *imagePath =[appSupportDir stringByAppendingPathComponent:[NSString stringWithFormat:@"%d.png",imageIndex]];
-    
-    NSLog(@"get imagedata:");
-    NSData *imageData = UIImagePNGRepresentation(image);
-    
-    NSLog((@"pre writing to file"));
-    if (![imageData writeToFile:imagePath atomically:NO])
-    {
-        NSLog(@"Failed to cache image data to disk");
-    }
-    else
-    {
-        NSLog(@"the cachedImagedPath is %@",imagePath);
-        if (!self.imagePaths){
-            self.imagePaths = [[NSMutableArray alloc] init];
-            self.imageIndeces = [[NSMutableArray alloc] init];
-            
-            [self.imagePaths addObject:imagePath];
-            [self.imageIndeces addObject:[NSNumber numberWithInt:imageIndex]];
-        } else {
-            [self.imagePaths addObject:imagePath];
-            [self.imageIndeces addObject:[NSNumber numberWithInt:imageIndex]];
-        }
-    }
-}
-
 // This function resizes and preprocesses the key image and all other images.
 // This function populates the scaleFactor property used for resizing.
 // This function populates the size properties for the key image and all other images.
@@ -296,18 +214,7 @@
     
 }
 
-- (void)addUIImage:(UIImage *)image
-{
-    if (!self.images){
-        self.images = [[NSMutableArray alloc] init];
-    }
-    [self.images addObject:image];
-}
 
-- (void)addKeyUIImage:(UIImage *)keyImage
-{
-    self.keyImage = keyImage;
-}
 
 // This function computes homographies for all images relative to the key image.
 // This function populates the homographies property with these homographies.
@@ -766,7 +673,7 @@
     
     CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
     
-    for (int i = 0; i < self.images.count; i++) {
+    for (int i = 0; i < self.imagesCI.count; i++) {
         [warpFilter setValue:self.imagesCI[i] forKey:kCIInputImageKey];
         TSImageCorners *corners = self.warpedCorners[i];
         [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];

@@ -28,10 +28,6 @@ typedef enum {
 @interface TSUtility : NSObject
 
 @property (nonatomic) TSState state;
-@property (nonatomic) NSMutableArray *imagePaths;
-@property (nonatomic) NSMutableArray *imageIndeces;
-@property (nonatomic) NSString *keyImagePath;
-@property (nonatomic) NSNumber *keyImageIndex;
 
 // Experimental
 @property (nonatomic) UIImage *keyImage;
@@ -66,14 +62,10 @@ typedef enum {
 //Testing
 @property (nonatomic) UIImage *testImage;
 
-- (void)setUpFileSystem;
-- (void)addKeyImage:(UIImage *)keyImage withImageIndex:(int)keyImageIndex;
-- (void)addImage:(UIImage *)image withImageIndex:(int)imageIndex;
 - (void)setState:(TSState)state;
 
 // Expiremental
-- (void)addKeyUIImage:(UIImage *)keyImage;
-- (void)addUIImage:(UIImage *)image;
+
 - (void)preprocessImages;
 - (void)computeHomographies;
 

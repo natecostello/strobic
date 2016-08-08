@@ -65,6 +65,7 @@
     NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
     
     self.assets = sortedAssets;
+    self.count = sortedAssets.count;
 }
 
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index
