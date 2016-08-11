@@ -78,4 +78,18 @@
     return util.testImage;
 }
 
++ (UIImage *) processWithPhotoStoreTSNoPersistence
+{
+    TSUtility *util = [[TSUtility alloc] init];
+    
+    [util computeWarpedCornersNoPersistence];
+    [util warpImagesNoPersistence];
+    [util averageAllImages];
+    [util computeMaxDifferenceImage];
+    
+    NSLog(@"TSUtility portion complete");
+    return util.testImage;
+}
+
+
 @end

@@ -21,4 +21,6 @@
 
 + (UIImage *) processWithPhotoStoreTS;
 
++ (UIImage *) processWithPhotoStoreTSNoPersistence;
+
 @end

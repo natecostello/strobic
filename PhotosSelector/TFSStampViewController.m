@@ -92,7 +92,9 @@
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
 //        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
-        UIImage *stampedImage = [CVWrapper processWithPhotoStoreTS];
+        //UIImage *stampedImage = [CVWrapper processWithPhotoStoreTS];
+        // Try for no persistance
+        UIImage *stampedImage = [CVWrapper processWithPhotoStoreTSNoPersistence];
         
         dispatch_async(dispatch_get_main_queue(), ^{
             self.stampImageView.image = stampedImage;

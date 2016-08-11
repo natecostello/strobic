@@ -19,9 +19,14 @@
 #import "TSMultiplyImagesFilter.h"
 #import "TSAddImagesFilter.h"
 #import "TSImageCorners.h"
+#import "TFSPhotoStore.h"
 
 // A class extension for some cpp/opencv utilities
 @interface TSUtility ()
+
+@property (nonatomic, strong) TFSPhotoStore *photoStore;
+@property (nonatomic) int keyImageIndex;
+@property (nonatomic) int numImages;
 
 + (TSHomography *)homographyMat2Obj:(cv::Mat)homo;
 + (cv::Mat)homographyObj2Mat:(TSHomography *)homo;
@@ -40,6 +45,19 @@
 
 
 @implementation TSUtility
+
+- (instancetype)init
+{
+    self = [super init];
+    if (self)
+    {
+        _photoStore = [TFSPhotoStore photoStore];
+        _numImages = (int)_photoStore.count;
+        _keyImageIndex = _numImages/2;
+    }
+    
+    return self;
+}
 
 + (TSHomography *)homographyMat2Obj:(cv::Mat)homo
 {
@@ -375,88 +393,91 @@
 // This function populates the averageImageCI property.
 - (void)averageAllImages
 {
-    float t;
-    t = (double)cv::getTickCount();
-    
-    
-    //Create a black core image
-    CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
-    CIImage *blackImage = [CIImage imageWithColor:black];
-    //[blackImage setValue:[NSNull null] forKey:kCIImageColorSpace];
-    
-    // Create an imageAccumulator
-    //CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBA8];
-    CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];//Linear)];
-    
-    [imageAccumulator setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
-    
-    CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
-    
-    [countNonBlackFilter setValue:self.keyImageCanvasCI
-                           forKey:kCIInputImageKey];
-    [countNonBlackFilter setValue:[imageAccumulator image]
-                           forKey:@"inputAccumulatedMultipliers"];
-    
-    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
-
-    for (CIImage *img in self.imagesCanvasCI){
-        [countNonBlackFilter setValue:img forKey:kCIInputImageKey];
+    @autoreleasepool {
+        float t;
+        t = (double)cv::getTickCount();
+        
+        
+        //Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        //[blackImage setValue:[NSNull null] forKey:kCIImageColorSpace];
+        
+        // Create an imageAccumulator
+        //CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBA8];
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];//Linear)];
+        
+        [imageAccumulator setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
+        
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        [countNonBlackFilter setValue:self.keyImageCanvasCI
+                               forKey:kCIInputImageKey];
         [countNonBlackFilter setValue:[imageAccumulator image]
                                forKey:@"inputAccumulatedMultipliers"];
         
         [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
-        [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
-    }
-    
-    self.averageImageMuliplierCI = [imageAccumulator image];
-    
-//    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-//    std::cout << "Time to construct Average Multiplier: " << t << " milliseconds." << '\n';
-//    
-    t = (double)cv::getTickCount();
-    
-    // create a new image accumulator
-    //CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBA8];
-    CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];//Linear)];
-    
-    [imageAccumulatorDos setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
-    
-    CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
-    //testing
-    [multFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
-    //CIColor *some_color = [CIColor colorWithRed:0.5 green:0.75 blue:0.25 alpha:1.0];
-    //[multFilter setValue:[CIImage imageWithColor:some_color] forKey:kCIInputImageKey];
-    [multFilter setValue:self.averageImageMuliplierCI forKey:@"inputMultiplierImage"];
-    
-    CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
-    [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-    [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
-    [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
-    
-    for (CIImage *img in self.imagesCanvasCI){
+        
+        for (CIImage *img in self.imagesCanvasCI){
+            [countNonBlackFilter setValue:img forKey:kCIInputImageKey];
+            [countNonBlackFilter setValue:[imageAccumulator image]
+                                   forKey:@"inputAccumulatedMultipliers"];
+            
+            [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
+            [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        }
+        
+        self.averageImageMuliplierCI = [imageAccumulator image];
+        
+        //    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+        //    std::cout << "Time to construct Average Multiplier: " << t << " milliseconds." << '\n';
+        //
+        t = (double)cv::getTickCount();
+        
+        // create a new image accumulator
+        //CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBA8];
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];//Linear)];
+        
+        [imageAccumulatorDos setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
+        
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
         //testing
-        [multFilter setValue:img forKey:kCIInputImageKey];
+        [multFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
+        //CIColor *some_color = [CIColor colorWithRed:0.5 green:0.75 blue:0.25 alpha:1.0];
         //[multFilter setValue:[CIImage imageWithColor:some_color] forKey:kCIInputImageKey];
-        //[multFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
         [multFilter setValue:self.averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+        
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
         [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
         [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
         [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        
+        for (CIImage *img in self.imagesCanvasCI){
+            //testing
+            [multFilter setValue:img forKey:kCIInputImageKey];
+            //[multFilter setValue:[CIImage imageWithColor:some_color] forKey:kCIInputImageKey];
+            //[multFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
+            [multFilter setValue:self.averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+            [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+            [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+            [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        }
+        
+        self.averageImageCI = [imageAccumulatorDos image];
+        t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+        std::cout << "Time to construct finish Averaging: " << t << " milliseconds." << '\n';
+        
+        //testing
+        //    NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null] };
+        //    NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null], kCIContextOutputColorSpace : [NSNull null] };
+        //    CIContext *myContext = [CIContext contextWithOptions:options];
+        //    CGRect extent = self.averageImageCI.extent;
+        //    CGImageRef cgImage = [myContext createCGImage:self.averageImageCI fromRect:extent];
+        //    UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //    self.testImage = finalUIImage;
+        //    self.averageImageCI = [CIImage imageWithCGImage:cgImage];
     }
     
-    self.averageImageCI = [imageAccumulatorDos image];
-    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to construct finish Averaging: " << t << " milliseconds." << '\n';
-    
-    //testing
-//    NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null] };
-//    NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null], kCIContextOutputColorSpace : [NSNull null] };
-//    CIContext *myContext = [CIContext contextWithOptions:options];
-//    CGRect extent = self.averageImageCI.extent;
-//    CGImageRef cgImage = [myContext createCGImage:self.averageImageCI fromRect:extent];
-//    UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
-//    self.testImage = finalUIImage;
-//    self.averageImageCI = [CIImage imageWithCGImage:cgImage];
 //    
 }
 
@@ -694,5 +715,298 @@
 // This function populates the scaleFactor property used for resizing.
 // This function populates the size properties for the key image and all other images.
 // This function populates the properties for the preprossed key image and all other images.
+
+
+
+// Ignore the stuff above here
+- (void)computeWarpedCornersNoPersistence
+{
+    
+    @autoreleasepool {
+        float tt;
+        tt = (double)cv::getTickCount();
+        
+        
+        // key parameters and settings
+        double lowe_ratio = 0.5;
+        int norm_type = cv::NORM_HAMMING; //since we are using AKAZE which has binary descriptors
+        double repro_threshold = 0.9;
+        
+        // Preprocess key image
+        
+        int workingResolution = 600000;
+        
+        // Establish working CIImage
+        CIImage *workingCIImage;
+        
+        workingCIImage = [self.photoStore imageAtIndex:self.keyImageIndex];
+        
+        //TODO: remove this hack
+        TSImageCorners *keyImageCorners = [TSUtility rect2Corners:workingCIImage.extent];
+        
+        int fullResolution = workingCIImage.extent.size.width * workingCIImage.extent.size.height;
+        
+        self.scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
+        
+        double factor = [self.scaleFactor doubleValue];
+        
+        NSLog(@"The resize factor is %@", self.scaleFactor);
+        
+        CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
+        [scaleFilter setValue:workingCIImage forKey:kCIInputImageKey];
+        [scaleFilter setValue:self.scaleFactor forKey:kCIInputScaleKey];
+        
+        workingCIImage = [scaleFilter valueForKey:kCIOutputImageKey];
+        //CIImage *scaledImageCI = [scaleFilter valueForKey:kCIOutputImageKey];
+        
+        cv::Mat ppKeyImageMat;
+        ppKeyImageMat = [workingCIImage CVMat3];
+        ppKeyImageMat = preprocessImage(ppKeyImageMat);
+        
+        std::vector<cv::KeyPoint> key_image_keypoints;
+        cv::Mat key_image_descriptors;
+        computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
+        
+        //test to remove memory usage
+        //scaledImageCI = nil;
+        workingCIImage = nil;
+        ppKeyImageMat.release();
+        
+        // Iterate through the remaining images:
+        //for (CIImage *image in self.imagesCI)
+        for (int i = 0; i < self.numImages; i++)
+        {
+            
+            @autoreleasepool {
+                if (i == self.keyImageIndex) {
+                    [self.warpedCorners addObject:keyImageCorners];
+                    //TODO: verify break only breaks the current iteration
+                    continue;
+                } else {
+                    workingCIImage = [self.photoStore imageAtIndex:i];
+                }
+                
+                float t;
+                t = (double)cv::getTickCount();
+                
+                // get corners before resizing
+                TSImageCorners *corners = [TSUtility rect2Corners:workingCIImage.extent];
+                
+                //  resize
+                [scaleFilter setValue:workingCIImage forKey:kCIInputImageKey];
+                [scaleFilter setValue:self.scaleFactor forKey:kCIInputScaleKey];
+                //scaledImageCI = [scaleFilter valueForKey:kCIOutputImageKey];
+                workingCIImage = [scaleFilter valueForKey:kCIOutputImageKey];
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to resize: " << t << " milliseconds." << '\n';
+                
+                
+                t = (double)cv::getTickCount();
+                //  convert to Mat
+                //  preprocess
+                cv::Mat ppImageMat;
+                //ppImageMat = [scaledImageCI CVMat3];
+                ppImageMat = [workingCIImage CVMat3];
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to convert to mat: " << t << " milliseconds." << '\n';
+                
+                t = (double)cv::getTickCount();
+                ppImageMat = preprocessImage(ppImageMat);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to preprocess: " << t << " milliseconds." << '\n';
+                
+                //  compute key points and descriptors
+                t = (double)cv::getTickCount();
+                std::vector<cv::KeyPoint> img_scaled_keypoints;
+                cv::Mat img_scaled_descriptors;
+                computeKeyPointsAndDescriptors_AKAZE(ppImageMat, img_scaled_keypoints, img_scaled_descriptors);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to compute Ks and Ds: " << t << " milliseconds." << '\n';
+                
+                //  match features
+                t = (double)cv::getTickCount();
+                std::vector<cv::DMatch> matches;
+                matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio, norm_type);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to match Features: " << t << " milliseconds." << '\n';
+                
+                //  correspond points
+                t = (double)cv::getTickCount();
+                std::vector<cv::Point2f> corr_points_key_image;
+                std::vector<cv::Point2f> corr_points_image;
+                correspondPoints(key_image_keypoints, img_scaled_keypoints, matches, corr_points_key_image, corr_points_image);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to correspond points: " << t << " milliseconds." << '\n';
+                
+                //  getHomography
+                t = (double)cv::getTickCount();
+                cv::Mat img_homography;
+                img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to get scaled Homography: " << t << " milliseconds." << '\n';
+                
+                // compute homographies for full size images to full size key image
+                t = (double)cv::getTickCount();
+                
+                cv::Mat up_matrix;
+                cv::Mat down_matrix;
+                
+                computeScalingUpMatrix(factor, up_matrix);
+                computeScalingDownMatrix(factor, down_matrix);
+                
+                cv::Mat full_homography;
+                computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to get full Homography: " << t << " milliseconds." << '\n';
+                
+                //  getWarpedCorners
+                t = (double)cv::getTickCount();
+                
+                //TSImageCorners *corners = [TSUtility rect2Corners:image.extent]; //already got corners
+                //        NSLog(@"Original corners: %@", corners);
+                CVQuad cvCorners = [TSUtility corners2Struct:corners];
+                cvCorners = warpCorners(cvCorners, full_homography);
+                corners = [TSUtility struct2Corners:cvCorners];
+                //        NSLog(@"Warped corners: %@", corners);
+                t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+                std::cout << "Time to get warped corners: " << t << " milliseconds." << '\n';
+                
+                if (!self.warpedCorners){
+                    self.warpedCorners = [[NSMutableArray alloc] init];
+                }
+                
+                [self.warpedCorners addObject:corners];
+                
+                //TODO: Look into purging and releasing some stuff
+            }
+            
+        }
+        
+        tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
+        std::cout << "Total Time to preprocess: " << tt << " milliseconds." << '\n';
+    }
+    
+    
+    
+    
+    
+}
+
+- (void)warpImagesNoPersistence
+{
+    
+    @autoreleasepool {
+        self.imagesWarpedCI = [[NSMutableArray alloc] init];
+        //testing related
+        self.imagesCanvasCI = [[NSMutableArray alloc] init];
+        
+        
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // Establish working CIImage
+        CIImage *workingCIImage;
+        
+        //for (int i = 0; i < self.imagesCI.count; i++) {
+        for (int i = 0; i < self.numImages; i++) {
+            if (i == self.keyImageIndex) {
+                continue;
+            } else {
+                workingCIImage = [self.photoStore imageAtIndex:i];
+            }
+            
+            [warpFilter setValue:workingCIImage forKey:kCIInputImageKey];
+            TSImageCorners *corners = self.warpedCorners[i];
+            [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+            [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+            [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+            [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+            [self.imagesWarpedCI addObject:[warpFilter valueForKey:kCIOutputImageKey]];
+            
+            //testing related
+            [self.imagesCanvasCI addObject:[warpFilter valueForKey:kCIOutputImageKey]];
+        }
+        // Testing related (not sure if this is needed still but...)
+        // TODO: verify necessary or remove
+        //self.keyImageCanvasCI = self.keyImageCI;
+        self.keyImageCanvasCI = [self.photoStore imageAtIndex:self.keyImageIndex];
+        NSLog(@"There should be a non nill keyImageCanvasCI");
+    }
+    
+    
+}
+
+// This function produces an average image from all images and key image.
+// This function populates the averageImageCI property.
+- (void)averageAllImagesNoPersistence
+{
+    @autoreleasepool {
+        float t;
+        t = (double)cv::getTickCount();
+        
+        
+        //Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        // Create an imageAccumulator
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        [imageAccumulator setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
+        
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        [countNonBlackFilter setValue:self.keyImageCanvasCI
+                               forKey:kCIInputImageKey];
+        [countNonBlackFilter setValue:[imageAccumulator image]
+                               forKey:@"inputAccumulatedMultipliers"];
+        
+        [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
+        
+        for (CIImage *img in self.imagesCanvasCI){
+            [countNonBlackFilter setValue:img forKey:kCIInputImageKey];
+            [countNonBlackFilter setValue:[imageAccumulator image]
+                                   forKey:@"inputAccumulatedMultipliers"];
+            
+            [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
+            [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        }
+        
+        self.averageImageMuliplierCI = [imageAccumulator image];
+        
+        t = (double)cv::getTickCount();
+        
+        // create a new image accumulator
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:self.keyImageCanvasCI.extent format:kCIFormatRGBAh colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        [imageAccumulatorDos setImage:blackImage dirtyRect:self.keyImageCanvasCI.extent];
+        
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
+        
+        //testing
+        [multFilter setValue:self.keyImageCanvasCI forKey:kCIInputImageKey];
+        [multFilter setValue:self.averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+        
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
+        [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+        [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+        [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        
+        for (CIImage *img in self.imagesCanvasCI){
+            //testing
+            [multFilter setValue:img forKey:kCIInputImageKey];
+            [multFilter setValue:self.averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+            [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+            [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+            [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:self.keyImageCanvasCI.extent];
+        }
+        
+        self.averageImageCI = [imageAccumulatorDos image];
+        t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+        std::cout << "Time to construct finish Averaging: " << t << " milliseconds." << '\n';
+        
+    }
+    
+    //
+}
 
 @end

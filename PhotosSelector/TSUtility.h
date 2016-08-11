@@ -82,4 +82,9 @@ typedef enum {
 - (void)computeWarpedCorners;
 - (void)warpImages;
 
+// Removing persistent images
+- (void)computeWarpedCornersNoPersistence;
+- (void)warpImagesNoPersistence;
+
+
 @end
