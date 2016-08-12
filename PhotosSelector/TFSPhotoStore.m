@@ -68,7 +68,7 @@
     self.count = sortedAssets.count;
 }
 
-- (CIImage *)scaledImageAtIndex:(NSUInteger)index
+- (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor
 {
     //TODO: Conisder requesting image data and bypassing UIImage
     PHAsset *asset = self.assets[index];
@@ -81,9 +81,15 @@
                                   ima = image;
                               }];
     
-    CIImage *ciimage = [[CIImage alloc] initWithCGImage:ima.CGImage];
-    //TODO scale
-    return ciimage;
+    CIImage *image = [[CIImage alloc] initWithCGImage:ima.CGImage];
+    
+    // scale
+    CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
+    [scaleFilter setValue:image forKey:kCIInputImageKey];
+    [scaleFilter setValue:scaleFactor forKey:kCIInputScaleKey];
+    return [scaleFilter valueForKey:kCIOutputImageKey];
+    
+    //TODO: Evaluate whether there is any releasing or whatnot that should be done
 }
 
 - (CIImage *)imageAtIndex:(NSUInteger)index

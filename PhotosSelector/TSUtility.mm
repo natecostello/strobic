@@ -885,11 +885,6 @@
         tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
         std::cout << "Total Time to preprocess: " << tt << " milliseconds." << '\n';
     }
-    
-    
-    
-    
-    
 }
 
 - (void)warpImagesNoPersistence

@@ -17,7 +17,7 @@
 + (instancetype)photoStore;
 
 - (void)setPHAssets:(NSArray *)assets;
-- (CIImage *)scaledImageAtIndex:(NSUInteger)index;
+- (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor;
 - (CIImage *)imageAtIndex:(NSUInteger)index;
 
 @end

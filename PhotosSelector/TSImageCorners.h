@@ -15,4 +15,8 @@
 @property (nonatomic) CIVector *bottomLeft;
 @property (nonatomic) CIVector *bottomRight;
 
++ (TSImageCorners *)unscaleCorners:(TSImageCorners *)scaledCorners scaleFactor:(NSNumber *)scaleFactor;
++ (TSImageCorners *)scaleCorners:(TSImageCorners *)unscaledCorners scaleFactor:(NSNumber *)scaleFactor;
+
+
 @end
