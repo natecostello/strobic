@@ -10,7 +10,7 @@
 
 @implementation TSImageCorners
 
-+ (TSImageCorners *)unscaleCorners:(TSImageCorners *)scaledCorners scaleFactor:(NSNumber *)scaleFactor;
++ (TSImageCorners *)unscaleCorners:(TSImageCorners *)scaledCorners scaleFactor:(NSNumber *)scaleFactor
 {
     TSImageCorners *unscaledCorners = [[TSImageCorners alloc] init];
     unscaledCorners.bottomLeft = [CIVector vectorWithX:scaledCorners.bottomLeft.X/[scaleFactor doubleValue]
@@ -25,7 +25,7 @@
     return unscaledCorners;
 }
 
-+ (TSImageCorners *)scaleCorners:(TSImageCorners *)unscaledCorners scaleFactor:(NSNumber *)scaleFactor;
++ (TSImageCorners *)scaleCorners:(TSImageCorners *)unscaledCorners scaleFactor:(NSNumber *)scaleFactor
 {
     TSImageCorners *scaledCorners = [[TSImageCorners alloc] init];
     scaledCorners.bottomLeft = [CIVector vectorWithX:unscaledCorners.bottomLeft.X*[scaleFactor doubleValue]
@@ -38,6 +38,39 @@
                                                  Y:unscaledCorners.topRight.Y*[scaleFactor doubleValue]];
     
     return scaledCorners;
+}
+
++ (CGRect)boundingRect:(TSImageCorners *)corners
+{
+    CGFloat minX;
+    CGFloat minY;
+    CGFloat maxY;
+    CGFloat maxX;
+    
+    minX = corners.bottomLeft.X;
+    minY = corners.bottomLeft.Y;
+    maxX = corners.bottomLeft.X;
+    maxY = corners.bottomLeft.Y;
+    
+    minX = MIN(minX, corners.bottomRight.X);
+    minY = MIN(minY, corners.bottomRight.Y);
+    maxX = MAX(maxX, corners.bottomRight.X);
+    maxY = MAX(maxY, corners.bottomRight.Y);
+    
+    minX = MIN(minX, corners.topLeft.X);
+    minY = MIN(minY, corners.topLeft.Y);
+    maxX = MAX(maxX, corners.topLeft.X);
+    maxY = MAX(maxY, corners.topLeft.Y);
+    
+    minX = MIN(minX, corners.topRight.X);
+    minY = MIN(minY, corners.topRight.Y);
+    maxX = MAX(maxX, corners.topRight.X);
+    maxY = MAX(maxY, corners.topRight.Y);
+    
+    CGFloat width = maxX - minX;
+    CGFloat height = maxY - minY;
+    
+    return CGRectMake(minX, minY, width, height);
 }
 
 - (NSString *)description

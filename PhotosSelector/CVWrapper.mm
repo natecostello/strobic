@@ -13,6 +13,8 @@
 #import "stamping.hpp"
 #import "TSUtility.h"
 #import "TFSPhotoStore.h"
+#import "TSUtilityNP.h"
+
 
 @implementation CVWrapper
 
@@ -80,12 +82,11 @@
 
 + (UIImage *) processWithPhotoStoreTSNoPersistence
 {
-    TSUtility *util = [[TSUtility alloc] init];
-    
+    TSUtilityNP *util = [[TSUtilityNP alloc] init];
+    [util callFirstForSetup]; //VERY IMPORTANT
     [util computeWarpedCornersNoPersistence];
-    [util warpImagesNoPersistence];
-    [util averageAllImages];
-    [util computeMaxDifferenceImage];
+    [util averageAllImagesNoPersistence];
+    [util computeMaxDifferenceImageNoPersistance];
     
     NSLog(@"TSUtility portion complete");
     return util.testImage;

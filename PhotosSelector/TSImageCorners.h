@@ -17,6 +17,6 @@
 
 + (TSImageCorners *)unscaleCorners:(TSImageCorners *)scaledCorners scaleFactor:(NSNumber *)scaleFactor;
 + (TSImageCorners *)scaleCorners:(TSImageCorners *)unscaledCorners scaleFactor:(NSNumber *)scaleFactor;
-
++ (CGRect)boundingRect:(TSImageCorners *)corners;
 
 @end

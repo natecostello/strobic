@@ -15,4 +15,13 @@
 
 @interface TSUtilityNP : NSObject
 
+//Temporary figure out how to get rid of
+@property (nonatomic) UIImage *testImage;
+
+
+- (void)callFirstForSetup;
+- (void)computeWarpedCornersNoPersistence;
+- (void)averageAllImagesNoPersistence;
+- (void)computeMaxDifferenceImageNoPersistance;
+
 @end
