@@ -47,6 +47,9 @@ static double repro_threshold = 0.9;
 static int workingResolution = 600000; // images res for feature extraction
 static int finalResolution; // images res for final processing
 
+// Filter parameters
+static float diffThreshold = 30.0;
+
 + (TSImageCorners *)rect2Corners:(CGRect)rect
 {
     TSImageCorners *corners = [[TSImageCorners alloc] init];
@@ -365,7 +368,6 @@ static int finalResolution; // images res for final processing
     
     @autoreleasepool {
 
-        //TODO: Make this function process Key Image in the proper order
         //TODO: Implement bounding extent behavior
         //TODO: Implement arbitrary scaling behavior
         //TODO: Sprinkle some autoreleases
@@ -391,7 +393,7 @@ static int finalResolution; // images res for final processing
             int i = (int)[index integerValue];
             
             //Lets see if autoreleasepool can tamp down some peaks
-            //profile is showing all CGBitmaps as active through out the maxdiff function
+            //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
             @autoreleasepool {
                 // Warp the images to start with
                 [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
@@ -411,7 +413,7 @@ static int finalResolution; // images res for final processing
                 [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
                 
                 // Set threshold in diff filter
-                [maxDiffFilter setValue:[NSNumber numberWithFloat:50.0] forKey:@"inputThreshold"];
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:diffThreshold] forKey:@"inputThreshold"];
                 
                 // Feed the output of the diff filter back into the image accumulator
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
@@ -437,5 +439,13 @@ static int finalResolution; // images res for final processing
     }
     
 }
+
+//TODO: Allow scaling of the images for faster rendering and smaller memory footprint
+//TODO: Implement multistage warped corner determination
+//TODO: Implement detection of bad homographies
+//TODO: Implement handling of bad homographies
+//TODO: Implement blur filtering pre averaging and post diffing
+//TODO: Implement progressing
+//TODO: Figure out that mess at the end of maxDif
 
 @end
