@@ -813,6 +813,20 @@ cv::Mat preprocessImage(cv::Mat image)
     return image;
 }
 
+cv::Mat preprocessImageCLAHE(cv::Mat image)
+{
+    cvtColor(image, image, COLOR_BGR2GRAY);
+    
+    //    int clahe_clip_limit = 13;
+    //    int clahe_grid_size = 7;
+    //
+    //    Ptr<CLAHE> clahe = createCLAHE();
+    //    clahe->setClipLimit(clahe_clip_limit);
+    //    clahe->setTilesGridSize(Size(clahe_grid_size,clahe_grid_size));
+    //    clahe->apply(image, image);
+    return image;
+}
+
 void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> images_size, std::vector<cv::Mat> images_homographies, cv::Size& canvas_size, double& x_offset, double& y_offset)
 {
     
