@@ -235,6 +235,108 @@ static float diffThreshold = 30.0;
     }
 }
 
+- (void)computeWarpedCornersTwoStageNoPersistence
+{
+    
+    @autoreleasepool {
+        // Allocate semi-persistant/reused structures
+        CIImage *workingCIImage;
+        cv::Mat key_image_descriptors;
+        std::vector<cv::KeyPoint> key_image_keypoints;
+        
+        // Process keyImage
+        @autoreleasepool {
+            workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:self.keyImageIndex
+                                                                scaleFactor:self.scaleFactor];
+            TSImageCorners *keyImageCorners = [TSUtilityNP rect2Corners:workingCIImage.extent];
+            
+            self.warpedCorners[self.keyImageIndex] = [TSImageCorners unscaleCorners:keyImageCorners
+                                                                        scaleFactor:self.scaleFactor];
+            
+            cv::Mat ppKeyImageMat;
+            ppKeyImageMat = [workingCIImage CVMat3];
+            ppKeyImageMat = preprocessImage(ppKeyImageMat);
+            
+            computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
+            
+            //test to remove memory usage
+            workingCIImage = nil;
+            ppKeyImageMat.release();
+            
+        }
+        
+        // Iterate through the (non-key) images:
+        for (NSNumber *index in self.imageIndexes)
+        {
+            int i = (int)[index integerValue];
+            if (i == self.keyImageIndex)
+            {
+                continue;
+            }
+            @autoreleasepool {
+                
+                workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:i
+                                                                    scaleFactor:self.scaleFactor];
+                // get corners (and unscale)
+                TSImageCorners *corners = [TSUtilityNP rect2Corners:workingCIImage.extent];
+                corners = [TSImageCorners unscaleCorners:corners
+                                             scaleFactor:self.scaleFactor];
+                
+                //  convert to Mat
+                //  preprocess
+                cv::Mat ppImageMat;
+                ppImageMat = [workingCIImage CVMat3];
+                
+                ppImageMat = preprocessImage(ppImageMat);
+                
+                //  compute key points and descriptors
+                std::vector<cv::KeyPoint> img_scaled_keypoints;
+                cv::Mat img_scaled_descriptors;
+                computeKeyPointsAndDescriptors_AKAZE(ppImageMat, img_scaled_keypoints, img_scaled_descriptors);
+                
+                //  match features
+                std::vector<cv::DMatch> matches;
+                matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio, norm_type);
+                
+                //  correspond points
+                std::vector<cv::Point2f> corr_points_key_image;
+                std::vector<cv::Point2f> corr_points_image;
+                correspondPoints(key_image_keypoints, img_scaled_keypoints, matches, corr_points_key_image, corr_points_image);
+                
+                //  get Homography
+                cv::Mat img_homography;
+                img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                
+                // compute homographies for full size images to full size key image
+                
+                cv::Mat up_matrix;
+                cv::Mat down_matrix;
+                
+                computeScalingUpMatrix([self.scaleFactor doubleValue], up_matrix);
+                computeScalingDownMatrix([self.scaleFactor doubleValue], down_matrix);
+                
+                cv::Mat full_homography;
+                computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
+                
+                //  get WarpedCorners
+                CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
+                cvCorners = warpCorners(cvCorners, full_homography);
+                corners = [TSUtilityNP struct2Corners:cvCorners];
+                
+                if (!self.warpedCorners){
+                    self.warpedCorners = [[NSMutableArray alloc] init];
+                }
+                
+                self.warpedCorners[i] = corners;
+                
+                //TODO: Look into purging and releasing some stuff
+                workingCIImage = nil;
+                ppImageMat.release();
+            }
+        }
+    }
+}
+
 - (void)averageAllImagesNoPersistence
 {
     @autoreleasepool {
