@@ -434,7 +434,7 @@ static float diffThreshold = 30.0;
                 
                 //  get WarpedCorners
                 CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
-                cvCorners = warpCorners(cvCorners, full_homography);
+                cvCorners = warpCorners(cvCorners, full_homography);  //TODO: Look into this it may be a problem with non rect corners
                 corners = [TSUtilityNP struct2Corners:cvCorners];
                 
                 if (!self.warpedCorners){
