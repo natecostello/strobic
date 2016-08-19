@@ -235,7 +235,8 @@ static float diffThreshold = 30.0;
     }
 }
 
-- (void)computeWarpedCornersTwoStageNoPersistence
+
+- (void)computeWarpedCornersTwoStageOneNoPersistence
 {
     // Stage 1
     @autoreleasepool {
@@ -335,7 +336,10 @@ static float diffThreshold = 30.0;
             }
         }
     }
-    
+}
+
+- (void)computeWarpedCornersTwoStageTwoNoPersistence
+{
     // Stage 2
     @autoreleasepool {
         // Allocate semi-persistant/reused structures
