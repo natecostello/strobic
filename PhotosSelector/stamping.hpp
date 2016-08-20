@@ -97,6 +97,7 @@ cv::Mat timeStamp(cv::Mat key_image, std::vector<cv::Mat> images);
 double calcResizeFactor(int image_resolution, int working_resolution);
 cv::Mat resizeImage(cv::Mat image, double factor);
 cv::Mat preprocessImage(cv::Mat image);
+cv::Mat preprocessImageGrayScale(cv::Mat image);
 cv::Mat preprocessImageCLAHE(cv::Mat image);
 
 std::vector<cv::Mat> getHomographies(cv::Mat keyImage, std::vector<cv::Mat> images, float factor);

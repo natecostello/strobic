@@ -813,10 +813,15 @@ cv::Mat preprocessImage(cv::Mat image)
     return image;
 }
 
-cv::Mat preprocessImageCLAHE(cv::Mat image)
+cv::Mat preprocessImageGrayScale(cv::Mat image)
 {
     cvtColor(image, image, COLOR_BGR2GRAY);
-    
+
+    return image;
+}
+
+cv::Mat preprocessImageCLAHE(cv::Mat image)
+{
     int clahe_clip_limit = 13;
     int clahe_grid_size = 7;
     
