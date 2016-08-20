@@ -107,6 +107,7 @@ cv::Mat warpAndTranslateImage(cv::Mat image, cv::Size canvas_size, cv::Mat homog
 
 std::vector<cv::Point2d> warpCorners(std::vector<cv::Point2d> corners, cv::Mat homography);
 CVQuad warpCorners(CVQuad corners, cv::Mat homography);
+CVQuad warpCorners(CVQuad corners, CVQuad keyImageCorners, cv::Mat homography);
 std::vector<cv::Point2d> convertPointsToLowerLeftOrigin(std::vector<cv::Point2d> corners, double height);
 std::vector<cv::Point2d> convertPointsToUpperLeftOrigin(std::vector<cv::Point2d> corners, double  height);
 

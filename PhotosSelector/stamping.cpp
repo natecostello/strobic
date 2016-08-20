@@ -1488,9 +1488,69 @@ CVQuad warpCorners(CVQuad corners, cv::Mat homography)
     return warp_corners;
 }
 
+// See http://nacho4d-nacho4d.blogspot.com/2012/03/coreimage-and-uikit-coordinates.html
+// Haven't done the math to verify inverse is correct.
+// It can be, but may not be always...see notes.  The vertical shift must be by the height of the key image!
+CVQuad warpCorners(CVQuad corners, CVQuad keyImageCorners, cv::Mat homography)
+{
+    double min_y = 0.0;
+    double max_y = 0.0;
+    
+    if (keyImageCorners.bottomLeft.y >= max_y)
+        max_y = keyImageCorners.bottomLeft.y;
+    if (keyImageCorners.bottomLeft.y <= min_y)
+        min_y = keyImageCorners.bottomLeft.y;
+    
+    if (keyImageCorners.bottomRight.y >= max_y)
+        max_y = keyImageCorners.bottomRight.y;
+    if (keyImageCorners.bottomRight.y <= min_y)
+        min_y = keyImageCorners.bottomRight.y;
+    
+    if (keyImageCorners.topLeft.y >= max_y)
+        max_y = keyImageCorners.topLeft.y;
+    if (keyImageCorners.topLeft.y <= min_y)
+        min_y = keyImageCorners.topLeft.y;
+    
+    if (keyImageCorners.topRight.y >= max_y)
+        max_y = keyImageCorners.topRight.y;
+    if (keyImageCorners.topRight.y <= min_y)
+        min_y = keyImageCorners.topRight.y;
+    
+    double height = max_y - min_y;
+    
+    cv::Mat axis_flip_transform = (cv::Mat_<double>(3,3) <<
+                                   1.0, 0.0, 0.0,
+                                   0.0, -1.0, height,
+                                   0.0, 0.0, 1.0);
+    cv::Mat full_tranform;
+    full_tranform = homography * axis_flip_transform;
+    full_tranform = axis_flip_transform * full_tranform;
+    
+    std::vector<cv::Point2d> vec_corners;
+    
+    vec_corners.push_back(corners.bottomLeft);
+    vec_corners.push_back(corners.bottomRight);
+    vec_corners.push_back(corners.topLeft);
+    vec_corners.push_back(corners.topRight);
+    
+    std::vector<cv::Point2d> dest_corners;
+    
+    perspectiveTransform(vec_corners, dest_corners, full_tranform);
+    
+    CVQuad warp_corners;
+    warp_corners.bottomLeft = dest_corners[0];
+    warp_corners.bottomRight = dest_corners[1];
+    warp_corners.topLeft = dest_corners[2];
+    warp_corners.topRight = dest_corners[3];
+    
+    return warp_corners;
+}
+
 // Unchecked!
 // See http://nacho4d-nacho4d.blogspot.com/2012/03/coreimage-and-uikit-coordinates.html
 // Haven't done the math to verify inverse is correct.
+// It can be, but may not be always...see notes.  The vertical shift must be by the height of the key image!
+
 std::vector<cv::Point2d> convertPointsToLowerLeftOrigin(std::vector<cv::Point2d> corners, double height)
 {
     cv::Mat t;
