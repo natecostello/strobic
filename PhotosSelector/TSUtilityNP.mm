@@ -153,7 +153,9 @@ static float diffThreshold = 30.0;
             
             cv::Mat ppKeyImageMat;
             ppKeyImageMat = [workingCIImage CVMat3];
-            ppKeyImageMat = preprocessImage(ppKeyImageMat);
+            ppKeyImageMat = preprocessImageGrayScale(ppKeyImageMat);
+            ppKeyImageMat = preprocessImageCLAHE(ppKeyImageMat);
+            
             
             computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
             
@@ -185,7 +187,8 @@ static float diffThreshold = 30.0;
                 cv::Mat ppImageMat;
                 ppImageMat = [workingCIImage CVMat3];
                 
-                ppImageMat = preprocessImage(ppImageMat);
+                ppImageMat = preprocessImageGrayScale(ppImageMat);
+                ppImageMat = preprocessImageCLAHE(ppImageMat);
                 
                 //  compute key points and descriptors
                 std::vector<cv::KeyPoint> img_scaled_keypoints;
@@ -320,6 +323,8 @@ static float diffThreshold = 30.0;
                 cv::Mat img_homographyHC;
                 img_homographyHC = findHomography(corr_points_imageHC, corr_points_key_imageHC, cv::RANSAC, repro_threshold);
                 
+                std::cout << "Stage 1 Homo " << i << " :\n" << img_homographyHC << "\n";
+                
                 // begin stage 2 (LC stage)
                 
                 // warp image with HC homography
@@ -332,7 +337,7 @@ static float diffThreshold = 30.0;
                 
                 // match features 2nd stage
                 std::vector<cv::DMatch> matches;
-                matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio, norm_type);
+                matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio /* * 0.75*/, norm_type);
                 
                 // correspond points 2nd stage
                 std::vector<cv::Point2f> corr_points_key_image;
@@ -341,10 +346,15 @@ static float diffThreshold = 30.0;
                 
                 // get Homography 2nd stage
                 cv::Mat img_homography;
-                img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold * 0.5);
+                
+                std::cout << "Stage 2 Homo " << i << " :\n" << img_homography << "\n";
                 
                 // combine homographies (H = H_2nd * H_HC)
                 img_homography = img_homography * img_homographyHC;
+                
+                std::cout << "Final Homo " << i << " :\n" << img_homography << "\n";
+                std::cout << "\n\n\n";
                 
                 // compute homographies for full size images to full size key image
                 
@@ -801,6 +811,13 @@ static float diffThreshold = 30.0;
         }
         
         self.diffImage = [imageAccumulator image];
+        
+        //messing around with a blur filter
+//        CIFilter *gaussianBlurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+//        [gaussianBlurFilter setValue:self.diffImage forKey:kCIInputImageKey];
+//        [gaussianBlurFilter setValue:@1 forKey:@"inputRadius"];
+//        
+//        self.diffImage = [gaussianBlurFilter valueForKey:kCIOutputImageKey];
         
         // not sure about all this mess below
         NSDictionary *options = @{ };
