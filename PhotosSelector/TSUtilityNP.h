@@ -26,5 +26,6 @@
 - (void)computeWarpedCornersTwoStageTwoNoPersistence;
 - (void)averageAllImagesNoPersistence;
 - (void)computeMaxDifferenceImageNoPersistance;
+- (void)computeMaxDifferenceTranImageNoPersistance;
 
 @end
