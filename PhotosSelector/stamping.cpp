@@ -1433,6 +1433,8 @@ cv::Mat warpAndTranslateImage(cv::Mat image, cv::Size canvas_size, cv::Mat homog
 }
 
 //Consider making corners a struct
+// Note the method below can produce errors if the y axis shift is not based off
+// of the key image, see next function below for corrected implementation
 CVQuad warpCorners(CVQuad corners, cv::Mat homography)
 {
     double min_y = 0.0;

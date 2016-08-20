@@ -347,6 +347,10 @@ static float diffThreshold = 30.0;
     }
 }
 
+// figured out that two stage will not work with this method because
+// in converting back to the cvMat it will screw up the coordinates (not allowing
+// negatives therefore the shift will never be correct).  If I am going to use
+// two stage, then I'm going to have to do the whole pipeline in open cv
 - (void)computeWarpedCornersTwoStageTwoNoPersistence
 {
     // Stage 2
