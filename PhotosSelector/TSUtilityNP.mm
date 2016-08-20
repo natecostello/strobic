@@ -218,7 +218,7 @@ static float diffThreshold = 30.0;
                 
                 //  get WarpedCorners
                 CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
-                cvCorners = warpCorners(cvCorners, full_homography);
+                cvCorners = warpCorners(cvCorners, full_homography); //TODO: Fix this to use the new warpedCorners function
                 corners = [TSUtilityNP struct2Corners:cvCorners];
                 
                 if (!self.warpedCorners){
@@ -236,6 +236,10 @@ static float diffThreshold = 30.0;
 }
 
 
+// figured out that two stage will not work with this method because
+// in converting back to the cvMat it will screw up the coordinates (not allowing
+// negatives therefore the shift will never be correct).  If I am going to use
+// two stage, then I'm going to have to do the whole pipeline in open cv
 - (void)computeWarpedCornersTwoStageOneNoPersistence
 {
     // Stage 1
@@ -307,6 +311,7 @@ static float diffThreshold = 30.0;
                 //  get Homography
                 cv::Mat img_homography;
                 img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                std::cout << "smallSizeHomo" << i << ":\n" << img_homography << "\n";
                 
                 // compute homographies for full size images to full size key image
                 
@@ -318,10 +323,14 @@ static float diffThreshold = 30.0;
                 
                 cv::Mat full_homography;
                 computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
+                std::cout << "FullSizeHomo" << i << ":\n" << full_homography << "\n";
                 
                 //  get WarpedCorners
                 CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
-                cvCorners = warpCorners(cvCorners, full_homography);
+                CVQuad cvKeyImageCorners = [TSUtilityNP corners2Struct:self.warpedCorners[self.keyImageIndex]];
+                
+                cvCorners = warpCorners(cvCorners, cvKeyImageCorners, full_homography);
+                
                 corners = [TSUtilityNP struct2Corners:cvCorners];
                 
                 if (!self.warpedCorners){
@@ -355,10 +364,10 @@ static float diffThreshold = 30.0;
         @autoreleasepool {
             workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:self.keyImageIndex
                                                                 scaleFactor:self.scaleFactor];
-            TSImageCorners *keyImageCorners = [TSUtilityNP rect2Corners:workingCIImage.extent];
+            //TSImageCorners *keyImageCorners = [TSUtilityNP rect2Corners:workingCIImage.extent];
             
-            self.warpedCorners[self.keyImageIndex] = [TSImageCorners unscaleCorners:keyImageCorners
-                                                                        scaleFactor:self.scaleFactor];
+            //self.warpedCorners[self.keyImageIndex] = [TSImageCorners unscaleCorners:keyImageCorners
+            //                                                            scaleFactor:self.scaleFactor];
             
             cv::Mat ppKeyImageMat;
             ppKeyImageMat = [workingCIImage CVMat3];
@@ -420,6 +429,7 @@ static float diffThreshold = 30.0;
                 //  get Homography
                 cv::Mat img_homography;
                 img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                std::cout << "smallSizeHomo" << i << ":\n" << img_homography << "\n";
                 
                 // compute homographies for full size images to full size key image
                 
@@ -431,11 +441,16 @@ static float diffThreshold = 30.0;
                 
                 cv::Mat full_homography;
                 computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
+                std::cout << "FullSizeHomo" << i << ":\n" << full_homography << "\n";
                 
                 //  get WarpedCorners
+                NSLog(@"WarpedCorners  prewarp: %@", corners);
                 CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
-                cvCorners = warpCorners(cvCorners, full_homography);  //TODO: Look into this it may be a problem with non rect corners
+                CVQuad cvKeyImageCorners = [TSUtilityNP corners2Struct:self.warpedCorners[self.keyImageIndex]];
+                
+                cvCorners = warpCorners(cvCorners, cvKeyImageCorners, full_homography);
                 corners = [TSUtilityNP struct2Corners:cvCorners];
+                NSLog(@"WarpedCorners postwarp: %@", corners);
                 
                 if (!self.warpedCorners){
                     self.warpedCorners = [[NSMutableArray alloc] init];
