@@ -235,6 +235,149 @@ static float diffThreshold = 30.0;
     }
 }
 
+- (void)computeWarpedCornersTwoStageNoPersistence
+{
+    @autoreleasepool {
+        // Allocate semi-persistant/reused structures
+        CIImage *workingCIImage;
+        cv::Mat key_image_descriptors;
+        std::vector<cv::KeyPoint> key_image_keypoints;
+        
+        cv::Mat key_image_descriptorsHC; // High Contrast
+        std::vector<cv::KeyPoint> key_image_keypointsHC; // High Contrast
+        
+        cv::Size key_image_size;
+        
+        // Process keyImage
+        @autoreleasepool {
+            workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:self.keyImageIndex
+                                                                scaleFactor:self.scaleFactor];
+            TSImageCorners *keyImageCorners = [TSUtilityNP rect2Corners:workingCIImage.extent];
+            
+            self.warpedCorners[self.keyImageIndex] = [TSImageCorners unscaleCorners:keyImageCorners
+                                                                        scaleFactor:self.scaleFactor];
+            
+            cv::Mat ppKeyImageMat;
+            ppKeyImageMat = [workingCIImage CVMat3];
+            ppKeyImageMat = preprocessImageGrayScale(ppKeyImageMat);
+            
+            key_image_size = ppKeyImageMat.size();  //TODO: Check this is correct
+            
+            cv::Mat ppKeyImageMatHC; // High Contrast
+            ppKeyImageMatHC = preprocessImageCLAHE(ppKeyImageMat);
+            
+            computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
+            computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMatHC, key_image_keypointsHC, key_image_descriptorsHC);
+            
+            //test to remove memory usage
+            workingCIImage = nil;
+            ppKeyImageMat.release();
+            ppKeyImageMatHC.release();
+        }
+        
+        // Iterate through the (non-key) images:
+        for (NSNumber *index in self.imageIndexes)
+        {
+            int i = (int)[index integerValue];
+            if (i == self.keyImageIndex)
+            {
+                continue;
+            }
+            @autoreleasepool {
+                
+                workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:i
+                                                                    scaleFactor:self.scaleFactor];
+                // get corners (and unscale)
+                TSImageCorners *corners = [TSUtilityNP rect2Corners:workingCIImage.extent];
+                corners = [TSImageCorners unscaleCorners:corners
+                                             scaleFactor:self.scaleFactor];
+                
+                //  convert to Mat
+                //  preprocess
+                cv::Mat ppImageMat;
+                cv::Mat ppImageMatHC;
+                ppImageMat = [workingCIImage CVMat3];
+                
+                ppImageMat = preprocessImageGrayScale(ppImageMat);
+                
+                ppImageMatHC = preprocessImageCLAHE(ppImageMat);
+                
+                //  compute key points and descriptors HC Stage
+                std::vector<cv::KeyPoint> img_scaled_keypointsHC;
+                cv::Mat img_scaled_descriptorsHC;
+                computeKeyPointsAndDescriptors_AKAZE(ppImageMatHC, img_scaled_keypointsHC, img_scaled_descriptorsHC);
+                
+                //  match features HC Stage
+                std::vector<cv::DMatch> matchesHC;
+                matchFeatures(key_image_descriptorsHC, img_scaled_descriptorsHC, matchesHC, lowe_ratio, norm_type);
+                
+                //  correspond points HC Stage
+                std::vector<cv::Point2f> corr_points_key_imageHC;
+                std::vector<cv::Point2f> corr_points_imageHC;
+                correspondPoints(key_image_keypointsHC, img_scaled_keypointsHC, matchesHC, corr_points_key_imageHC, corr_points_imageHC);
+                
+                //  get Homography HC Stage
+                cv::Mat img_homographyHC;
+                img_homographyHC = findHomography(corr_points_imageHC, corr_points_key_imageHC, cv::RANSAC, repro_threshold);
+                
+                // begin stage 2 (LC stage)
+                
+                // warp image with HC homography
+                cv::warpPerspective(ppImageMat, ppImageMat, img_homographyHC, key_image_size);
+                
+                // compute key points and descripters 2nd stage
+                std::vector<cv::KeyPoint> img_scaled_keypoints;
+                cv::Mat img_scaled_descriptors;
+                computeKeyPointsAndDescriptors_AKAZE(ppImageMat, img_scaled_keypoints, img_scaled_descriptors);
+                
+                // match features 2nd stage
+                std::vector<cv::DMatch> matches;
+                matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio, norm_type);
+                
+                // correspond points 2nd stage
+                std::vector<cv::Point2f> corr_points_key_image;
+                std::vector<cv::Point2f> corr_points_image;
+                correspondPoints(key_image_keypoints, img_scaled_keypoints, matches, corr_points_key_image, corr_points_image);
+                
+                // get Homography 2nd stage
+                cv::Mat img_homography;
+                img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
+                
+                // combine homographies (H = H_2nd * H_HC)
+                img_homography = img_homography * img_homographyHC;
+                
+                // compute homographies for full size images to full size key image
+                
+                cv::Mat up_matrix;
+                cv::Mat down_matrix;
+                
+                computeScalingUpMatrix([self.scaleFactor doubleValue], up_matrix);
+                computeScalingDownMatrix([self.scaleFactor doubleValue], down_matrix);
+                
+                cv::Mat full_homography;
+                computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
+                
+                //  get WarpedCorners
+                CVQuad cvCorners = [TSUtilityNP corners2Struct:corners];
+                cvCorners = warpCorners(cvCorners, full_homography); //TODO: Fix this to use the new warpedCorners function
+                corners = [TSUtilityNP struct2Corners:cvCorners];
+                
+                if (!self.warpedCorners){
+                    self.warpedCorners = [[NSMutableArray alloc] init];
+                }
+                
+                self.warpedCorners[i] = corners;
+                
+                //TODO: Look into purging and releasing some stuff
+                workingCIImage = nil;
+                ppImageMat.release();
+                ppImageMatHC.release();
+                // The is more that could be released also
+            }
+        }
+    }
+}
+
 
 // figured out that two stage will not work with this method because
 // in converting back to the cvMat it will screw up the coordinates (not allowing

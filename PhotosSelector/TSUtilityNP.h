@@ -21,6 +21,7 @@
 
 - (void)callFirstForSetup;
 - (void)computeWarpedCornersNoPersistence;
+- (void)computeWarpedCornersTwoStageNoPersistence;
 - (void)computeWarpedCornersTwoStageOneNoPersistence;
 - (void)computeWarpedCornersTwoStageTwoNoPersistence;
 - (void)averageAllImagesNoPersistence;
