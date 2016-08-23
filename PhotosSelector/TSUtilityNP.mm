@@ -48,7 +48,7 @@ static int workingResolution = 600000; // images res for feature extraction
 static int finalResolution; // images res for final processing
 
 // Filter parameters
-static float diffThreshold = 30.0;
+static float diffThreshold = 5.0;
 
 + (TSImageCorners *)rect2Corners:(CGRect)rect
 {
@@ -272,6 +272,9 @@ static float diffThreshold = 30.0;
             computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
             computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMatHC, key_image_keypointsHC, key_image_descriptorsHC);
             
+            std::cout << "KI_keypoints count : " << key_image_keypoints.size() << "\n";
+            std::cout << "KI_HC keypoints count : " << key_image_keypointsHC.size() << "\n";
+            
             //test to remove memory usage
             workingCIImage = nil;
             ppKeyImageMat.release();
@@ -310,6 +313,8 @@ static float diffThreshold = 30.0;
                 cv::Mat img_scaled_descriptorsHC;
                 computeKeyPointsAndDescriptors_AKAZE(ppImageMatHC, img_scaled_keypointsHC, img_scaled_descriptorsHC);
                 
+                std::cout << "img_keypoints_HC count : " << img_scaled_keypointsHC.size() << "\n";
+                
                 //  match features HC Stage
                 std::vector<cv::DMatch> matchesHC;
                 matchFeatures(key_image_descriptorsHC, img_scaled_descriptorsHC, matchesHC, lowe_ratio, norm_type);
@@ -334,6 +339,9 @@ static float diffThreshold = 30.0;
                 std::vector<cv::KeyPoint> img_scaled_keypoints;
                 cv::Mat img_scaled_descriptors;
                 computeKeyPointsAndDescriptors_AKAZE(ppImageMat, img_scaled_keypoints, img_scaled_descriptors);
+                
+                std::cout << "img_keypoints count : " << img_scaled_keypoints.size() << "\n";
+                
                 
                 // match features 2nd stage
                 std::vector<cv::DMatch> matches;

@@ -90,7 +90,8 @@
     [util computeWarpedCornersTwoStageNoPersistence];
     
     [util averageAllImagesNoPersistence];
-    [util computeMaxDifferenceImageNoPersistance];
+//    [util computeMaxDifferenceImageNoPersistance];
+    [util computeMaxDifferenceTranImageNoPersistance];
     
     NSLog(@"TSUtility portion complete");
     return util.testImage;

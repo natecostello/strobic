@@ -4,8 +4,8 @@ A Core Image kernel routine that computes a maxDifference Image between input im
 
 kernel vec4 _maxDifferenceTran(__sample image, __sample avg_image, __sample diff_image, float threshold_in)
 {
-//float threshold = threshold_in/255.0;
-float threshold = 0.0;
+float threshold = threshold_in/255.0;
+//float threshold = 0.0;
 
 float eps = 0.000001;
 float img_difference;
@@ -15,6 +15,9 @@ vec4 diff_pix;
 vec4 output_pix;
 vec4 avg_pix;
 vec4 img_pix;
+
+float trans_ratio = 0.85;
+float trans_ratio_inv = 1.0 - trans_ratio;
 
 diff_pix = diff_image;
 avg_pix = avg_image;
@@ -27,12 +30,12 @@ img_pix = image;
 // calculate the difference from the average
 img_difference = abs(avg_pix.r - img_pix.r) + abs(avg_pix.g - img_pix.g) + abs(avg_pix.b - img_pix.b);
 max_difference = abs(avg_pix.r - diff_pix.r) + abs(avg_pix.g - diff_pix.g) + abs(avg_pix.b - diff_pix.b);
-
+//max_difference = 0.0;
 
 // if difference exceeds max_diff by more than threshold, use this images pixel, otherwise leave unchanged
-output_pix.r = compare(img_difference - threshold - max_difference, diff_pix.r, img_pix.r);
-output_pix.g = compare(img_difference - threshold - max_difference, diff_pix.g, img_pix.g);
-output_pix.b = compare(img_difference - threshold - max_difference, diff_pix.b, img_pix.b);
+output_pix.r = compare(img_difference - threshold - max_difference, diff_pix.r, diff_pix.r * trans_ratio_inv + img_pix.r * trans_ratio);
+output_pix.g = compare(img_difference - threshold - max_difference, diff_pix.g, diff_pix.g * trans_ratio_inv + img_pix.g * trans_ratio);
+output_pix.b = compare(img_difference - threshold - max_difference, diff_pix.b, diff_pix.b * trans_ratio_inv + img_pix.b * trans_ratio);
 //output_pix.a = compare(img_difference - threshold - max_difference, diff_pix.a, img_pix.a);
 output_pix.a = 1.0;
 
