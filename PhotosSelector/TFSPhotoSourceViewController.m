@@ -194,6 +194,8 @@ static int favoritesRow = 3;
         
         PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
         descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
+        descendingSortOption.predicate = excludeBurstPredicate;
         
         PHFetchResult *smartAlbumAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:smartAlbumCollection
                                                                                   options:descendingSortOption];
@@ -235,7 +237,20 @@ static int favoritesRow = 3;
     if (indexPath.section == userAlbumIndex)
     {
         //TODO: Set up photo select grid view controller
-        return;
+        PHFetchResult *topLevelUserCollectionsFetchResult = self.sectionFetchResults[indexPath.section];
+        PHAssetCollection *topLevelUserCollection = [topLevelUserCollectionsFetchResult objectAtIndex:indexPath.row];
+        
+        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
+        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
+        descendingSortOption.predicate = excludeBurstPredicate;
+        
+        PHFetchResult *topLevelUserCollectionsAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:topLevelUserCollection
+                                                                                               options:descendingSortOption];
+        
+        TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+        photoSelectGVC.assetsFetchResults = topLevelUserCollectionsAssetFetchResult;
+        [self.navigationController pushViewController:photoSelectGVC animated:YES];
     }
 }
 
