@@ -301,6 +301,7 @@ static int favoritesRow = 3;
 #pragma mark - PHPhotoLibraryChangeObserver
 
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
+    NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
      main queue before acting on the change as we'll be updating the UI.
@@ -309,12 +310,12 @@ static int favoritesRow = 3;
         
         // Rewrite to work with the new array structure
         NSMutableArray *updatedSmartAlbumFetchResults = [self.sectionFetchResults[smartAlbumIndex] mutableCopy];
-        PHFetchResult *updatedTopLevelUserCollections = [self.sectionFetchResults[userAlbumIndex] mutableCopy];
+        PHFetchResult *updatedTopLevelUserCollections = self.sectionFetchResults[userAlbumIndex];
         
         __block BOOL reloadRequired = NO;
         
         // Check and update smart albums
-        [self.sectionFetchResults[0] enumerateObjectsUsingBlock:^(PHFetchResult *collectionsFetchResult, NSUInteger index, BOOL *stop) {
+        [self.sectionFetchResults[smartAlbumIndex] enumerateObjectsUsingBlock:^(PHFetchResult *collectionsFetchResult, NSUInteger index, BOOL *stop) {
             PHFetchResultChangeDetails *changeDetails = [changeInstance changeDetailsForFetchResult:collectionsFetchResult];
             
             if (changeDetails != nil) {
@@ -324,7 +325,7 @@ static int favoritesRow = 3;
         }];
         
         // Check and update top level user collections
-        PHFetchResultChangeDetails *changeDetails = [changeInstance changeDetailsForFetchResult:self.sectionFetchResults[1]];
+        PHFetchResultChangeDetails *changeDetails = [changeInstance changeDetailsForFetchResult:self.sectionFetchResults[userAlbumIndex]];
         
         if (changeDetails != nil) {
             updatedTopLevelUserCollections = [changeDetails fetchResultAfterChanges];

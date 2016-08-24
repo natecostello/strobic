@@ -46,6 +46,8 @@ static CGSize assetGridThumbnailSize;
         UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
         
         navItem.rightBarButtonItem = timeStampButton;
+        
+        [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
     }
     
     return self;
@@ -86,7 +88,7 @@ static CGSize assetGridThumbnailSize;
     
     // Select all cells by default
     // Actually...don't want to do this
-    //TODO: Figure out why selection indicator only shows up after scrolling
+    //TODO: Figure out why selection indicator only shows up after scrolling - SOLVED added the selection code to to awake from nib of the cell
     /*
     long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
     for (int i = 0; i < cellCount; i++)
@@ -350,6 +352,57 @@ static CGSize assetGridThumbnailSize;
     return assets;
 }
 
+#pragma mark - PHPhotoLibraryChangeObserver
+
+- (void)photoLibraryDidChange:(PHChange *)changeInstance {
+    NSLog(@"in PhotoSelectGridViewController photoLibraryDidChange");
+    
+    // Check if there are changes to the assets we are showing.
+    PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
+    if (collectionChanges == nil) {
+        return;
+    }
+    
+    /*
+     Change notifications may be made on a background queue. Re-dispatch to the
+     main queue before acting on the change as we'll be updating the UI.
+     */
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // Get the new fetch result.
+        self.assetsFetchResults = [collectionChanges fetchResultAfterChanges];
+        
+        UICollectionView *collectionView = self.collectionView;
+        
+        if (![collectionChanges hasIncrementalChanges] || [collectionChanges hasMoves]) {
+            // Reload the collection view if the incremental diffs are not available
+            [collectionView reloadData];
+            
+        } else {
+            /*
+             Tell the collection view to animate insertions and deletions if we
+             have incremental diffs.
+             */
+            [collectionView performBatchUpdates:^{
+                NSIndexSet *removedIndexes = [collectionChanges removedIndexes];
+                if ([removedIndexes count] > 0) {
+                    [collectionView deleteItemsAtIndexPaths:[removedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                }
+                
+                NSIndexSet *insertedIndexes = [collectionChanges insertedIndexes];
+                if ([insertedIndexes count] > 0) {
+                    [collectionView insertItemsAtIndexPaths:[insertedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                }
+                
+                NSIndexSet *changedIndexes = [collectionChanges changedIndexes];
+                if ([changedIndexes count] > 0) {
+                    [collectionView reloadItemsAtIndexPaths:[changedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                }
+            } completion:NULL];
+        }
+        
+        [self resetCachedAssets];
+    });
+}
 
 
 @end
