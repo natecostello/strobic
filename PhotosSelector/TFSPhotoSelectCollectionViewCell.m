@@ -20,6 +20,14 @@
 //    UIView *selectedBgView = [[UIView alloc] initWithFrame:self.bounds];
 //    self.selectedBackgroundView = selectedBgView;
 //    self.selectedBackgroundView.backgroundColor = [UIColor blueColor];
+    
+    //TODO: verify if this is correct (appears to work)
+    if (self.isSelected)
+    {
+        self.selectedLabel.text = @"◉";
+    } else {
+        self.selectedLabel.text = @"◎";
+    }
 }
 
 - (void)setSelected:(BOOL)selected

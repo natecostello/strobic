@@ -132,15 +132,18 @@ static int favoritesRow = 3;
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellReuseIdentifier forIndexPath:indexPath];
     
     // Configure the cell
-    PHCollection *collection = nil;
+    PHCollection *collection;
     if (indexPath.section == smartAlbumIndex)
     {
-        NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
-        collection = fetchResult[indexPath.row][0];
+        NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
+        PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
+        collection = [smartAlbumFetchResult firstObject];
         NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+        
     } else {
-        PHFetchResult *fetchResult = self.sectionFetchResults[indexPath.section];
-        collection = fetchResult[indexPath.row];
+        //TODO: Clean this up when working on user albums
+        PHFetchResult *userAlbumFetchResult = self.sectionFetchResults[indexPath.section];
+        collection = userAlbumFetchResult[indexPath.row];
         NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
     }
     cell.textLabel.text = collection.localizedTitle;
@@ -155,7 +158,9 @@ static int favoritesRow = 3;
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    // Set the title of the GridViewController
+    
+    //TODO: Set the title of the GridViewController
+    //TODO: List in decending order by date
     
     // TODO: I'm thinking that I should break out bursts from the other sections since that results in different behavior than all other smart albums
     if (indexPath.section == smartAlbumIndex && indexPath.row == burstRow)
@@ -176,22 +181,36 @@ static int favoritesRow = 3;
     
     }
     
-    // TODO: if smart album
-    else if (indexPath.section == smartAlbumIndex)
+    // If smart album but not burst
+    else if (indexPath.section == smartAlbumIndex && indexPath.row != burstRow)
     {
+        NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
+        PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
+        PHAssetCollection *smartAlbumCollection = [smartAlbumFetchResult firstObject];
+        PHFetchResult *smartAlbumAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:smartAlbumCollection options:nil];
+        
+        TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+        photoSelectGVC.assetsFetchResults = smartAlbumAssetFetchResult;
+        [self.navigationController pushViewController:photoSelectGVC animated:YES];
+        
         //TODO: Setup cameraRoll option (below is just cook booking)
+        /*
         if (indexPath.row == cameraRollRow)
         {
             PHFetchResult *cameraRollFetchResult = nil;
             PHAssetCollection *cameraRollCollection = nil;
-            NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
-            cameraRollCollection = fetchResult[indexPath.row][0]; //TODO: Figure out what this zero is
-            NSLog(@"cameraRollCollection estimated count : %lu", (unsigned long)cameraRollCollection.estimatedAssetCount);
-            cameraRollFetchResult = [PHAsset fetchKeyAssetsInAssetCollection:cameraRollCollection options:nil];
+            NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
+            cameraRollFetchResult = smartAlbums[indexPath.row];
+            NSLog(@"cameraRollFetchResult count : %lu", cameraRollFetchResult.count);
             
+            cameraRollCollection = [cameraRollFetchResult firstObject];
+            
+            NSLog(@"cameraRollCollection estimated count : %lu", (unsigned long)cameraRollCollection.estimatedAssetCount);
+            //cameraRollFetchResult = [PHAsset fetchKeyAssetsInAssetCollection:cameraRollCollection options:nil];
+            PHFetchResult *cameraRollAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:cameraRollCollection options:nil];
             TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
             
-            photoSelectGVC.assetsFetchResults = cameraRollFetchResult;
+            photoSelectGVC.assetsFetchResults = cameraRollAssetFetchResult;
             [self.navigationController pushViewController:photoSelectGVC animated:YES];
             
             
@@ -199,6 +218,7 @@ static int favoritesRow = 3;
             return;
             
         }
+        */
         //TODO: Set up photo select grid view controller
         return;
     }

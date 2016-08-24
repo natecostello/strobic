@@ -85,6 +85,9 @@ static CGSize assetGridThumbnailSize;
     self.collectionView.allowsMultipleSelection = YES;
     
     // Select all cells by default
+    // Actually...don't want to do this
+    //TODO: Figure out why selection indicator only shows up after scrolling
+    /*
     long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
     for (int i = 0; i < cellCount; i++)
     {
@@ -93,7 +96,7 @@ static CGSize assetGridThumbnailSize;
         [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
         [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
     }
-    
+    */
     
 }
 
@@ -205,20 +208,20 @@ static CGSize assetGridThumbnailSize;
 {
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets addObject:asset];
-    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
-    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
-    for (PHAsset *asset in self.selectedPHAssets)
-    {
-        NSLog(@"Selected Asset date : %f", [asset.creationDate timeIntervalSince1970]);
-    }
+//    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
+//    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
+//    for (PHAsset *asset in self.selectedPHAssets)
+//    {
+//        NSLog(@"Selected Asset date : %f", [asset.creationDate timeIntervalSince1970]);
+//    }
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets removeObject:asset];
-    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
-    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
+//    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
+//    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
 }
 
 
