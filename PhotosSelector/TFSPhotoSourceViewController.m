@@ -12,6 +12,7 @@
 
 #import "TFSPhotoSourceViewController.h"
 #import "TFSBurstSelectGridViewController.h"
+#import "TFSPhotoSelectGridViewController.h"
 
 @import Photos;
 
@@ -161,12 +162,12 @@ static int favoritesRow = 3;
     {
         //PHFetchResult *burstFetchResult = self.sectionFetchResults[indexPath.section][indexPath.row];
         PHFetchResult *burstFetchResult = nil;
-        TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
-        
         PHAssetCollection *burstCollection = nil;
         NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
-        burstCollection = fetchResult[indexPath.row][0];
+        burstCollection = fetchResult[indexPath.row][0]; //TODO: Figure out what this zero is
         burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:nil];
+        
+        TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
         burstSelectGVC.burstFetchResult = burstFetchResult;
         burstSelectGVC.burstCollection = burstCollection;
         
@@ -174,13 +175,30 @@ static int favoritesRow = 3;
         //TODO: Set up burst select grid view controller
     
     }
-    // TODO: if burst
-    // get burst PHFetchResult
-    // Configure TFSBurstSelectGridViewController with the burst asset collection
     
     // TODO: if smart album
     else if (indexPath.section == smartAlbumIndex)
     {
+        //TODO: Setup cameraRoll option (below is just cook booking)
+        if (indexPath.row == cameraRollRow)
+        {
+            PHFetchResult *cameraRollFetchResult = nil;
+            PHAssetCollection *cameraRollCollection = nil;
+            NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
+            cameraRollCollection = fetchResult[indexPath.row][0]; //TODO: Figure out what this zero is
+            NSLog(@"cameraRollCollection estimated count : %lu", (unsigned long)cameraRollCollection.estimatedAssetCount);
+            cameraRollFetchResult = [PHAsset fetchKeyAssetsInAssetCollection:cameraRollCollection options:nil];
+            
+            TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+            
+            photoSelectGVC.assetsFetchResults = cameraRollFetchResult;
+            [self.navigationController pushViewController:photoSelectGVC animated:YES];
+            
+            
+            //TODO: Set up photo select grid view controller
+            return;
+            
+        }
         //TODO: Set up photo select grid view controller
         return;
     }
