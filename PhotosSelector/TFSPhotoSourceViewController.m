@@ -170,7 +170,11 @@ static int favoritesRow = 3;
         PHAssetCollection *burstCollection = nil;
         NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
         burstCollection = fetchResult[indexPath.row][0]; //TODO: Figure out what this zero is
-        burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:nil];
+        
+        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
+        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        
+        burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:descendingSortOption];
         
         TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
         burstSelectGVC.burstFetchResult = burstFetchResult;
@@ -187,7 +191,12 @@ static int favoritesRow = 3;
         NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
         PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
         PHAssetCollection *smartAlbumCollection = [smartAlbumFetchResult firstObject];
-        PHFetchResult *smartAlbumAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:smartAlbumCollection options:nil];
+        
+        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
+        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        
+        PHFetchResult *smartAlbumAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:smartAlbumCollection
+                                                                                  options:descendingSortOption];
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = smartAlbumAssetFetchResult;
