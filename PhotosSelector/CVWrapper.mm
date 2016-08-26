@@ -91,7 +91,8 @@
     
     [util averageAllImagesNoPersistence];
 //    [util computeMaxDifferenceImageNoPersistance];
-    [util computeMaxDifferenceTranImageNoPersistance];
+//    [util computeMaxDifferenceTranImageNoPersistance];
+    [util computeMaxDifferenceVariableTranImageNoPersistance];
     
     NSLog(@"TSUtility portion complete");
     return util.testImage;

@@ -49,6 +49,7 @@ static int finalResolution; // images res for final processing
 
 // Filter parameters
 static float diffThreshold = 5.0;
+static float opacity = 0.85;
 
 + (TSImageCorners *)rect2Corners:(CGRect)rect
 {
@@ -853,7 +854,6 @@ static float diffThreshold = 5.0;
 
 - (void)computeMaxDifferenceTranImageNoPersistance
 {
-    
     @autoreleasepool {
         
         //TODO: Implement bounding extent behavior
@@ -903,6 +903,9 @@ static float diffThreshold = 5.0;
                 // Set threshold in diff filter
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:diffThreshold] forKey:@"inputThreshold"];
                 
+                // Set opacity in diff filter
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
+                
                 // Feed the output of the diff filter back into the image accumulator
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
                 
@@ -934,5 +937,101 @@ static float diffThreshold = 5.0;
     }
     
 }
+
+- (void)computeMaxDifferenceVariableTranImageNoPersistance
+{
+    @autoreleasepool {
+        
+        //TODO: Implement bounding extent behavior
+        //TODO: Implement arbitrary scaling behavior
+        //TODO: Sprinkle some autoreleases
+        
+        // Set up opacity parameters (consider moving to static)
+        float minOpacity = 0.45;
+        float maxOpacity = 1.0;
+        float incOpacity = (maxOpacity - minOpacity)/(float)self.imageIndexes.count;
+        float opacity = minOpacity;
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The diff filter will be used to extract the diff from the series of images
+        CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
+        
+        // Create an image accumulator
+        CGRect keyImageExtent = [TSImageCorners boundingRect:self.warpedCorners[self.keyImageIndex]];
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                       format:kCIFormatRGBAh
+                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        [imageAccumulator setImage:self.averageImage dirtyRect:keyImageExtent];
+        
+        for (NSNumber *index in self.imageIndexes){
+            int i = (int)[index integerValue];
+            
+            //Lets see if autoreleasepool can tamp down some peaks
+            //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
+            @autoreleasepool {
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
+                TSImageCorners *corners = self.warpedCorners[i];
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                // Feed warp output into the diff filter
+                [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Set average image in diff filter
+                [maxDiffFilter setValue:self.averageImage forKey:@"inputAverageImage"];
+                
+                // set diff image in diff filter
+                [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
+                
+                // Set threshold in diff filter
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:diffThreshold] forKey:@"inputThreshold"];
+                
+                // Update opacity
+                NSLog(@"Opacity for this iteration is %f", opacity);
+                opacity += incOpacity;
+                
+                // Set opacity in diff filter
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
+                
+                // Feed the output of the diff filter back into the image accumulator
+                [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
+                
+                // Repeat
+            }
+        }
+        
+        self.diffImage = [imageAccumulator image];
+        
+        //messing around with a blur filter
+        //        CIFilter *gaussianBlurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+        //        [gaussianBlurFilter setValue:self.diffImage forKey:kCIInputImageKey];
+        //        [gaussianBlurFilter setValue:@1 forKey:@"inputRadius"];
+        //
+        //        self.diffImage = [gaussianBlurFilter valueForKey:kCIOutputImageKey];
+        
+        // not sure about all this mess below
+        NSDictionary *options = @{ };
+        CIContext *myContext = [CIContext contextWithOptions:options];
+        //CGRect extent = self.maxDifferenceCI.extent;
+        CGRect extent = self.diffImage.extent;
+        //CGImageRef cgImage = [myContext createCGImage:self.maxDifferenceCI fromRect:extent];
+        CGImageRef cgImage = [myContext createCGImage:self.diffImage fromRect:extent];
+        
+        
+        //UIImage *finalUIImage = [[UIImage alloc] initWithCIImage:self.maxDifferenceCI];
+        UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
+        self.testImage = finalUIImage;
+    }
+}
+
 
 @end

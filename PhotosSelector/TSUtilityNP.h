@@ -27,5 +27,6 @@
 - (void)averageAllImagesNoPersistence;
 - (void)computeMaxDifferenceImageNoPersistance;
 - (void)computeMaxDifferenceTranImageNoPersistance;
+- (void)computeMaxDifferenceVariableTranImageNoPersistance;
 
 @end
