@@ -285,4 +285,6 @@ static CGSize assetGridThumbnailSize;
     return assets;
 }
 
+
+//TODO: Add photo library change functions and register this class as a listerner
 @end
