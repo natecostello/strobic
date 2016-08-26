@@ -2,7 +2,7 @@
 A Core Image kernel routine that computes a maxDifference Image between input images and an average of those images.  Uses Transparency
 */
 
-kernel vec4 _maxDifferenceTran(__sample image, __sample avg_image, __sample diff_image, float threshold_in)
+kernel vec4 _maxDifferenceTran(__sample image, __sample avg_image, __sample diff_image, float threshold_in, float opacity_in)
 {
 float threshold = threshold_in/255.0;
 //float threshold = 0.0;
@@ -16,7 +16,7 @@ vec4 output_pix;
 vec4 avg_pix;
 vec4 img_pix;
 
-float trans_ratio = 0.85;
+float trans_ratio = opacity_in;
 float trans_ratio_inv = 1.0 - trans_ratio;
 
 diff_pix = diff_image;

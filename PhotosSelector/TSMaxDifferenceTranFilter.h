@@ -14,6 +14,7 @@
 @property (nonatomic) CIImage *inputAverageImage;
 @property (nonatomic) CIImage *inputDifferenceImage;
 @property (nonatomic) NSNumber *inputThreshold;
+@property (nonatomic) NSNumber *inputOpacity;
 
 @end
 

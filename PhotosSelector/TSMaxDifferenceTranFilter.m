@@ -37,6 +37,12 @@ static CIColorKernel *maxDifferenceTranKernel = nil;
                      kCIAttributeMin     : @0.0,
                      kCIAttributeMax     : @255.0,
                      kCIAttributeDefault : @10.0
+                     },
+             @"inputOpacity" : @{
+                     kCIAttributeType    : kCIAttributeTypeScalar,
+                     kCIAttributeMin     : @0.0,
+                     kCIAttributeMax     : @1.0,
+                     kCIAttributeDefault : @1.0
                      }
              
              };
@@ -49,7 +55,8 @@ static CIColorKernel *maxDifferenceTranKernel = nil;
     return [maxDifferenceTranKernel applyWithExtent:dod arguments:@[self.inputImage,
                                                                     self.inputAverageImage,
                                                                     self.inputDifferenceImage,
-                                                                    self.inputThreshold]];
+                                                                    self.inputThreshold,
+                                                                    self.inputOpacity]];
 }
 
 + (void)initialize
