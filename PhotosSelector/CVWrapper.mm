@@ -84,10 +84,10 @@
 {
     TSUtilityNP *util = [[TSUtilityNP alloc] init];
     [util callFirstForSetup]; //VERY IMPORTANT
-//    [util computeWarpedCornersNoPersistence];
+    [util computeWarpedCornersNoPersistence];
 //    [util computeWarpedCornersTwoStageOneNoPersistence];
 //    [util computeWarpedCornersTwoStageTwoNoPersistence];
-    [util computeWarpedCornersTwoStageNoPersistence];
+//    [util computeWarpedCornersTwoStageNoPersistence];
     
     [util averageAllImagesNoPersistence];
 //    [util computeMaxDifferenceImageNoPersistance];
