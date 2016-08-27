@@ -79,7 +79,6 @@
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView
 {
-    NSLog(@"Inside 'viewForZoomingInScrollView");
     return self.stampImageView;
 }
 
