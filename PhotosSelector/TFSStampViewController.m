@@ -14,6 +14,8 @@
 @property (weak, nonatomic) IBOutlet UIActivityIndicatorView *activityIndicator;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
+@property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
+@property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
 
 @end
 
@@ -51,6 +53,9 @@
     self.stampScrollView.delegate = self;
     self.stampScrollView.maximumZoomScale = 10.0;
     self.stampScrollView.minimumZoomScale = 1.0;
+    
+    //inactivate the action button initially
+    self.actionButton.enabled = NO;
     
 }
 
@@ -100,9 +105,24 @@
             NSLog(@"Success?");
             [self.activityIndicator stopAnimating];
             
+            //Activate the action button
+            self.actionButton.enabled = YES;
+            
         });
         
     });
 }
 
+#pragma mark - Button Actions
+
+- (IBAction)actionButtonPress:(id)sender
+{
+    UIImage *image = self.stampImageView.image;
+    UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[image] applicationActivities:nil];
+    
+    
+    [self.navigationController presentViewController:activityVC animated:YES completion:^{
+        //
+    }];
+}
 @end
