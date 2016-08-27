@@ -16,6 +16,9 @@
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
 @property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
+@property (weak, nonatomic) IBOutlet UISlider *startTransSlider;
+@property (weak, nonatomic) IBOutlet UISlider *endTransSlider;
+@property (weak, nonatomic) IBOutlet UISlider *thresholdSlider;
 
 @end
 

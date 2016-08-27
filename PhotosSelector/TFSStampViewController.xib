@@ -8,8 +8,11 @@
             <connections>
                 <outlet property="actionButton" destination="1Sv-i2-Zmw" id="SUX-c1-rUi"/>
                 <outlet property="activityIndicator" destination="LTr-B6-39s" id="Oxt-61-TMI"/>
+                <outlet property="endTransSlider" destination="DhF-96-KD4" id="KE2-bY-xM0"/>
                 <outlet property="stampImageView" destination="Vjc-w3-ahY" id="hRV-55-TeT"/>
                 <outlet property="stampScrollView" destination="aCK-AS-DBz" id="QKl-GT-b2U"/>
+                <outlet property="startTransSlider" destination="uPg-wV-hFU" id="ea6-e3-nQO"/>
+                <outlet property="thresholdSlider" destination="1aK-Aa-dFr" id="Xjm-9w-1OZ"/>
                 <outlet property="toolBar" destination="wAR-fH-x0Q" id="t5v-9C-AKM"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
@@ -59,13 +62,13 @@
                         <constraint firstItem="LTr-B6-39s" firstAttribute="leading" secondItem="Vjc-w3-ahY" secondAttribute="leading" id="tLw-1b-7Kc"/>
                     </constraints>
                 </scrollView>
-                <slider opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="1aK-Aa-dFr">
+                <slider opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="10" minValue="0.0" maxValue="255" translatesAutoresizingMaskIntoConstraints="NO" id="1aK-Aa-dFr">
                     <rect key="frame" x="6" y="518" width="588" height="31"/>
                 </slider>
-                <slider opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="251" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="DhF-96-KD4">
+                <slider opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="251" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="1" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="DhF-96-KD4">
                     <rect key="frame" x="6" y="480" width="588" height="31"/>
                 </slider>
-                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="uPg-wV-hFU">
+                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="1" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="uPg-wV-hFU">
                     <rect key="frame" x="6" y="442" width="588" height="31"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="30" id="gbo-le-Afb"/>
