@@ -659,6 +659,8 @@ static float opacity = 0.85;
         // average image
         CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
         
+        //Expiremental preblurring
+        CIFilter *gaussianBlurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
         
         // Create a black core image
         CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
@@ -734,8 +736,17 @@ static float opacity = 0.85;
                 [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
                 [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
                 
+                // Feed warp output into the blurr filter
+                [gaussianBlurFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                [gaussianBlurFilter setValue:@5 forKey:@"inputRadius"];
+                
+                
+                
                 // Feed warp output into the mult filter
-                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                //[multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed blur output into the mult filter
+                [multFilter setValue:[gaussianBlurFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 
                 // Feed the multiplier image into the mult filter
                 [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
