@@ -30,12 +30,6 @@
     
     if (self)
     {
-        //Note: The below assignments had to happen in viewDidLoad to work
-//        self.activityIndicator.hidesWhenStopped = YES;
-//        self.stampScrollView.delegate = self;
-//        self.stampScrollView.maximumZoomScale = 10.0;
-//        self.stampScrollView.minimumZoomScale = 1.0;
-//        
     }
     
     return self;
@@ -49,6 +43,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
+    // Note: The below assignments had to happen in viewDidLoad to work
     self.activityIndicator.hidesWhenStopped = YES;
     self.stampScrollView.delegate = self;
     self.stampScrollView.maximumZoomScale = 10.0;

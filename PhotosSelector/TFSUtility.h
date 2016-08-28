@@ -15,10 +15,26 @@
 
 @interface TFSUtility : NSObject
 
-//Temporary figure out how to get rid of
+//TODO:Temporary figure out how to get rid of
 @property (nonatomic) UIImage *testImage;
+@property (nonatomic, readonly) Boolean warpedCornersComplete;
 
-- (void)callFirstForSetup;
+@property (nonatomic) NSNumber *startOpacity;
+@property (nonatomic) NSNumber *endOpacity;
+@property (nonatomic) NSNumber *threshold;
+@property (nonatomic) NSNumber *displayResolution;
+@property (nonatomic) NSArray *selectedImageIndexes;
+@property (nonatomic) Boolean highContrastRegistration;
+
+@property (nonatomic, readonly) CIImage *displayResolutionImage;
+@property (nonatomic, readonly) CIImage *fullResolutionImage;
+
+
++ (instancetype)utility;
+- (void)update;
+
+
+//TODO: Make these all go away
 - (void)computeWarpedCornersNoPersistence;
 - (void)computeWarpedCornersTwoStageNoPersistence;
 - (void)computeWarpedCornersTwoStageOneNoPersistence;
@@ -27,5 +43,12 @@
 - (void)computeMaxDifferenceImageNoPersistance;
 - (void)computeMaxDifferenceTranImageNoPersistance;
 - (void)computeMaxDifferenceVariableTranImageNoPersistance;
+
+//TODO: Replace above with these
+- (void)computeWarpedCorners;
+- (void)averageAllImagesForDisplayResolution;
+- (void)averageAllImagesForFullResolution;
+- (void)computeMaxDifferenceForDisplayResolution;
+- (void)computeMaxDifferenceFullResolution;
 
 @end

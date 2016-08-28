@@ -5,9 +5,11 @@
 //  Created by Nathaniel Costello on 8/6/16.
 //  Copyright © 2016 TunaFishSandwich. All rights reserved.
 //
+//  Note: I had to name this as an mm file after I included TFSUtility.h
 
 #import "TFSPhotoStore.h"
 #import <UIKit/UIKit.h>
+#import "TFSUtility.h"
 
 @interface TFSPhotoStore ()
 
@@ -66,6 +68,10 @@
     
     self.assets = sortedAssets;
     self.count = sortedAssets.count;
+    
+    // Update TFSUtility
+    [[TFSUtility utility] update];
+
 }
 
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor

@@ -11,7 +11,7 @@
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
 		7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */; };
-		7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */; };
+		7C54C3CC1D56078D00917570 /* TFSPhotoStore.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CB1D56078D00917570 /* TFSPhotoStore.mm */; };
 		7C54C3CF1D5BFB7000917570 /* TSUtilityNP.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CE1D5BFB7000917570 /* TSUtilityNP.mm */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
@@ -59,7 +59,7 @@
 		7C4A9E9F1D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSMaxDifferenceTranFilter.h; sourceTree = "<group>"; };
 		7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMaxDifferenceTranFilter.m; sourceTree = "<group>"; };
 		7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoStore.h; sourceTree = "<group>"; };
-		7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoStore.m; sourceTree = "<group>"; };
+		7C54C3CB1D56078D00917570 /* TFSPhotoStore.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TFSPhotoStore.mm; sourceTree = "<group>"; };
 		7C54C3CD1D5BFB7000917570 /* TSUtilityNP.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSUtilityNP.h; sourceTree = "<group>"; };
 		7C54C3CE1D5BFB7000917570 /* TSUtilityNP.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TSUtilityNP.mm; sourceTree = "<group>"; };
 		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
@@ -203,7 +203,7 @@
 				7C89D6A61D4E6C71000B5247 /* TFSStampViewController.m */,
 				7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */,
 				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
-				7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */,
+				7C54C3CB1D56078D00917570 /* TFSPhotoStore.mm */,
 			);
 			name = FrontEnd;
 			sourceTree = "<group>";
@@ -343,7 +343,7 @@
 				7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */,
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
 				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
-				7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */,
+				7C54C3CC1D56078D00917570 /* TFSPhotoStore.mm in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */,
