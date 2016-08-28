@@ -1193,7 +1193,7 @@ static float opacity = 0.85;
         CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
         CIImage *blackImage = [CIImage imageWithColor:black];
         
-        CGRect keyImageExtent = [TSImageCorners boundingRect:self.warpedCorners[self.keyImageIndex]];
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.displayScaleFactor]];
         
         // Allocate a pointer to the multiplier CI
         CIImage *averageImageMuliplierCI;
@@ -1206,14 +1206,14 @@ static float opacity = 0.85;
             
             [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
             
-            for (NSNumber *index in self.imageIndexes){
+            for (NSNumber *index in self.selectedImageIndexes){
                 int i = (int)[index integerValue];
                 
                 // See if this helps memory: (it did)
                 @autoreleasepool {
                     // Warp the images to start with
-                    [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
-                    TSImageCorners *corners = self.warpedCorners[i];
+                    [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                    TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
                     [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
                     [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
                     [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
@@ -1250,14 +1250,14 @@ static float opacity = 0.85;
         // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
         [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
         
-        for (NSNumber *index in self.imageIndexes){
+        for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
             
             // See if this helps (it helped in the previous loop)
             @autoreleasepool {
                 // Warp the images to start with
-                [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
-                TSImageCorners *corners = self.warpedCorners[i];
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
                 [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
                 [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
                 [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
