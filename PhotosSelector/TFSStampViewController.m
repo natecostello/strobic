@@ -121,6 +121,10 @@
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
         TFSUtility *utility = [TFSUtility utility];
+        utility.startOpacity = [NSNumber numberWithFloat:0.5];
+        utility.endOpacity = [NSNumber numberWithFloat:1.0];
+        utility.highContrastRegistration = NO;
+        
         [utility computeWarpedCorners];
         [utility averageAllImagesForDisplayResolution];
         [utility computeMaxDifferenceForDisplayResolution];
