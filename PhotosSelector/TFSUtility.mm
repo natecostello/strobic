@@ -69,7 +69,10 @@ static int defaultDisplayResolution = 600000; // images res for display
 static int finalResolution; // images res for final processing
 
 // Filter parameters
-static float diffThreshold = 5.0; //TODO: Make threshold a 0 to 1 float
+static float defaultThreshold = 5.0; //TODO: Make threshold a 0 to 1 float
+
+//TODO: Clean these out not used once vestigial functions are deleted
+static float diffThreshold = 5.0;
 static float opacity = 0.85;
 
 
@@ -108,6 +111,9 @@ static float opacity = 0.85;
 {
     @autoreleasepool {
         
+        // Reset the warped corners boolean
+        _warpedCornersComplete = NO;
+        
         TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
         
         // Set the key image index
@@ -143,8 +149,8 @@ static float opacity = 0.85;
         _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, defaultDisplayResolution)];
         image = nil;
         
-        // Reset the warped corners boolean
-        _warpedCornersComplete = NO;
+        // Set threshold to default
+        _threshold = [NSNumber numberWithFloat:defaultThreshold];
     }
 }
 
