@@ -8,6 +8,7 @@
 
 #import "TFSStampViewController.h"
 #import "CVWrapper.h"
+#import "TFSUtility.h"
 
 @interface TFSStampViewController () <UIScrollViewDelegate>
 

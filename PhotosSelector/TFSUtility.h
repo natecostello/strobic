@@ -9,9 +9,9 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <CoreImage/CoreImage.h>
-#import "TSSize.h"
-#import "TSTranslationMatrix.h"
-#import "TSImageCorners.h"
+//#import "TSSize.h"
+//#import "TSTranslationMatrix.h"
+//#import "TSImageCorners.h"
 
 @interface TFSUtility : NSObject
 
