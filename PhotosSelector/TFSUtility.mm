@@ -113,7 +113,7 @@ static float opacity = 0.85;
         // Set the key image index
         _keyImageIndex = photoStore.count/2;
         
-        // Allocate and populate image indexes
+        // Allocate and populate image indexes and selected image indexes
         NSMutableArray *mutableIndexes = [[NSMutableArray alloc] init];
         for (int i = 0; i < photoStore.count; i++)
         {
@@ -121,6 +121,7 @@ static float opacity = 0.85;
             [mutableIndexes addObject:index];
         }
         _imageIndexes = [mutableIndexes copy];
+        _selectedImageIndexes = [mutableIndexes copy];
         
         // Allocate and populate (with nulls) warped corners
         _warpedCorners = [[NSMutableArray alloc] init];
