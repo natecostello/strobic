@@ -18,6 +18,8 @@
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
 @property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
 
+@property (nonatomic) CIContext *ciContext;
+
 @end
 
 @implementation TFSStampViewController
@@ -31,6 +33,9 @@
     
     if (self)
     {
+        //Set up ciContext
+        NSDictionary *options = @{};
+        self.ciContext = [CIContext contextWithOptions:options];
     }
     
     return self;
@@ -63,7 +68,8 @@
 // TODO: Figure out if this is the correct place for the call to stamp
 - (void)viewDidAppear:(BOOL)animated
 {
-    [self timeStamp];
+    //[self timeStamp];
+    [self timeStamp2];
 }
 
 /*
@@ -101,6 +107,32 @@
             NSLog(@"Success?");
             [self.activityIndicator stopAnimating];
             
+            //Activate the action button
+            self.actionButton.enabled = YES;
+            
+        });
+        
+    });
+}
+
+- (void)timeStamp2
+{
+    [self.activityIndicator startAnimating];
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        
+        TFSUtility *utility = [TFSUtility utility];
+        [utility computeWarpedCorners];
+        [utility averageAllImagesForDisplayResolution];
+        [utility computeMaxDifferenceForDisplayResolution];
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            CIImage *ciImage = utility.displayResolutionImage;
+            CGRect extent = ciImage.extent;
+            CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+            self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
+            
+            NSLog(@"Success?");
+            [self.activityIndicator stopAnimating];
             //Activate the action button
             self.actionButton.enabled = YES;
             
