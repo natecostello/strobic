@@ -1451,7 +1451,7 @@ static float opacity = 0.85;
         // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
         [imageAccumulator setImage:self.averageImage dirtyRect:keyImageExtent];
         
-        for (NSNumber *index in self.imageIndexes){
+        for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
             
             //Lets see if autoreleasepool can tamp down some peaks
