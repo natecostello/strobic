@@ -96,7 +96,7 @@
 {
     //TODO: Need to get rid of this array of UIImages hanging out
     [self.activityIndicator startAnimating];
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{ //TODO:Consider raising the priorty on this
         
 //        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
         //UIImage *stampedImage = [CVWrapper processWithPhotoStoreTS];
