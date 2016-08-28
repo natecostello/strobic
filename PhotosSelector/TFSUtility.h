@@ -49,6 +49,6 @@
 - (void)averageAllImagesForDisplayResolution;
 - (void)averageAllImagesForFullResolution;
 - (void)computeMaxDifferenceForDisplayResolution;
-- (void)computeMaxDifferenceFullResolution;
+- (void)computeMaxDifferenceForFullResolution;
 
 @end
