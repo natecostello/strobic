@@ -7,6 +7,8 @@
 //
 
 #import "TSImageCorners.h"
+#import <opencv2/opencv.hpp>
+#import "stamping.hpp"
 
 @implementation TSImageCorners
 
@@ -85,6 +87,38 @@
             self.topRight,
             self.bottomLeft,
             self.bottomRight];
+}
+
++ (TSImageCorners *)rect2Corners:(CGRect)rect
+{
+    TSImageCorners *corners = [[TSImageCorners alloc] init];
+    corners.bottomLeft = [CIVector vectorWithCGPoint:rect.origin];
+    corners.bottomRight = [CIVector vectorWithX:rect.origin.x + rect.size.width Y:rect.origin.y];
+    corners.topLeft = [CIVector vectorWithX:rect.origin.x Y:rect.origin.y + rect.size.height];
+    corners.topRight = [CIVector vectorWithX:rect.origin.x + rect.size.width
+                                           Y:rect.origin.y + rect.size.height];
+    
+    return corners;
+}
+
++ (TSImageCorners *)struct2Corners:(CVQuad)corners
+{
+    TSImageCorners *cs = [[TSImageCorners alloc] init];
+    cs.bottomLeft = [CIVector vectorWithX:corners.bottomLeft.x Y:corners.bottomLeft.y];
+    cs.bottomRight = [CIVector vectorWithX:corners.bottomRight.x Y:corners.bottomRight.y];
+    cs.topLeft = [CIVector vectorWithX:corners.topLeft.x Y:corners.topLeft.y];
+    cs.topRight = [CIVector vectorWithX:corners.topRight.x Y:corners.topRight.y];
+    return cs;
+}
+
++ (CVQuad)corners2Struct:(TSImageCorners *)corners
+{
+    CVQuad cs;
+    cs.bottomLeft = cv::Point2d(corners.bottomLeft.X, corners.bottomLeft.Y);
+    cs.bottomRight = cv::Point2d(corners.bottomRight.X, corners.bottomRight.Y);
+    cs.topLeft = cv::Point2d(corners.topLeft.X, corners.topLeft.Y);
+    cs.topRight = cv::Point2d(corners.topRight.X, corners.topRight.Y);
+    return cs;
 }
 
 @end

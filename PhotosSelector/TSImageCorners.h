@@ -7,6 +7,7 @@
 //
 
 #import <CoreImage/CoreImage.h>
+#import "stamping.hpp"
 
 @interface TSImageCorners : NSObject
 
@@ -18,5 +19,8 @@
 + (TSImageCorners *)unscaleCorners:(TSImageCorners *)scaledCorners scaleFactor:(NSNumber *)scaleFactor;
 + (TSImageCorners *)scaleCorners:(TSImageCorners *)unscaledCorners scaleFactor:(NSNumber *)scaleFactor;
 + (CGRect)boundingRect:(TSImageCorners *)corners;
++ (TSImageCorners *)rect2Corners:(CGRect)rect;
++ (TSImageCorners *)struct2Corners:(CVQuad)corners;
++ (CVQuad)corners2Struct:(TSImageCorners *)corners;
 
 @end
