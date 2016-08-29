@@ -149,6 +149,7 @@
 
 - (IBAction)actionButtonPress:(id)sender
 {
+    
     UIImage *image = self.stampImageView.image;
     UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[image] applicationActivities:nil];
     

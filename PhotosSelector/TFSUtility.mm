@@ -1298,6 +1298,7 @@ static float opacity = 0.85;
 
 - (void)averageAllImagesForFullResolution
 {
+    
     @autoreleasepool {
         
         //TODO: Implement bounding extent behavior
@@ -1426,6 +1427,9 @@ static float opacity = 0.85;
 
 - (void)computeMaxDifferenceForDisplayResolution
 {
+    float t;
+    t = (double)cv::getTickCount();
+    
     @autoreleasepool {
         
         //TODO: Implement bounding extent behavior
@@ -1463,8 +1467,16 @@ static float opacity = 0.85;
             //Lets see if autoreleasepool can tamp down some peaks
             //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
             @autoreleasepool {
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
                 // Warp the images to start with
                 [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                
+//                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+//                std::cout << "Time to retrieve scaled image from photoStore: " << t1 << " milliseconds." << '\n';
+
                 //TSImageCorners *corners = self.warpedCorners[i];
                 TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
                 
@@ -1489,13 +1501,15 @@ static float opacity = 0.85;
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 
                 // Update opacity
-                NSLog(@"Opacity for this iteration is %f", opacity);
+                //NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 // Feed the output of the diff filter back into the image accumulator
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
                 
                 // Repeat
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to complete max diff iteration: " << t1 << " milliseconds." << '\n';
             }
         }
         
@@ -1522,6 +1536,10 @@ static float opacity = 0.85;
 //        UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
 //        self.testImage = finalUIImage;
     }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+
 }
 
 - (void)computeMaxDifferenceForFullResolution
