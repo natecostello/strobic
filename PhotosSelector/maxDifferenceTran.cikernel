@@ -4,8 +4,8 @@ A Core Image kernel routine that computes a maxDifference Image between input im
 
 kernel vec4 _maxDifferenceTran(__sample image, __sample avg_image, __sample diff_image, float threshold_in, float opacity_in)
 {
-float threshold = threshold_in/255.0;
-//float threshold = 0.1;
+//float threshold = threshold_in/255.0;
+float threshold = 0.1;
 
 float eps = 0.000001;
 float img_difference;
@@ -16,8 +16,8 @@ vec4 output_pix;
 vec4 avg_pix;
 vec4 img_pix;
 
-float trans_ratio = opacity_in;
-float trans_ratio_inv = 1.0 - trans_ratio;
+//float trans_ratio = opacity_in;
+//float trans_ratio_inv = 1.0 - trans_ratio;
 
 diff_pix = diff_image;
 avg_pix = avg_image;
@@ -26,8 +26,12 @@ img_pix = image;
 //do not unpremultiply, because alpha is 1.0
 
 // calculate the difference from the average
-img_difference = abs(avg_pix.r - img_pix.r) + abs(avg_pix.g - img_pix.g) + abs(avg_pix.b - img_pix.b);
-max_difference = abs(avg_pix.r - diff_pix.r) + abs(avg_pix.g - diff_pix.g) + abs(avg_pix.b - diff_pix.b);
+//img_difference = abs(avg_pix.r - img_pix.r) + abs(avg_pix.g - img_pix.g) + abs(avg_pix.b - img_pix.b);
+vec3 unit_vec = vec3(1.0, 1.0, 1.0);
+img_difference = dot(abs(avg_pix.rgb - img_pix.rgb), unit_vec);
+
+//max_difference = abs(avg_pix.r - diff_pix.r) + abs(avg_pix.g - diff_pix.g) + abs(avg_pix.b - diff_pix.b);
+max_difference = dot(abs(avg_pix.rgb - diff_pix.rgb), unit_vec);
 //max_difference = 0.0;
 
 float diff = img_difference - threshold - max_difference;
@@ -42,16 +46,19 @@ vec4 compare_vec = vec4(diff, diff, diff, diff);
 //output_pix.r = compare(img_difference - threshold - max_difference, diff_pix.r, diff_pix.r * trans_ratio_inv + img_pix.r * trans_ratio);
 //output_pix.g = compare(img_difference - threshold - max_difference, diff_pix.g, diff_pix.g * trans_ratio_inv + img_pix.g * trans_ratio);
 //output_pix.b = compare(img_difference - threshold - max_difference, diff_pix.b, diff_pix.b * trans_ratio_inv + img_pix.b * trans_ratio);
-output_pix = compare(compare_vec, diff_pix, diff_pix * trans_ratio_inv + img_pix * trans_ratio);
+//output_pix = compare(compare_vec, diff_pix, diff_pix * trans_ratio_inv + img_pix * trans_ratio);
+output_pix = compare(compare_vec, diff_pix, mix(diff_pix, img_pix, opacity_in));
 output_pix.a = 1.0;
 
 
 // if alpha is less than 1, then stick with diff pix
-non_zero = img_pix.a - .99;
-output_pix.r = compare(non_zero - eps, diff_pix.r, output_pix.r);
-output_pix.g = compare(non_zero - eps, diff_pix.g, output_pix.g);
-output_pix.b = compare(non_zero - eps, diff_pix.b, output_pix.b);
-output_pix.a = compare(non_zero - eps, diff_pix.a, output_pix.a);
+non_zero = img_pix.a - .99 - eps;
+compare_vec = vec4(non_zero, non_zero, non_zero, non_zero);
+output_pix = compare(compare_vec, diff_pix, output_pix);
+//output_pix.r = compare(non_zero - eps, diff_pix.r, output_pix.r);
+//output_pix.g = compare(non_zero - eps, diff_pix.g, output_pix.g);
+//output_pix.b = compare(non_zero - eps, diff_pix.b, output_pix.b);
+//output_pix.a = compare(non_zero - eps, diff_pix.a, output_pix.a);
 output_pix.a = 1.0;
 
 return output_pix;
