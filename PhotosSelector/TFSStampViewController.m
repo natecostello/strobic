@@ -166,7 +166,7 @@
 #pragma mark - TFSUtilityProgressUser
 - (void)progressAt: (float)percentComplete
 {
-    
+    NSLog(@"Progress reported at %f", percentComplete);
 }
 
 - (void)displayResolutionImageComplete
