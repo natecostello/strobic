@@ -136,20 +136,33 @@
         [utility averageAllImagesForDisplayResolution];
         [utility computeMaxDifferenceForDisplayResolution];
 
-        dispatch_async(dispatch_get_main_queue(), ^{
-            CIImage *ciImage = utility.displayResolutionImage;
-            CGRect extent = ciImage.extent;
-            CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-            self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
-            
-            NSLog(@"Success?");
-            [self.activityIndicator stopAnimating];
-            //Activate the action button
-            self.actionButton.enabled = YES;
-            
-        });
+//        dispatch_async(dispatch_get_main_queue(), ^{
+//            CIImage *ciImage = utility.displayResolutionImage;
+//            CGRect extent = ciImage.extent;
+//            CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+//            self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
+//            
+//            NSLog(@"Success?");
+//            [self.activityIndicator stopAnimating];
+//            //Activate the action button
+//            self.actionButton.enabled = YES;
+//            
+//        });
         
     });
+}
+
+- (void)showDisplayResolutionImage
+{
+    CIImage *ciImage = [TFSUtility utility].displayResolutionImage;
+    CGRect extent = ciImage.extent;
+    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+    self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
+    
+    NSLog(@"Success?");
+    [self.activityIndicator stopAnimating];
+    //Activate the action button
+    self.actionButton.enabled = YES;
 }
 
 #pragma mark - Button Actions
@@ -174,7 +187,10 @@
 
 - (void)displayResolutionImageComplete
 {
-    
+    // This is needed since the message comes from a non-main thread
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self showDisplayResolutionImage];
+    });
 }
 
 - (void)fullResolutionImageComplete

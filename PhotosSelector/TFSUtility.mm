@@ -712,6 +712,8 @@ static float opacity = 0.85;
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
     std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    
+    [self.progressUser displayResolutionImageComplete];
 
 }
 
