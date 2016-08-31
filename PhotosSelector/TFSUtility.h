@@ -9,6 +9,8 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <CoreImage/CoreImage.h>
+#import "TFSUtilityProgressUser.h"
+
 //#import "TSSize.h"
 //#import "TSTranslationMatrix.h"
 //#import "TSImageCorners.h"
@@ -27,6 +29,7 @@
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
 @property (nonatomic, readonly) CIImage *fullResolutionImage;
 
+@property (weak) id <TFSUtilityProgressUser> progressUser;
 
 + (instancetype)utility;
 - (void)update;
