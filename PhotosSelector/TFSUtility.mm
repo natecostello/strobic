@@ -163,7 +163,7 @@ static float opacity = 0.85;
 //TODO: Implement blur filtering pre averaging and post diffing
 //TODO: Implement progressing
 //TODO: Figure out that mess at the end of maxDif
-
+//TODO: Add progressing to the full resolution functions
 
 
 - (void)computeWarpedCorners
