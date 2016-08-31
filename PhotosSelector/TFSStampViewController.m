@@ -65,6 +65,9 @@
     //inactivate the action button initially
     self.actionButton.enabled = NO;
     
+    //set self as progressUser to TFSUtility
+    [TFSUtility utility].progressUser = self;
+    
 }
 
 - (void)didReceiveMemoryWarning {
