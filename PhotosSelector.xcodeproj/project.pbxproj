@@ -51,6 +51,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = TFSUtilityProgressUser.h; path = ../TFSUtilityProgressUser.h; sourceTree = "<group>"; };
 		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
@@ -199,6 +200,7 @@
 				7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */,
 				7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */,
 				7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */,
+				7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */,
 				7C89D6A51D4E6C71000B5247 /* TFSStampViewController.h */,
 				7C89D6A61D4E6C71000B5247 /* TFSStampViewController.m */,
 				7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */,
