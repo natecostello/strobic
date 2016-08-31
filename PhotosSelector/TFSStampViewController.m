@@ -9,8 +9,9 @@
 #import "TFSStampViewController.h"
 #import "CVWrapper.h"
 #import "TFSUtility.h"
+#import "TFSUtilityProgressUser.h"
 
-@interface TFSStampViewController () <UIScrollViewDelegate>
+@interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
 
 @property (weak, nonatomic) IBOutlet UIActivityIndicatorView *activityIndicator;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
@@ -161,4 +162,21 @@
         //
     }];
 }
+
+#pragma mark - TFSUtilityProgressUser
+- (void)progressAt: (float)percentComplete
+{
+    
+}
+
+- (void)displayResolutionImageComplete
+{
+    
+}
+
+- (void)fullResolutionImageComplete
+{
+    
+}
+
 @end

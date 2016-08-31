@@ -175,6 +175,14 @@ static float opacity = 0.85;
         cv::Mat key_image_descriptors;
         std::vector<cv::KeyPoint> key_image_keypoints;
         
+        float progress = 0.0;
+        float progressIncrement = 1.0/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:progress];
+        }
+        
         // Process keyImage
         @autoreleasepool {
             workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:self.keyImageIndex
@@ -195,6 +203,12 @@ static float opacity = 0.85;
             
             
             computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
+            
+            progress += progressIncrement;
+            if (self.progressUser)
+            {
+                [self.progressUser progressAt:progress];
+            }
             
             //test to remove memory usage
             workingCIImage = nil;
@@ -271,6 +285,12 @@ static float opacity = 0.85;
                 
                 self.warpedCorners[i] = corners;
                 
+                progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:progress];
+                }
+                
                 //TODO: Look into purging and releasing some stuff
                 workingCIImage = nil;
                 ppImageMat.release();
@@ -279,6 +299,10 @@ static float opacity = 0.85;
     }
     
     self.warpedCornersComplete = YES;
+    if (self.progressUser)
+    {
+        [self.progressUser progressAt:1.0];
+    }
 }
 
 - (void)averageAllImagesForDisplayResolution
