@@ -11,5 +11,7 @@
 @protocol TFSUtilityProgressUser <NSObject>
 
 - (void)progressAt: (float)percentComplete;
+- (void)displayResolutionImageComplete;
+- (void)fullResolutionImageComplete;
 
 @end
