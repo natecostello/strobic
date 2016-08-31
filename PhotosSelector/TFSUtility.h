@@ -15,8 +15,6 @@
 
 @interface TFSUtility : NSObject
 
-//TODO:Temporary figure out how to get rid of
-@property (nonatomic) UIImage *testImage;
 @property (nonatomic, readonly) Boolean warpedCornersComplete;
 
 @property (nonatomic) NSNumber *startOpacity;
@@ -33,18 +31,6 @@
 + (instancetype)utility;
 - (void)update;
 
-
-//TODO: Make these all go away
-- (void)computeWarpedCornersNoPersistence;
-- (void)computeWarpedCornersTwoStageNoPersistence;
-- (void)computeWarpedCornersTwoStageOneNoPersistence;
-- (void)computeWarpedCornersTwoStageTwoNoPersistence;
-- (void)averageAllImagesNoPersistence;
-- (void)computeMaxDifferenceImageNoPersistance;
-- (void)computeMaxDifferenceTranImageNoPersistance;
-- (void)computeMaxDifferenceVariableTranImageNoPersistance;
-
-//TODO: Replace above with these
 - (void)computeWarpedCorners;
 - (void)averageAllImagesForDisplayResolution;
 - (void)averageAllImagesForFullResolution;

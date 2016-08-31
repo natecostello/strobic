@@ -36,6 +36,12 @@
         //Set up ciContext
         NSDictionary *options = @{};
         self.ciContext = [CIContext contextWithOptions:options];
+        
+        //Expirement with EAGL
+        //EAGLContext *myEAGLContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
+        //NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null] };
+        //NSDictionary *options = @{};
+        //self.ciContext = [CIContext contextWithEAGLContext:myEAGLContext options:options];
     }
     
     return self;
@@ -97,9 +103,6 @@
     [self.activityIndicator startAnimating];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
-//        UIImage *stampedImage = [CVWrapper processWithArrayTS:self.stampImages];
-        //UIImage *stampedImage = [CVWrapper processWithPhotoStoreTS];
-        // Try for no persistance
         UIImage *stampedImage = [CVWrapper processWithPhotoStoreTSNoPersistence];
         
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -123,12 +126,12 @@
         TFSUtility *utility = [TFSUtility utility];
         utility.startOpacity = [NSNumber numberWithFloat:0.5];
         utility.endOpacity = [NSNumber numberWithFloat:1.0];
-        utility.highContrastRegistration = NO;
+        utility.highContrastRegistration = YES;
         
         [utility computeWarpedCorners];
         [utility averageAllImagesForDisplayResolution];
         [utility computeMaxDifferenceForDisplayResolution];
-        
+
         dispatch_async(dispatch_get_main_queue(), ^{
             CIImage *ciImage = utility.displayResolutionImage;
             CGRect extent = ciImage.extent;
