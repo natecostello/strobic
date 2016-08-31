@@ -299,20 +299,25 @@ static float opacity = 0.85;
     }
     
     self.warpedCornersComplete = YES;
-    if (self.progressUser)
-    {
-        [self.progressUser progressAt:1.0];
-    }
 }
 
 - (void)averageAllImagesForDisplayResolution
 {
     @autoreleasepool {
         
+        
         //TODO: Implement bounding extent behavior
         //TODO: Implement arbitrary scaling behavior
         //TODO: Sprinkle some autoreleases
         
+        // Set up progress
+        float progress = 0.0;
+        float progressIncrement = 1.0/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:progress];
+        }
         
         // Set up filters
         
@@ -375,6 +380,12 @@ static float opacity = 0.85;
                     // Repeat
                 }
                 
+                progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:progress];
+                }
+                
             }
             
             // Save a pointer to the final image accumulator output
@@ -423,6 +434,11 @@ static float opacity = 0.85;
                 [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
                 
                 //repeat
+                progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:progress];
+                }
             }
         }
         
@@ -569,6 +585,14 @@ static float opacity = 0.85;
     
     @autoreleasepool {
         
+        float progress = 0.0;
+        float progressIncrement = 1.0/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:progress];
+        }
+        
         //TODO: Implement bounding extent behavior
         //TODO: Implement arbitrary scaling behavior
         //TODO: Sprinkle some autoreleases
@@ -679,6 +703,12 @@ static float opacity = 0.85;
                 // Repeat
                 t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
                 std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:progress];
+                }
             }
         }
         
