@@ -71,12 +71,6 @@ static int finalResolution; // images res for final processing
 // Filter parameters
 static float defaultThreshold = 0.025;
 
-//TODO: Clean these out not used once vestigial functions are deleted
-static float diffThreshold = 5.0;
-static float opacity = 0.85;
-
-
-
 + (instancetype)utility
 {
     static TFSUtility *utility;
@@ -137,7 +131,6 @@ static float opacity = 0.85;
         }
         
         // Calculate the scaleFactor (for alignment)
-        // TODO: Calculate the scale factor for display
         CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
         int fullResolution = image.extent.size.width * image.extent.size.height;
         _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
@@ -156,12 +149,8 @@ static float opacity = 0.85;
 
 
 
-//TODO: Allow scaling of the images for faster rendering and smaller memory footprint
-//TODO: Implement multistage warped corner determination
 //TODO: Implement detection of bad homographies
 //TODO: Implement handling of bad homographies
-//TODO: Implement blur filtering pre averaging and post diffing
-//TODO: Implement progressing
 //TODO: Figure out that mess at the end of maxDif
 //TODO: Add progressing to the full resolution functions
 
@@ -307,8 +296,6 @@ static float opacity = 0.85;
         
         
         //TODO: Implement bounding extent behavior
-        //TODO: Implement arbitrary scaling behavior
-        //TODO: Sprinkle some autoreleases
         
         // Set up progress
         float progress = 0.0;

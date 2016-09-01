@@ -844,12 +844,8 @@ static float opacity = 0.85;
     
 }
 
-//TODO: Allow scaling of the images for faster rendering and smaller memory footprint
-//TODO: Implement multistage warped corner determination
 //TODO: Implement detection of bad homographies
 //TODO: Implement handling of bad homographies
-//TODO: Implement blur filtering pre averaging and post diffing
-//TODO: Implement progressing
 //TODO: Figure out that mess at the end of maxDif
 
 - (void)computeMaxDifferenceTranImageNoPersistance
@@ -857,8 +853,6 @@ static float opacity = 0.85;
     @autoreleasepool {
         
         //TODO: Implement bounding extent behavior
-        //TODO: Implement arbitrary scaling behavior
-        //TODO: Sprinkle some autoreleases
         
         // Set up Filters
         
@@ -943,8 +937,6 @@ static float opacity = 0.85;
     @autoreleasepool {
         
         //TODO: Implement bounding extent behavior
-        //TODO: Implement arbitrary scaling behavior
-        //TODO: Sprinkle some autoreleases
         
         // Set up opacity parameters (consider moving to static)
         float minOpacity = 0.45;
