@@ -69,7 +69,7 @@ static int defaultDisplayResolution = 600000; // images res for display
 static int finalResolution; // images res for final processing
 
 // Filter parameters
-static float defaultThreshold = 5.0; //TODO: Make threshold a 0 to 1 float
+static float defaultThreshold = 0.025;
 
 //TODO: Clean these out not used once vestigial functions are deleted
 static float diffThreshold = 5.0;

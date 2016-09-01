@@ -13,7 +13,8 @@
 
 @interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
 
-@property (weak, nonatomic) IBOutlet UIActivityIndicatorView *activityIndicator;
+@property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
+
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
@@ -57,7 +58,7 @@
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
     // Note: The below assignments had to happen in viewDidLoad to work
-    self.activityIndicator.hidesWhenStopped = YES;
+    self.progressBar.hidden = YES;
     self.stampScrollView.delegate = self;
     self.stampScrollView.maximumZoomScale = 10.0;
     self.stampScrollView.minimumZoomScale = 1.0;
@@ -103,8 +104,8 @@
 #pragma mark - Stamping
 - (void)timeStamp
 {
-    //TODO: Need to get rid of this array of UIImages hanging out
-    [self.activityIndicator startAnimating];
+    self.progressBar.hidden = NO;
+    [self.progressBar setProgress:0.0];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
         UIImage *stampedImage = [CVWrapper processWithPhotoStoreTSNoPersistence];
@@ -112,7 +113,7 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             self.stampImageView.image = stampedImage;
             NSLog(@"Success?");
-            [self.activityIndicator stopAnimating];
+            self.progressBar.hidden = YES;
             
             //Activate the action button
             self.actionButton.enabled = YES;
@@ -124,7 +125,8 @@
 
 - (void)timeStamp2
 {
-    [self.activityIndicator startAnimating];
+    self.progressBar.hidden = NO;
+    [self.progressBar setProgress:0.0];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
         TFSUtility *utility = [TFSUtility utility];
@@ -160,7 +162,7 @@
     self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
     
     NSLog(@"Success?");
-    [self.activityIndicator stopAnimating];
+    self.progressBar.hidden = YES;
     //Activate the action button
     self.actionButton.enabled = YES;
 }
@@ -182,7 +184,10 @@
 #pragma mark - TFSUtilityProgressUser
 - (void)progressAt: (float)percentComplete
 {
-    NSLog(@"Progress reported at %f", percentComplete);
+    // This is needed since the message comes from a non-main thread
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self.progressBar setProgress:percentComplete];
+    });
 }
 
 - (void)displayResolutionImageComplete

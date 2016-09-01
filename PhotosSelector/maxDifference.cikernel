@@ -4,8 +4,7 @@ A Core Image kernel routine that computes a maxDifference Image between input im
 
 kernel vec4 _maxDifference(__sample image, __sample avg_image, __sample diff_image, float threshold_in)
 {
-//float threshold = threshold_in/255.0;
-float threshold = 0.0;
+float threshold = threshold_in;
 
 float eps = 0.000001;
 float img_difference;
