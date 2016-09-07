@@ -185,8 +185,28 @@
     }];
 }
 
+//TODO: This will ultimately be actuated by something other than a toolbarButton (like a button over the image view)
 - (IBAction)refreshButtonPress:(id)sender
 {
+    
+    //TODO: This will ultimately be context based on whether selected images have changed or just trans/thresh
+    
+    //If changes in selected images do this
+    
+    //If only changes to opacity and threshold:
+    self.progressBar.hidden = NO;
+    [self.progressBar setProgress:0.0];
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        
+        TFSUtility *utility = [TFSUtility utility];
+        utility.startOpacity = [NSNumber numberWithFloat:self.startTransSlider.value];
+        utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
+        utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
+        
+        [utility computeMaxDifferenceForDisplayResolution];
+        
+    });
+    
 }
 
 #pragma mark - TFSUtilityProgressUser
