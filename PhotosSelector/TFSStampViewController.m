@@ -215,6 +215,7 @@
     // This is needed since the message comes from a non-main thread
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.progressBar setProgress:percentComplete];
+        NSLog(@"Percent Complete: %f", percentComplete);
     });
 }
 
