@@ -141,6 +141,10 @@
         [utility computeWarpedCorners];
         [utility averageAllImagesForDisplayResolution];
         [utility computeMaxDifferenceForDisplayResolution];
+        
+        //Then do full res
+        [utility averageAllImagesForFullResolution];
+        [utility computeMaxDifferenceForFullResolution];
 
 //        dispatch_async(dispatch_get_main_queue(), ^{
 //            CIImage *ciImage = utility.displayResolutionImage;
@@ -190,6 +194,8 @@
 //TODO: This will ultimately be actuated by something other than a toolbarButton (like a button over the image view)
 - (IBAction)refreshButtonPress:(id)sender
 {
+    //TODO: This should be moved to a responder of any slider or selection change.
+    self.actionButton.enabled = NO;
     
     //TODO: This will ultimately be context based on whether selected images have changed or just trans/thresh
     
@@ -206,6 +212,10 @@
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         
         [utility computeMaxDifferenceForDisplayResolution];
+        
+        //Then do full res
+        [utility computeMaxDifferenceForFullResolution];
+
         
     });
     
