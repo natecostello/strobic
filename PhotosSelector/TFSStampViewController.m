@@ -139,8 +139,9 @@
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
         TFSUtility *utility = [TFSUtility utility];
-        //utility.startOpacity = [NSNumber numberWithFloat:0.5];
-        //utility.endOpacity = [NSNumber numberWithFloat:1.0];
+        utility.startOpacity = [NSNumber numberWithFloat:self.startTransSlider.value];
+        utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
+        utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         utility.highContrastRegistration = YES;
         
         [utility computeWarpedCorners];

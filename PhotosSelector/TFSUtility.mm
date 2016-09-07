@@ -26,7 +26,9 @@
 
 @property (nonatomic) NSArray *imageIndexes; // array of NSNumbers
 @property (nonatomic) NSUInteger keyImageIndex;
-@property (nonatomic) CIImage *averageImage;
+@property (nonatomic) CIImage *fullResolutionAverageImage;
+@property (nonatomic) CIImage *displayResolutionAverageImage;
+
 
 @property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
 
@@ -437,7 +439,7 @@ static float defaultEndOpacity = 1.0;
         }
         
         // save a pointer to the average image
-        self.averageImage = [imageAccumulatorDos image];
+        self.displayResolutionAverageImage = [imageAccumulatorDos image];
         imageAccumulatorDos = nil;
         
     }
@@ -566,7 +568,7 @@ static float defaultEndOpacity = 1.0;
         }
         
         // save a pointer to the average image
-        self.averageImage = [imageAccumulatorDos image];
+        self.fullResolutionAverageImage = [imageAccumulatorDos image];
         imageAccumulatorDos = nil;
         
     }
@@ -617,7 +619,7 @@ static float defaultEndOpacity = 1.0;
         
         
         // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
-        [imageAccumulator setImage:self.averageImage dirtyRect:keyImageExtent];
+        [imageAccumulator setImage:self.displayResolutionAverageImage dirtyRect:keyImageExtent];
         
         
         for (NSNumber *index in self.selectedImageIndexes){
@@ -661,7 +663,7 @@ static float defaultEndOpacity = 1.0;
 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
-                [maxDiffFilter setValue:self.averageImage forKey:@"inputAverageImage"];
+                [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
 
@@ -772,7 +774,7 @@ static float defaultEndOpacity = 1.0;
                                                                                    colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
         
         // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
-        [imageAccumulator setImage:self.averageImage dirtyRect:keyImageExtent];
+        [imageAccumulator setImage:self.fullResolutionAverageImage dirtyRect:keyImageExtent];
         
         for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
@@ -793,7 +795,7 @@ static float defaultEndOpacity = 1.0;
                 [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 
                 // Set average image in diff filter
-                [maxDiffFilter setValue:self.averageImage forKey:@"inputAverageImage"];
+                [maxDiffFilter setValue:self.fullResolutionAverageImage forKey:@"inputAverageImage"];
                 
                 // set diff image in diff filter
                 [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
