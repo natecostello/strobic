@@ -73,6 +73,11 @@
     //set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
     
+    //set slider values
+    self.startTransSlider.value = [[TFSUtility utility].startOpacity floatValue];
+    self.endTransSlider.value = [[TFSUtility utility].endOpacity floatValue];
+    self.thresholdSlider.value = [[TFSUtility utility].threshold floatValue];
+    
 }
 
 - (void)didReceiveMemoryWarning {
@@ -134,8 +139,8 @@
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
         TFSUtility *utility = [TFSUtility utility];
-        utility.startOpacity = [NSNumber numberWithFloat:0.5];
-        utility.endOpacity = [NSNumber numberWithFloat:1.0];
+        //utility.startOpacity = [NSNumber numberWithFloat:0.5];
+        //utility.endOpacity = [NSNumber numberWithFloat:1.0];
         utility.highContrastRegistration = YES;
         
         [utility computeWarpedCorners];

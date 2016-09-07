@@ -70,6 +70,8 @@ static int finalResolution; // images res for final processing
 
 // Filter parameters
 static float defaultThreshold = 0.025;
+static float defaultStartOpacity = 0.5;
+static float defaultEndOpacity = 1.0;
 
 + (instancetype)utility
 {
@@ -144,6 +146,11 @@ static float defaultThreshold = 0.025;
         
         // Set threshold to default
         _threshold = [NSNumber numberWithFloat:defaultThreshold];
+        
+        // Set opacities to default
+        _startOpacity = [NSNumber numberWithFloat:defaultStartOpacity];
+        _endOpacity = [NSNumber numberWithFloat:defaultEndOpacity];
+        
     }
 }
 
