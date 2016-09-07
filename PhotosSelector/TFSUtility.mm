@@ -78,6 +78,9 @@ static float defaultThreshold = 0.025;
 static float defaultStartOpacity = 0.5;
 static float defaultEndOpacity = 1.0;
 
+// Processing parameters
+static Boolean defaultHighContrast = YES;
+
 + (instancetype)utility
 {
     static TFSUtility *utility;
@@ -111,6 +114,9 @@ static float defaultEndOpacity = 1.0;
         
         // Set displyResolution to default
         _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
+        
+        // Set highContrast to default
+        _highContrastRegistration = defaultHighContrast;
         
         // Setup the CIContext
         // TODO: When implementing Persitance/Archiving, may need to include this separately in init with coding or something
@@ -157,7 +163,6 @@ static float defaultEndOpacity = 1.0;
         _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
         
         // calculate the displayScaleFactor
-        // TODO: add custom setter of display resolution that also sets _displayScaleFactor
         _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
         image = nil;
     }
