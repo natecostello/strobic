@@ -831,6 +831,8 @@ static float defaultThreshold = 0.025;
         //        UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
         //        self.testImage = finalUIImage;
     }
+    
+    [self.progressUser fullResolutionImageComplete];
 }
 
 
