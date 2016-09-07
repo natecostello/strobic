@@ -2,13 +2,16 @@
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="10116" systemVersion="15F34" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES">
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="10085"/>
+        <capability name="Unknown constraint types" minToolsVersion="5.1"/>
     </dependencies>
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="TFSStampViewController">
             <connections>
                 <outlet property="actionButton" destination="1Sv-i2-Zmw" id="SUX-c1-rUi"/>
+                <outlet property="endTransSlider" destination="DhF-96-KD4" id="KE2-bY-xM0"/>
                 <outlet property="progressBar" destination="mIc-FT-eyZ" id="oUB-Do-Qwe"/>
-                <outlet property="stampImageView" destination="Vjc-w3-ahY" id="hRV-55-TeT"/>
+                <outlet property="refreshButton" destination="Yd9-Ob-hwG" id="hb5-bX-dng"/>
+                <outlet property="stampImageView" destination="Vjc-w3-ahY" id="19C-PE-53U"/>
                 <outlet property="stampScrollView" destination="aCK-AS-DBz" id="QKl-GT-b2U"/>
                 <outlet property="startTransSlider" destination="uPg-wV-hFU" id="ea6-e3-nQO"/>
                 <outlet property="thresholdSlider" destination="1aK-Aa-dFr" id="Xjm-9w-1OZ"/>
@@ -32,13 +35,19 @@
                                 <action selector="actionButtonPress:" destination="-1" id="Zyt-Th-GfN"/>
                             </connections>
                         </barButtonItem>
+                        <barButtonItem style="plain" systemItem="flexibleSpace" id="dN1-Ey-s1S"/>
+                        <barButtonItem systemItem="refresh" id="Yd9-Ob-hwG">
+                            <connections>
+                                <action selector="refreshButtonPress:" destination="-1" id="c7D-RW-b4j"/>
+                            </connections>
+                        </barButtonItem>
                     </items>
                 </toolbar>
                 <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" minimumZoomScale="0.10000000000000001" maximumZoomScale="10" translatesAutoresizingMaskIntoConstraints="NO" id="aCK-AS-DBz">
                     <rect key="frame" x="0.0" y="0.0" width="600" height="434"/>
                     <subviews>
                         <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="mIc-FT-eyZ">
-                            <rect key="frame" x="225" y="277" width="150" height="2"/>
+                            <rect key="frame" x="225" y="216" width="150" height="2"/>
                             <constraints>
                                 <constraint firstAttribute="width" constant="150" id="F5M-jY-UXH"/>
                                 <constraint firstAttribute="height" constant="2" id="KIp-a4-Atk"/>
@@ -49,7 +58,10 @@
                         </imageView>
                     </subviews>
                     <constraints>
+                        <constraint firstAttribute="top" secondItem="Vjc-w3-ahY" secondAttribute="top" id="28V-3i-q8j"/>
                         <constraint firstItem="mIc-FT-eyZ" firstAttribute="centerY" secondItem="aCK-AS-DBz" secondAttribute="centerY" id="2Ki-bS-Ijm"/>
+                        <constraint firstAttribute="bottom" secondItem="Vjc-w3-ahY" secondAttribute="bottom" id="2r2-lH-twV"/>
+                        <constraint firstAttribute="top" secondItem="aCK-AS-DBz" secondAttribute="top" id="6gQ-ca-HB4"/>
                         <constraint firstItem="Vjc-w3-ahY" firstAttribute="centerY" secondItem="aCK-AS-DBz" secondAttribute="centerY" id="BbA-T6-ghc"/>
                         <constraint firstAttribute="bottom" secondItem="Vjc-w3-ahY" secondAttribute="bottom" id="DaE-bi-OXv"/>
                         <constraint firstItem="mIc-FT-eyZ" firstAttribute="centerX" secondItem="aCK-AS-DBz" secondAttribute="centerX" id="GQ6-sF-g1j"/>
