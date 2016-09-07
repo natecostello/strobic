@@ -36,6 +36,9 @@
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *finalScaleFactor;
 
+//Adding the persitant CIContext to the Utility Singleton
+@property (nonatomic) CIContext *ciContext;
+
 // repeated from h to create setter for use within this class
 @property (nonatomic) Boolean warpedCornersComplete;
 @property (nonatomic) CIImage *displayResolutionImage;
@@ -99,6 +102,20 @@ static float defaultEndOpacity = 1.0;
     
     if (self)
     {
+        // Set threshold to default
+        _threshold = [NSNumber numberWithFloat:defaultThreshold];
+        
+        // Set opacities to default
+        _startOpacity = [NSNumber numberWithFloat:defaultStartOpacity];
+        _endOpacity = [NSNumber numberWithFloat:defaultEndOpacity];
+        
+        // Set displyResolution to default
+        _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
+        
+        // Setup the CIContext
+        // TODO: When implementing Persitance/Archiving, may need to include this separately in init with coding or something
+        _ciContext = [CIContext contextWithOptions:@{}];
+        
         [self update];
     }
     
@@ -139,20 +156,10 @@ static float defaultEndOpacity = 1.0;
         int fullResolution = image.extent.size.width * image.extent.size.height;
         _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
         
-        // Set displyResolution to default and calculate the displayScaleFactor
-        // TODO: this has to change because we don't want to reset the default display
-        // TODO: instead check for nils when processing and then use default accordingly
-        _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
-        _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, defaultDisplayResolution)];
+        // calculate the displayScaleFactor
+        // TODO: add custom setter of display resolution that also sets _displayScaleFactor
+        _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
         image = nil;
-        
-        // Set threshold to default
-        _threshold = [NSNumber numberWithFloat:defaultThreshold];
-        
-        // Set opacities to default
-        _startOpacity = [NSNumber numberWithFloat:defaultStartOpacity];
-        _endOpacity = [NSNumber numberWithFloat:defaultEndOpacity];
-        
     }
 }
 
