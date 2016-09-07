@@ -167,8 +167,6 @@
     
     NSLog(@"Success?");
     self.progressBar.hidden = YES;
-    //Activate the action button
-    self.actionButton.enabled = YES;
 }
 
 #pragma mark - Button Actions
@@ -176,8 +174,12 @@
 - (IBAction)actionButtonPress:(id)sender
 {
     
-    UIImage *image = self.stampImageView.image;
-    UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[image] applicationActivities:nil];
+    //UIImage *image = self.stampImageView.image;
+    CIImage *ciImage = [TFSUtility utility].fullResolutionImage;
+    CGRect extent = ciImage.extent;
+    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+    UIImage *uiImage = [[UIImage alloc] initWithCGImage:cgImage];
+    UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
     
     
     [self.navigationController presentViewController:activityVC animated:YES completion:^{
@@ -229,7 +231,8 @@
 
 - (void)fullResolutionImageComplete
 {
-    
+    //Activate the action button
+    self.actionButton.enabled = YES;
 }
 
 @end
