@@ -40,8 +40,8 @@
 @property (nonatomic) CIContext *ciContext;
 
 // repeated from h to create setter for use within this class
-@property (nonatomic) CIImage *displayResolutionImage;
-@property (nonatomic) CIImage *fullResolutionImage;
+@property (nonatomic) UIImage *displayResolutionImage;
+@property (nonatomic) UIImage *fullResolutionImage;
 
 @property (nonatomic) Boolean validWarpedCorners;
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
@@ -777,7 +777,12 @@ static Boolean defaultHighContrast = YES;
             }
         }
         
-        self.displayResolutionImage = [imageAccumulator image];
+        //self.displayResolutionImage = [imageAccumulator image];
+        CIImage *ciImage = [imageAccumulator image];
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        
         //self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
         
         
@@ -887,7 +892,12 @@ static Boolean defaultHighContrast = YES;
             }
         }
         
-        self.fullResolutionImage = [imageAccumulator image];
+        //self.fullResolutionImage = [imageAccumulator image];
+        CIImage *ciImage = [imageAccumulator image];
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        
         //self.diffImage = [imageAccumulator image];
         
         //messing around with a blur filter
