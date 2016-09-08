@@ -508,6 +508,8 @@ static Boolean defaultHighContrast = YES;
         imageAccumulatorDos = nil;
         
     }
+    
+    self.validDisplayResolutionAverageImage = YES;
 }
 
 - (void)averageAllImagesForFullResolution
@@ -637,6 +639,8 @@ static Boolean defaultHighContrast = YES;
         imageAccumulatorDos = nil;
         
     }
+    
+    self.validFullResolutionAverageImage = YES;
 }
 
 - (void)computeMaxDifferenceForDisplayResolution
@@ -804,6 +808,7 @@ static Boolean defaultHighContrast = YES;
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
     std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
     
+    self.validDisplayResolutionImage = YES;
     [self.progressUser displayResolutionImageComplete];
 
 }
@@ -906,6 +911,7 @@ static Boolean defaultHighContrast = YES;
         //        self.testImage = finalUIImage;
     }
     
+    self.validFullResolutionImage = YES;
     [self.progressUser fullResolutionImageComplete];
 }
 
