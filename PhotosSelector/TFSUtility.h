@@ -43,4 +43,7 @@
 - (void)computeMaxDifferenceForDisplayResolution;
 - (void)computeMaxDifferenceForFullResolution;
 
+- (void)createDisplayResolutionImage;
+- (void)createFullResolutionImage;
+
 @end
