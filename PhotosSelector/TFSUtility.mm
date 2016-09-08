@@ -40,10 +40,12 @@
 @property (nonatomic) CIContext *ciContext;
 
 // repeated from h to create setter for use within this class
-@property (nonatomic) Boolean warpedCornersComplete;
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
 
+@property (nonatomic) Boolean validWarpedCorners;
+@property (nonatomic) Boolean validDisplayResolutionAverageImage;
+@property (nonatomic) Boolean validFullResolutionAverageImage;
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
 
@@ -66,6 +68,47 @@
         image = nil;
     }
 }
+
+@synthesize selectedImageIndexes = _selectedImageIndexes;
+
+- (void)setSelectedImageIndexes:(NSArray *)selectedImageIndexes
+{
+    _validDisplayResolutionAverageImage = NO;
+    _validFullResolutionAverageImage = NO;
+    _validDisplayResolutionImage = NO;
+    _validFullResolutionImage = NO;
+    _selectedImageIndexes = selectedImageIndexes;
+    //TODO: Nullify display and full average Image
+    //TODO: Nullify display and full image
+}
+
+@synthesize startOpacity = _startOpacity;
+- (void)setStartOpacity:(NSNumber *)startOpacity
+{
+    _validDisplayResolutionImage = NO;
+    _validFullResolutionImage = NO;
+    _startOpacity = startOpacity;
+    //TODO: Nullify display and full image
+}
+
+@synthesize endOpacity = _endOpacity;
+- (void)setEndOpacity:(NSNumber *)endOpacity
+{
+    _validDisplayResolutionImage = NO;
+    _validFullResolutionImage = NO;
+    _endOpacity = endOpacity;
+    //TODO: Nullify display and full image
+}
+
+@synthesize threshold = _threshold;
+- (void)setThreshold:(NSNumber *)threshold
+{
+    _validDisplayResolutionImage = NO;
+    _validFullResolutionImage = NO;
+    _threshold = threshold;
+    //TODO: Nullify display and full image
+}
+
 
 // OpenCV parameters
 static double lowe_ratio = 0.5;
@@ -137,7 +180,13 @@ static Boolean defaultHighContrast = YES;
     @autoreleasepool {
         
         // Reset the warped corners boolean
-        _warpedCornersComplete = NO;
+        _validWarpedCorners = NO;
+        _validDisplayResolutionAverageImage = NO;
+        _validFullResolutionAverageImage = NO;
+        _validDisplayResolutionImage = NO;
+        _validFullResolutionImage = NO;
+        
+        //TODO: Nullify any images stored as properties
         
         TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
         
@@ -312,7 +361,7 @@ static Boolean defaultHighContrast = YES;
         }
     }
     
-    self.warpedCornersComplete = YES;
+    self.validWarpedCorners = YES;
 }
 
 - (void)averageAllImagesForDisplayResolution
