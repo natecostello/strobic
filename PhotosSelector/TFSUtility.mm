@@ -933,4 +933,14 @@ static Boolean defaultHighContrast = YES;
 }
 
 
+- (void)createDisplayResolutionImage
+{
+    
+}
+
+- (void)createFullResolutionImage
+{
+    
+}
+
 @end
