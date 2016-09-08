@@ -170,12 +170,13 @@
 
 - (void)showDisplayResolutionImage
 {
-    CIImage *ciImage = [TFSUtility utility].displayResolutionImage;
-    CGRect extent = ciImage.extent;
-    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-    self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
+//    CIImage *ciImage = [TFSUtility utility].displayResolutionImage;
+//    CGRect extent = ciImage.extent;
+//    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+//    self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
+    self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
     
-    NSLog(@"Success?");
+//    NSLog(@"Success?");
     self.progressBar.hidden = YES;
 }
 
@@ -185,10 +186,12 @@
 {
     
     //UIImage *image = self.stampImageView.image;
-    CIImage *ciImage = [TFSUtility utility].fullResolutionImage;
-    CGRect extent = ciImage.extent;
-    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-    UIImage *uiImage = [[UIImage alloc] initWithCGImage:cgImage];
+//    CIImage *ciImage = [TFSUtility utility].fullResolutionImage;
+//    CGRect extent = ciImage.extent;
+//    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+//    UIImage *uiImage = [[UIImage alloc] initWithCGImage:cgImage];
+    UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
+    
     UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
     
     
