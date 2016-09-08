@@ -29,6 +29,9 @@
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
 @property (nonatomic, readonly) CIImage *fullResolutionImage;
 
+@property (nonatomic, readonly) Boolean validDisplayResolutionImage;
+@property (nonatomic, readonly) Boolean validFullResolutionImage;
+
 @property (weak) id <TFSUtilityProgressUser> progressUser;
 
 + (instancetype)utility;

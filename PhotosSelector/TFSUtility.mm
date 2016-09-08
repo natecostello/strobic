@@ -44,6 +44,10 @@
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
 
+@property (nonatomic) Boolean validDisplayResolutionImage;
+@property (nonatomic) Boolean validFullResolutionImage;
+
+
 
 @end
 
