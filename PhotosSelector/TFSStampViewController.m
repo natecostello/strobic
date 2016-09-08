@@ -250,8 +250,11 @@
 
 - (void)fullResolutionImageComplete
 {
-    //Activate the action button
-    self.actionButton.enabled = YES;
+    // This may speed up responsiveness (it did!)
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.actionButton.enabled = YES;
+    });
+    
 }
 
 @end

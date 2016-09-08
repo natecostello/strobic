@@ -892,11 +892,18 @@ static Boolean defaultHighContrast = YES;
             }
         }
         
+        float t;
+        t = (double)cv::getTickCount();
+        
         //self.fullResolutionImage = [imageAccumulator image];
         CIImage *ciImage = [imageAccumulator image];
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        
+        
+        t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+        std::cout << "Time to extract from accumulator and convert to UIImage: " << t << " milliseconds." << '\n';
         
         //self.diffImage = [imageAccumulator image];
         
