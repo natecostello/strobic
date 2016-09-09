@@ -980,6 +980,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)createDisplayResolutionImage
 {
+    float t;
+    t = (double)cv::getTickCount();
+    
     self.progress = 0.0;
     
     if (!self.validWarpedCorners)
@@ -1006,10 +1009,15 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeMaxDifferenceForDisplayResolution];
     }
     
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete display resolution image: " << t << " milliseconds." << '\n';
 }
 
 - (void)createFullResolutionImage
 {
+    float t;
+    t = (double)cv::getTickCount();
+    
     self.progress = 0.0;
     
     if (!self.validFullResolutionAverageImage)
@@ -1026,6 +1034,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeMaxDifferenceForFullResolution];
     }
     
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
 }
 
 @end
