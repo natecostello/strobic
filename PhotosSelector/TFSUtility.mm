@@ -49,7 +49,10 @@
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
 
-
+// Progress related properties (will be set by defaults)
+@property (nonatomic) float warpedCornerProgressWeight;
+@property (nonatomic) float averageImageProgressWeight;
+@property (nonatomic) float maxDiffImageProgressWeight;
 
 @end
 
@@ -128,6 +131,11 @@ static float defaultEndOpacity = 1.0;
 // Processing parameters
 static Boolean defaultHighContrast = YES;
 
+// Progress paramenters
+static float defaultWarpedCornerProgressWeight = 1.0;
+static float defaultAverageImageProgressWeight = 1.0;
+static float defaultMaxDiffImageProgressWeight = 1.0;
+
 + (instancetype)utility
 {
     static TFSUtility *utility;
@@ -168,6 +176,12 @@ static Boolean defaultHighContrast = YES;
         // Setup the CIContext
         // TODO: When implementing Persitance/Archiving, may need to include this separately in init with coding or something
         _ciContext = [CIContext contextWithOptions:@{}];
+        
+        // Set progress weights
+        _warpedCornerProgressWeight = defaultWarpedCornerProgressWeight;
+        _averageImageProgressWeight = defaultAverageImageProgressWeight;
+        _maxDiffImageProgressWeight = defaultMaxDiffImageProgressWeight;
+        
         
         [self update];
     }
@@ -936,11 +950,57 @@ static Boolean defaultHighContrast = YES;
 - (void)createDisplayResolutionImage
 {
     
+    if (!self.validDisplayResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
+    if (!self.validDisplayResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        [self averageAllImagesForDisplayResolution];
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        [self averageAllImagesForDisplayResolution];
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
 }
 
 - (void)createFullResolutionImage
 {
+    if (!self.validFullResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForFullResolution];
+    }
     
+    if (!self.validFullResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        [self averageAllImagesForFullResolution];
+        [self computeMaxDifferenceForFullResolution];
+    }
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        [self averageAllImagesForFullResolution];
+        [self computeMaxDifferenceForFullResolution];
+    }
 }
 
 @end
