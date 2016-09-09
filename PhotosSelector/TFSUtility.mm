@@ -813,6 +813,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        CGImageRelease(cgImage); //TODO: See if this works
         
         //self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
         
@@ -943,6 +944,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        CGImageRelease(cgImage); //TODO: See if this works
         
         
         t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
