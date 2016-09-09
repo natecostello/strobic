@@ -37,12 +37,6 @@
 + (instancetype)utility;
 - (void)update;
 
-- (void)computeWarpedCorners;
-- (void)averageAllImagesForDisplayResolution;
-- (void)averageAllImagesForFullResolution;
-- (void)computeMaxDifferenceForDisplayResolution;
-- (void)computeMaxDifferenceForFullResolution;
-
 - (void)createDisplayResolutionImage;
 - (void)createFullResolutionImage;
 

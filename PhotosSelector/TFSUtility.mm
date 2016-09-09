@@ -53,6 +53,7 @@
 @property (nonatomic) float warpedCornerProgressWeight;
 @property (nonatomic) float averageImageProgressWeight;
 @property (nonatomic) float maxDiffImageProgressWeight;
+@property (nonatomic) float progress;
 
 @end
 
@@ -177,10 +178,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // TODO: When implementing Persitance/Archiving, may need to include this separately in init with coding or something
         _ciContext = [CIContext contextWithOptions:@{}];
         
-        // Set progress weights
+        // Set progress weights and progress
         _warpedCornerProgressWeight = defaultWarpedCornerProgressWeight;
         _averageImageProgressWeight = defaultAverageImageProgressWeight;
         _maxDiffImageProgressWeight = defaultMaxDiffImageProgressWeight;
+        _progress = 0.0;
         
         
         [self update];
@@ -252,12 +254,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         cv::Mat key_image_descriptors;
         std::vector<cv::KeyPoint> key_image_keypoints;
         
-        float progress = 0.0;
-        float progressIncrement = 1.0/(float)[TFSPhotoStore photoStore].count;
+        float progressIncrement = self.warpedCornerProgressWeight/(float)[TFSPhotoStore photoStore].count;
         
         if (self.progressUser)
         {
-            [self.progressUser progressAt:progress];
+            [self.progressUser displayResolutionProgressAt:self.progress];
         }
         
         // Process keyImage
@@ -281,10 +282,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             
             computeKeyPointsAndDescriptors_AKAZE(ppKeyImageMat, key_image_keypoints, key_image_descriptors);
             
-            progress += progressIncrement;
+            self.progress += progressIncrement;
             if (self.progressUser)
             {
-                [self.progressUser progressAt:progress];
+                [self.progressUser displayResolutionProgressAt:self.progress];
             }
             
             //test to remove memory usage
@@ -362,10 +363,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 self.warpedCorners[i] = corners;
                 
-                progress += progressIncrement;
+                self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser progressAt:progress];
+                    [self.progressUser displayResolutionProgressAt:self.progress];
                 }
                 
                 //TODO: Look into purging and releasing some stuff
@@ -386,12 +387,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         //TODO: Implement bounding extent behavior
         
         // Set up progress
-        float progress = 0.0;
-        float progressIncrement = 1.0/((float)[TFSPhotoStore photoStore].count * 2.0);
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
         
         if (self.progressUser)
         {
-            [self.progressUser progressAt:progress];
+            [self.progressUser displayResolutionProgressAt:self.progress];
         }
         
         // Set up filters
@@ -455,10 +455,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                     // Repeat
                 }
                 
-                progress += progressIncrement;
+                self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser progressAt:progress];
+                    [self.progressUser displayResolutionProgressAt:self.progress];
                 }
                 
             }
@@ -469,7 +469,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
             imageAccumulator = nil;
         }
-        
         
         
         // create a new image accumulator
@@ -509,10 +508,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
                 
                 //repeat
-                progress += progressIncrement;
+                self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser progressAt:progress];
+                    [self.progressUser displayResolutionProgressAt:self.progress];
                 }
             }
         }
@@ -530,6 +529,14 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     
     @autoreleasepool {
+        
+        // Set up progress
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser fullResolutionProgressAt:self.progress];
+        }
         
         //TODO: Implement bounding extent behavior
         //TODO: Implement arbitrary scaling behavior
@@ -597,6 +604,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                     // Repeat
                 }
                 
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser fullResolutionProgressAt:self.progress];
+                }
             }
             
             // Save a pointer to the final image accumulator output
@@ -646,6 +658,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 //repeat
             }
+            
+            self.progress += progressIncrement;
+            if (self.progressUser)
+            {
+                [self.progressUser fullResolutionProgressAt:self.progress];
+            }
         }
         
         // save a pointer to the average image
@@ -664,12 +682,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     @autoreleasepool {
         
-        float progress = 0.0;
-        float progressIncrement = 1.0/(float)[TFSPhotoStore photoStore].count;
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
         
         if (self.progressUser)
         {
-            [self.progressUser progressAt:progress];
+            [self.progressUser displayResolutionProgressAt:self.progress];
         }
         
         //TODO: Implement bounding extent behavior
@@ -783,10 +800,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
                 std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
                 
-                progress += progressIncrement;
+                self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser progressAt:progress];
+                    [self.progressUser displayResolutionProgressAt:self.progress];
                 }
             }
         }
@@ -835,6 +852,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 - (void)computeMaxDifferenceForFullResolution
 {
     @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser fullResolutionProgressAt:self.progress];
+        }
         
         //TODO: Implement bounding extent behavior
         //TODO: Implement arbitrary scaling behavior
@@ -903,6 +927,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
                 
                 // Repeat
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser fullResolutionProgressAt:self.progress];
+                }
             }
         }
         
@@ -949,6 +978,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)createDisplayResolutionImage
 {
+    self.progress = 0.0;
     
     if (!self.validDisplayResolutionImage)
     {
@@ -978,6 +1008,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)createFullResolutionImage
 {
+    self.progress = 0.0;
+    
     if (!self.validFullResolutionImage)
     {
         self.maxDiffImageProgressWeight = 1.0;
@@ -988,16 +1020,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     {
         self.averageImageProgressWeight = 0.66;
         self.maxDiffImageProgressWeight = 0.33;
-        [self averageAllImagesForFullResolution];
-        [self computeMaxDifferenceForFullResolution];
-    }
-    
-    if (!self.validWarpedCorners)
-    {
-        self.warpedCornerProgressWeight = 0.66;
-        self.averageImageProgressWeight = 0.33 * 0.66;
-        self.maxDiffImageProgressWeight = 0.33 * 0.33;
-        [self computeWarpedCorners];
         [self averageAllImagesForFullResolution];
         [self computeMaxDifferenceForFullResolution];
     }
