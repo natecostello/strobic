@@ -980,9 +980,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     self.progress = 0.0;
     
-    if (!self.validDisplayResolutionImage)
+    if (!self.validWarpedCorners)
     {
-        self.maxDiffImageProgressWeight = 1.0;
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        [self averageAllImagesForDisplayResolution];
         [self computeMaxDifferenceForDisplayResolution];
     }
     
@@ -994,13 +998,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeMaxDifferenceForDisplayResolution];
     }
     
-    if (!self.validWarpedCorners)
+    if (!self.validDisplayResolutionImage)
     {
-        self.warpedCornerProgressWeight = 0.66;
-        self.averageImageProgressWeight = 0.33 * 0.66;
-        self.maxDiffImageProgressWeight = 0.33 * 0.33;
-        [self computeWarpedCorners];
-        [self averageAllImagesForDisplayResolution];
+        self.maxDiffImageProgressWeight = 1.0;
         [self computeMaxDifferenceForDisplayResolution];
     }
     
@@ -1010,12 +1010,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     self.progress = 0.0;
     
-    if (!self.validFullResolutionImage)
-    {
-        self.maxDiffImageProgressWeight = 1.0;
-        [self computeMaxDifferenceForFullResolution];
-    }
-    
     if (!self.validFullResolutionAverageImage)
     {
         self.averageImageProgressWeight = 0.66;
@@ -1023,6 +1017,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self averageAllImagesForFullResolution];
         [self computeMaxDifferenceForFullResolution];
     }
+    
+    if (!self.validFullResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForFullResolution];
+    }
+    
 }
 
 @end

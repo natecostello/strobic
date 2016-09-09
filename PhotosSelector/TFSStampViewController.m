@@ -144,14 +144,11 @@
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         utility.highContrastRegistration = YES;
         
-        [utility computeWarpedCorners];
-        [utility averageAllImagesForDisplayResolution];
-        [utility computeMaxDifferenceForDisplayResolution];
+        [utility createDisplayResolutionImage];
         
         //Then do full res
-        [utility averageAllImagesForFullResolution];
-        [utility computeMaxDifferenceForFullResolution];
-
+        [utility createFullResolutionImage];
+        
 //        dispatch_async(dispatch_get_main_queue(), ^{
 //            CIImage *ciImage = utility.displayResolutionImage;
 //            CGRect extent = ciImage.extent;
@@ -220,18 +217,16 @@
         utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         
-        [utility computeMaxDifferenceForDisplayResolution];
+        [utility createDisplayResolutionImage];
         
         //Then do full res
-        [utility computeMaxDifferenceForFullResolution];
-
-        
+        [utility createFullResolutionImage];
     });
     
 }
 
 #pragma mark - TFSUtilityProgressUser
-- (void)progressAt: (float)percentComplete
+- (void)displayResolutionProgressAt: (float)percentComplete
 {
     // This is needed since the message comes from a non-main thread
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -240,6 +235,10 @@
     });
 }
 
+- (void)fullResolutionProgressAt: (float)percentComplete
+{
+
+}
 - (void)displayResolutionImageComplete
 {
     // This is needed since the message comes from a non-main thread
