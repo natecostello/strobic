@@ -226,7 +226,7 @@
 }
 
 #pragma mark - TFSUtilityProgressUser
-- (void)displayResolutionProgressAt: (float)percentComplete
+- (void)progressAt: (float)percentComplete
 {
     // This is needed since the message comes from a non-main thread
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -235,10 +235,7 @@
     });
 }
 
-- (void)fullResolutionProgressAt: (float)percentComplete
-{
 
-}
 - (void)displayResolutionImageComplete
 {
     // This is needed since the message comes from a non-main thread

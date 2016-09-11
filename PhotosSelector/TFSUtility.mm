@@ -258,7 +258,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (self.progressUser)
         {
-            [self.progressUser displayResolutionProgressAt:self.progress];
+            [self.progressUser progressAt:self.progress];
         }
         
         // Process keyImage
@@ -285,7 +285,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             self.progress += progressIncrement;
             if (self.progressUser)
             {
-                [self.progressUser displayResolutionProgressAt:self.progress];
+                [self.progressUser progressAt:self.progress];
             }
             
             //test to remove memory usage
@@ -366,7 +366,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser displayResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
                 
                 //TODO: Look into purging and releasing some stuff
@@ -391,7 +391,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (self.progressUser)
         {
-            [self.progressUser displayResolutionProgressAt:self.progress];
+            [self.progressUser progressAt:self.progress];
         }
         
         // Set up filters
@@ -458,7 +458,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser displayResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
                 
             }
@@ -511,7 +511,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser displayResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
             }
         }
@@ -535,7 +535,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (self.progressUser)
         {
-            [self.progressUser fullResolutionProgressAt:self.progress];
+            [self.progressUser progressAt:self.progress];
         }
         
         //TODO: Implement bounding extent behavior
@@ -607,7 +607,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser fullResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
             }
             
@@ -662,7 +662,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             self.progress += progressIncrement;
             if (self.progressUser)
             {
-                [self.progressUser fullResolutionProgressAt:self.progress];
+                [self.progressUser progressAt:self.progress];
             }
         }
         
@@ -686,7 +686,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (self.progressUser)
         {
-            [self.progressUser displayResolutionProgressAt:self.progress];
+            [self.progressUser progressAt:self.progress];
         }
         
         //TODO: Implement bounding extent behavior
@@ -803,7 +803,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser displayResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
             }
         }
@@ -858,7 +858,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (self.progressUser)
         {
-            [self.progressUser fullResolutionProgressAt:self.progress];
+            [self.progressUser progressAt:self.progress];
         }
         
         //TODO: Implement bounding extent behavior
@@ -931,7 +931,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 self.progress += progressIncrement;
                 if (self.progressUser)
                 {
-                    [self.progressUser fullResolutionProgressAt:self.progress];
+                    [self.progressUser progressAt:self.progress];
                 }
             }
         }
@@ -1019,6 +1019,16 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     t = (double)cv::getTickCount();
     
     self.progress = 0.0;
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        [self averageAllImagesForFullResolution];
+        [self computeMaxDifferenceForFullResolution];
+    }
     
     if (!self.validFullResolutionAverageImage)
     {
