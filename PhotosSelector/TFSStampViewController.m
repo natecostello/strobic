@@ -144,7 +144,7 @@
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         utility.highContrastRegistration = YES;
         
-        [utility createDisplayResolutionImage];
+        //[utility createDisplayResolutionImage];
         
         //Then do full res
         [utility createFullResolutionImage];
@@ -165,15 +165,9 @@
     });
 }
 
-- (void)showDisplayResolutionImage
+- (void)showImage
 {
-//    CIImage *ciImage = [TFSUtility utility].displayResolutionImage;
-//    CGRect extent = ciImage.extent;
-//    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-//    self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
-    self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
-    
-//    NSLog(@"Success?");
+    self.stampImageView.image = [TFSUtility utility].fullResolutionImage;
     self.progressBar.hidden = YES;
 }
 
@@ -182,16 +176,8 @@
 - (IBAction)actionButtonPress:(id)sender
 {
     
-    //UIImage *image = self.stampImageView.image;
-//    CIImage *ciImage = [TFSUtility utility].fullResolutionImage;
-//    CGRect extent = ciImage.extent;
-//    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-//    UIImage *uiImage = [[UIImage alloc] initWithCGImage:cgImage];
     UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
-    
     UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
-    
-    
     [self.navigationController presentViewController:activityVC animated:YES completion:^{
         //
     }];
@@ -217,7 +203,7 @@
         utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         
-        [utility createDisplayResolutionImage];
+        //[utility createDisplayResolutionImage];
         
         //Then do full res
         [utility createFullResolutionImage];
@@ -240,7 +226,7 @@
 {
     // This is needed since the message comes from a non-main thread
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self showDisplayResolutionImage];
+        //[self showDisplayResolutionImage];
     });
 }
 
@@ -248,6 +234,7 @@
 {
     // This may speed up responsiveness (it did!)
     dispatch_async(dispatch_get_main_queue(), ^{
+        [self showImage];
         self.actionButton.enabled = YES;
     });
     
