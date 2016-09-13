@@ -167,7 +167,7 @@
 
 - (void)showImage
 {
-    self.stampImageView.image = [TFSUtility utility].fullResolutionImage;
+    self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
     self.progressBar.hidden = YES;
 }
 
@@ -237,7 +237,6 @@
         [self showImage];
         self.actionButton.enabled = YES;
     });
-    
 }
 
 @end

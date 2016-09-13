@@ -941,10 +941,26 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         //self.fullResolutionImage = [imageAccumulator image];
         CIImage *ciImage = [imageAccumulator image];
-        CGRect extent = ciImage.extent;
-        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        
+        // Create scaled display image
+        CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
+        [scaleFilter setValue:ciImage forKey:kCIInputImageKey];
+        [scaleFilter setValue:self.displayScaleFactor forKey:kCIInputScaleKey];
+        CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
+        
+        // Create display UIImage
+        CGRect extent = ciImageScaled.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
+        self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        
+        // Create FullSize UIImage
+        extent = ciImage.extent;
+        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
-        CGImageRelease(cgImage); //TODO: See if this works
+        cgImage = nil; //TODO: See if this works
+        CGImageRelease(cgImage);
+        
+        
         
         
         t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
@@ -974,6 +990,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     self.validFullResolutionImage = YES;
+    self.validDisplayResolutionImage = YES;
+    [self.progressUser displayResolutionImageComplete];
     [self.progressUser fullResolutionImageComplete];
 }
 
