@@ -80,6 +80,16 @@
     
 }
 
+- (void)viewWillAppear:(BOOL)animated
+{
+    if ([TFSUtility utility].validDisplayResolutionImage)
+    {
+        [self showImage];
+    } else {
+        [self timeStamp2];
+    }
+}
+
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
@@ -89,7 +99,13 @@
 - (void)viewDidAppear:(BOOL)animated
 {
     //[self timeStamp];
-    [self timeStamp2];
+    //[self timeStamp2];
+}
+
+// TODO: Figure out if this is the correct place to get rid of references to images
+- (void)viewWillDisappear:(BOOL)animated
+{
+    self.stampImageView.image = nil;
 }
 
 /*
@@ -134,6 +150,9 @@
 
 - (void)timeStamp2
 {
+    // Clear images?
+    self.stampImageView.image = nil;
+    
     self.progressBar.hidden = NO;
     [self.progressBar setProgress:0.0];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
@@ -198,15 +217,7 @@
     [self.progressBar setProgress:0.0];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         
-        TFSUtility *utility = [TFSUtility utility];
-        utility.startOpacity = [NSNumber numberWithFloat:self.startTransSlider.value];
-        utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
-        utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
-        
-        //[utility createDisplayResolutionImage];
-        
-        //Then do full res
-        [utility createFullResolutionImage];
+        [self timeStamp2];
     });
     
 }
