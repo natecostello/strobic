@@ -852,6 +852,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeMaxDifferenceForFullResolution
 {
+    
+    //TODO: See if this helps memory
+    @autoreleasepool {
+        self.fullResolutionImage = nil;
+        self.displayResolutionImage = nil;
+        // invalidate images?
+    }
     @autoreleasepool {
         
         float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
@@ -948,15 +955,25 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [scaleFilter setValue:self.displayScaleFactor forKey:kCIInputScaleKey];
         CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
         
+        // TODO: See if this improves VM Memory Usage:
+        CIContext *altCIContext = [CIContext contextWithOptions:@{}];
+        
         // Create display UIImage
         CGRect extent = ciImageScaled.extent;
-        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
+//        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
+        CGImageRef cgImage = [altCIContext createCGImage:ciImageScaled fromRect:extent];
         self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
         
         // Create FullSize UIImage
         extent = ciImage.extent;
-        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+//        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        cgImage = [altCIContext createCGImage:ciImage fromRect:extent];
         self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        
+        // Check the retain count of cgImage
+        CFIndex count = CFGetRetainCount(cgImage);
+        NSLog(@"retain count on cgImage= %ld", count);
+        
         cgImage = nil; //TODO: See if this works
         CGImageRelease(cgImage);
         
