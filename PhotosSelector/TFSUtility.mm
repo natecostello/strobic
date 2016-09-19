@@ -962,15 +962,17 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         CGRect extent = ciImageScaled.extent;
 //        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
         CGImageRef cgImage = [altCIContext createCGImage:ciImageScaled fromRect:extent];
-        self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        self.displayResolutionImage = [UIImage imageWithCGImage:cgImage];
         
         // Create FullSize UIImage
         extent = ciImage.extent;
 //        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         cgImage = [altCIContext createCGImage:ciImage fromRect:extent];
-        self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        self.fullResolutionImage = [UIImage imageWithCGImage:cgImage];
         
-        // Check the retain count of cgImage
+        // Check the retain count of cgImage (show 2)
         CFIndex count = CFGetRetainCount(cgImage);
         NSLog(@"retain count on cgImage= %ld", count);
         
