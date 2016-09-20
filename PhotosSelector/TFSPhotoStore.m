@@ -66,12 +66,15 @@
     
     NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
     
-    self.assets = sortedAssets;
-    self.count = sortedAssets.count;
+    if (![self.assets isEqualToArray:sortedAssets])
+    {
+        self.assets = sortedAssets;
+        self.count = sortedAssets.count;
+        
+        // Update TFSUtility
+        [[TFSUtility utility] update];
+    }
     
-    // Update TFSUtility
-    [[TFSUtility utility] update];
-
 }
 
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor

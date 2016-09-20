@@ -88,7 +88,6 @@ static CGSize assetGridThumbnailSize;
     
     // Select all cells by default
     // Actually...don't want to do this
-    //TODO: Figure out why selection indicator only shows up after scrolling - SOLVED added the selection code to to awake from nib of the cell
     /*
     long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
     for (int i = 0; i < cellCount; i++)
