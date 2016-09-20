@@ -40,8 +40,10 @@
 @property (nonatomic) CIContext *ciContext;
 
 // repeated from h to create setter for use within this class
-@property (nonatomic) UIImage *displayResolutionImage;
-@property (nonatomic) UIImage *fullResolutionImage;
+//@property (nonatomic) UIImage *displayResolutionImage;
+//@property (nonatomic) UIImage *fullResolutionImage;
+@property (nonatomic) CIImage *displayResolutionImage;
+@property (nonatomic) CIImage *fullResolutionImage;
 
 @property (nonatomic) Boolean validWarpedCorners;
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
@@ -809,13 +811,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         }
         
         //self.displayResolutionImage = [imageAccumulator image];
-        CIImage *ciImage = [imageAccumulator image];
-        CGRect extent = ciImage.extent;
-        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
-        CGImageRelease(cgImage); //TODO: See if this works
+        //CIImage *ciImage = [imageAccumulator image];
+        //CGRect extent = ciImage.extent;
+        //CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //CGImageRelease(cgImage); //TODO: See if this works
         
-        //self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
+        self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
         
         
         
@@ -946,38 +948,39 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         float t;
         t = (double)cv::getTickCount();
         
-        //self.fullResolutionImage = [imageAccumulator image];
-        CIImage *ciImage = [imageAccumulator image];
+        self.fullResolutionImage = [imageAccumulator image];
+        //CIImage *ciImage = [imageAccumulator image];
         
         // Create scaled display image
         CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
-        [scaleFilter setValue:ciImage forKey:kCIInputImageKey];
+        [scaleFilter setValue:self.fullResolutionImage forKey:kCIInputImageKey];
         [scaleFilter setValue:self.displayScaleFactor forKey:kCIInputScaleKey];
-        CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
+        //CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
+        self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
         
-        // TODO: See if this improves VM Memory Usage:
-        CIContext *altCIContext = [CIContext contextWithOptions:@{}];
+        // TODO: See if this improves VM Memory Usage: (did not)
+        //CIContext *altCIContext = [CIContext contextWithOptions:@{}];
         
         // Create display UIImage
-        CGRect extent = ciImageScaled.extent;
+        //CGRect extent = ciImageScaled.extent;
 //        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
-        CGImageRef cgImage = [altCIContext createCGImage:ciImageScaled fromRect:extent];
-        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
-        self.displayResolutionImage = [UIImage imageWithCGImage:cgImage];
-        
+        //CGImageRef cgImage = [altCIContext createCGImage:ciImageScaled fromRect:extent];
+        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage]; //Did not seem to help
+        //self.displayResolutionImage = [UIImage imageWithCGImage:cgImage];
+    
         // Create FullSize UIImage
-        extent = ciImage.extent;
+        //extent = ciImage.extent;
 //        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        cgImage = [altCIContext createCGImage:ciImage fromRect:extent];
-        //self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
-        self.fullResolutionImage = [UIImage imageWithCGImage:cgImage];
+        //cgImage = [altCIContext createCGImage:ciImage fromRect:extent];
+        //self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage]; // Did not seem to help
+        //self.fullResolutionImage = [UIImage imageWithCGImage:cgImage];
         
         // Check the retain count of cgImage (show 2)
-        CFIndex count = CFGetRetainCount(cgImage);
-        NSLog(@"retain count on cgImage= %ld", count);
+        //CFIndex count = CFGetRetainCount(cgImage);
+        //NSLog(@"retain count on cgImage= %ld", count);
         
-        cgImage = nil; //TODO: See if this works
-        CGImageRelease(cgImage);
+        //cgImage = nil; //TODO: See if this works
+        //CGImageRelease(cgImage);
         
         
         

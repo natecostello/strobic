@@ -150,6 +150,13 @@
 
 - (void)timeStamp2
 {
+    //TODO: A test to check retain counts (retain count is generally 3)
+    if (self.stampImageView.image)
+    {
+        CFIndex count = CFGetRetainCount(self.stampImageView.image.CGImage);
+        NSLog(@"retain count on cgImage inside timeStamp2= %ld", count);
+    }
+    
     // Clear images?
     self.stampImageView.image = nil;
     
@@ -186,8 +193,38 @@
 
 - (void)showImage
 {
-    self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
-    self.progressBar.hidden = YES;
+    //TODO: Hunting leak
+    @autoreleasepool {
+        //self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
+        
+        TFSUtility *utility = [TFSUtility utility];
+        CIImage *ciImage = utility.displayResolutionImage;
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        CFIndex count = CFGetRetainCount(cgImage);
+        NSLog(@"retain count on cgImage in show image after cgImage creation= %ld", count);
+        
+        //self.stampImageView.image = [UIImage imageWithCGImage:cgImage];
+        //TODO: Testing for leaks
+        UIImage *test = [UIImage imageWithCGImage:cgImage];
+        count = CFGetRetainCount(cgImage);
+        NSLog(@"retain count on cgImage in show image after assignment to test= %ld", count);
+        
+        self.stampImageView.image = test;
+        
+        count = CFGetRetainCount(cgImage);
+        NSLog(@"retain count on cgImage in show image after assignment to imageView= %ld", count);
+        
+        test = nil;
+        count = CFGetRetainCount(cgImage);
+        NSLog(@"retain count on cgImage in show image after nil assignment for test= %ld", count);
+        CGImageRelease(cgImage);
+        count = CFGetRetainCount(self.stampImageView.image.CGImage);
+        NSLog(@"retain count on cgImage in show image after cgImage release= %ld", count);
+        
+        self.progressBar.hidden = YES;
+    }
+    
 }
 
 #pragma mark - Button Actions
@@ -195,7 +232,13 @@
 - (IBAction)actionButtonPress:(id)sender
 {
     
-    UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
+    //UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
+    TFSUtility *utility = [TFSUtility utility];
+    CIImage *ciImage = utility.fullResolutionImage;
+    CGRect extent = ciImage.extent;
+    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+    UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+    
     UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
     [self.navigationController presentViewController:activityVC animated:YES completion:^{
         //
