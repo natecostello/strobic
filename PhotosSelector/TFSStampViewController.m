@@ -206,6 +206,7 @@
         
         //self.stampImageView.image = [UIImage imageWithCGImage:cgImage];
         //TODO: Testing for leaks
+        //TODO: Clean up testing code
         UIImage *test = [UIImage imageWithCGImage:cgImage];
         count = CFGetRetainCount(cgImage);
         NSLog(@"retain count on cgImage in show image after assignment to test= %ld", count);
@@ -231,18 +232,20 @@
 
 - (IBAction)actionButtonPress:(id)sender
 {
+    @autoreleasepool {
+        //UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
+        TFSUtility *utility = [TFSUtility utility];
+        CIImage *ciImage = utility.fullResolutionImage;
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+        CGImageRelease(cgImage);
+        UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
+        [self.navigationController presentViewController:activityVC animated:YES completion:^{
+            //
+        }];
+    }
     
-    //UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
-    TFSUtility *utility = [TFSUtility utility];
-    CIImage *ciImage = utility.fullResolutionImage;
-    CGRect extent = ciImage.extent;
-    CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-    UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
-    
-    UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
-    [self.navigationController presentViewController:activityVC animated:YES completion:^{
-        //
-    }];
 }
 
 //TODO: This will ultimately be actuated by something other than a toolbarButton (like a button over the image view)
