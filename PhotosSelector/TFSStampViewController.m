@@ -296,4 +296,9 @@
     });
 }
 
+- (void)unrelatedImages
+{
+    NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+}
+
 @end
