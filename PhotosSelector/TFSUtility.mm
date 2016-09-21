@@ -334,6 +334,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 std::vector<cv::DMatch> matches;
                 matchFeatures(key_image_descriptors, img_scaled_descriptors, matches, lowe_ratio, norm_type);
                 
+                // check to see if number of matches is valid (4 or [much] more)
+                if (matches.size() < 4)
+                {
+                    [self.progressUser unrelatedImages];
+                    return;
+                }
+                
                 //  correspond points
                 std::vector<cv::Point2f> corr_points_key_image;
                 std::vector<cv::Point2f> corr_points_image;
