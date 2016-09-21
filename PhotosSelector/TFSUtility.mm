@@ -343,6 +343,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 cv::Mat img_homography;
                 img_homography = findHomography(corr_points_image, corr_points_key_image, cv::RANSAC, repro_threshold);
                 
+                //  check to see if Homography is valid
+                if (img_homography.empty())
+                {
+                    [self.progressUser unrelatedImages];
+                    return;
+                }
                 // compute homographies for full size images to full size key image
                 
                 cv::Mat up_matrix;
@@ -1066,6 +1072,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         self.averageImageProgressWeight = 0.33 * 0.66;
         self.maxDiffImageProgressWeight = 0.33 * 0.33;
         [self computeWarpedCorners];
+        if (!self.validWarpedCorners)
+        {
+            return;
+        }
         [self averageAllImagesForFullResolution];
         [self computeMaxDifferenceForFullResolution];
     }
