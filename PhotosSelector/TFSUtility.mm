@@ -872,8 +872,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     @autoreleasepool {
         self.fullResolutionImage = nil;
         self.displayResolutionImage = nil;
-        // invalidate images?
+        // TODO:invalidate images?
     }
+    
     @autoreleasepool {
         
         float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;

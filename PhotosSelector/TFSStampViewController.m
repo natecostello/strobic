@@ -261,10 +261,7 @@
     //If only changes to opacity and threshold:
     self.progressBar.hidden = NO;
     [self.progressBar setProgress:0.0];
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        
-        [self timeStamp2];
-    });
+    [self timeStamp2];
     
 }
 
@@ -298,7 +295,28 @@
 
 - (void)unrelatedImages
 {
-    NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+    
+    // Return to main queue
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+        
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
+                                                                       message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
+                                                                preferredStyle:UIAlertControllerStyleActionSheet];
+        
+        UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                style:UIAlertActionStyleDefault
+                                                              handler:^(UIAlertAction * action) {
+                                                                  [[self navigationController] popViewControllerAnimated:YES];
+                                                              }];
+        
+        [alert addAction:defaultAction];
+        
+        [self presentViewController:alert animated:YES completion:nil];
+    });
+    
+    
 }
 
 @end
