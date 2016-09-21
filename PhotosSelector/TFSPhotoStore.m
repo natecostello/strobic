@@ -118,4 +118,17 @@
     return ciimage;
 }
 
+- (UIImage *)thumbnailAtIndex:(NSUInteger)index thumbnailSize:(CGSize)size
+{
+    PHAsset *asset = self.assets[index];
+    __block UIImage *ima;
+    [self.imageManager requestImageForAsset:asset
+                                 targetSize:size
+                                contentMode:PHImageContentModeAspectFill
+                                    options:nil
+                              resultHandler:^void(UIImage *image, NSDictionary *info){
+                                  ima = image;
+                              }];
+    return ima;
+}
 @end
