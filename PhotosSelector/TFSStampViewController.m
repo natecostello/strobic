@@ -296,14 +296,14 @@
 - (void)unrelatedImages
 {
     
-    // Return to main queue
+    // Return to main queue  
     dispatch_async(dispatch_get_main_queue(), ^{
         
         NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
                                                                        message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
-                                                                preferredStyle:UIAlertControllerStyleActionSheet];
+                                                                preferredStyle:UIAlertControllerStyleAlert];
         
         UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
                                                                 style:UIAlertActionStyleDefault
