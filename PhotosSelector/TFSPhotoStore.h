@@ -10,7 +10,7 @@
 #import <UIKit/UIKit.h>
 #import <Photos/Photos.h>
 
-@interface TFSPhotoStore : NSObject
+@interface TFSPhotoStore : NSObject <NSCoding>
 
 @property (nonatomic) NSUInteger count;
 

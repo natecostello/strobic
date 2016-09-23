@@ -138,4 +138,60 @@
                               }];
     return ima;
 }
+
+#pragma mark - NSCoding Protocol
+
+- (void) encodeWithCoder:(NSCoder *)aCoder
+{
+    // Create an NSArray of PHAsset localIdentifier strings
+    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
+    for (PHAsset *asset in self.assets)
+    {
+        [assetIdentifiers addObject:asset.localIdentifier];
+    }
+    
+    [aCoder encodeObject:[assetIdentifiers copy] forKey:@"assetIdentifiers"];
+}
+
+- (instancetype) initWithCoder:(NSCoder *)aDecoder
+{
+    NSArray *assetIdentifiers = [aDecoder decodeObjectForKey:@"assetIdentifiers"];
+    PHFetchResult *assetsFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:assetIdentifiers
+                                                                        options:nil];
+    NSMutableArray *assets = [[NSMutableArray alloc] init];
+    
+    for (PHAsset *asset in assetsFetchResult)
+    {
+        [assets addObject:asset];
+    }
+    
+    TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
+    [self setPHAssetsFromCoderInit:[assets copy]];
+    
+    return photoStore;
+}
+
+- (void)setPHAssetsFromCoderInit:(NSArray *)assets
+{
+    if (assets)
+    {
+        // sort the selectedAssets by date;
+        NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
+        
+        NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
+        
+        if (![self.assets isEqualToArray:sortedAssets])
+        {
+            self.assets = sortedAssets;
+            self.count = sortedAssets.count;
+            
+            //Do NOT Update TFSUtility
+            //[[TFSUtility utility] update];
+        }
+    } else {
+        self.assets = nil;
+        self.count = 0;
+    }
+}
+
 @end
