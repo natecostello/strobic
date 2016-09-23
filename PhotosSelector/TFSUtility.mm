@@ -163,6 +163,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     if (self)
     {
+        // Set minimum number of photos that can be stamped
+        _minimumPhotoNumber = [NSNumber numberWithInt:4];
+        
         // Set threshold to default
         _threshold = [NSNumber numberWithFloat:defaultThreshold];
         

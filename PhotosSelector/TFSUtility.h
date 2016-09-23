@@ -36,6 +36,8 @@
 
 @property (weak) id <TFSUtilityProgressUser> progressUser;
 
+@property (nonatomic, readonly) NSNumber *minimumPhotoNumber;
+
 + (instancetype)utility;
 - (void)update;
 
