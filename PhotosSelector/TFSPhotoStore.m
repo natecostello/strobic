@@ -61,20 +61,25 @@
 
 - (void)setPHAssets:(NSArray *)assets
 {
-    // sort the selectedAssets by date;
-    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
-    
-    NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
-    
-    if (![self.assets isEqualToArray:sortedAssets])
+    if (assets)
     {
-        self.assets = sortedAssets;
-        self.count = sortedAssets.count;
+        // sort the selectedAssets by date;
+        NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
         
-        // Update TFSUtility
-        [[TFSUtility utility] update];
+        NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
+        
+        if (![self.assets isEqualToArray:sortedAssets])
+        {
+            self.assets = sortedAssets;
+            self.count = sortedAssets.count;
+            
+            // Update TFSUtility
+            [[TFSUtility utility] update];
+        }
+    } else {
+        self.assets = nil;
+        self.count = 0;
     }
-    
 }
 
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor

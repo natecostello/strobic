@@ -211,34 +211,37 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
         
-        // Set the key image index
-        _keyImageIndex = photoStore.count/2;
-        
-        // Allocate and populate image indexes and selected image indexes
-        NSMutableArray *mutableIndexes = [[NSMutableArray alloc] init];
-        for (int i = 0; i < photoStore.count; i++)
+        if (photoStore.count > 0) //verify that photoStore actually has photos
         {
-            NSNumber *index = [NSNumber numberWithUnsignedInteger:i];
-            [mutableIndexes addObject:index];
+            // Set the key image index
+            _keyImageIndex = photoStore.count/2;
+            
+            // Allocate and populate image indexes and selected image indexes
+            NSMutableArray *mutableIndexes = [[NSMutableArray alloc] init];
+            for (int i = 0; i < photoStore.count; i++)
+            {
+                NSNumber *index = [NSNumber numberWithUnsignedInteger:i];
+                [mutableIndexes addObject:index];
+            }
+            _imageIndexes = [mutableIndexes copy];
+            _selectedImageIndexes = [mutableIndexes copy];
+            
+            // Allocate and populate (with nulls) warped corners
+            _warpedCorners = [[NSMutableArray alloc] init];
+            for (int i = 0; i < photoStore.count; i++)
+            {
+                [_warpedCorners addObject:[NSNull null]];
+            }
+            
+            // Calculate the scaleFactor (for alignment)
+            CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
+            int fullResolution = image.extent.size.width * image.extent.size.height;
+            _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
+            
+            // calculate the displayScaleFactor
+            _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
+            image = nil;
         }
-        _imageIndexes = [mutableIndexes copy];
-        _selectedImageIndexes = [mutableIndexes copy];
-        
-        // Allocate and populate (with nulls) warped corners
-        _warpedCorners = [[NSMutableArray alloc] init];
-        for (int i = 0; i < photoStore.count; i++)
-        {
-            [_warpedCorners addObject:[NSNull null]];
-        }
-        
-        // Calculate the scaleFactor (for alignment)
-        CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
-        int fullResolution = image.extent.size.width * image.extent.size.height;
-        _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
-        
-        // calculate the displayScaleFactor
-        _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
-        image = nil;
     }
 }
 

@@ -12,6 +12,7 @@
 #import "UICollectionView+Convenience.h"
 #import "TFSStampViewController.h"
 #import "TFSPhotoStore.h"
+#import "TFSUtility.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver>
 
@@ -109,31 +110,13 @@ static CGSize assetGridThumbnailSize;
 #pragma mark - Navigation
 - (void)pushStampViewController
 {
-//    // sort the selectedAssets by date;
-//    NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
-//    NSArray *sortedSelectedPHAssets = [self.selectedPHAssets sortedArrayUsingDescriptors:@[sortDescriptor]];
-//    
-//    // retrieve UIImages from the assets
-//    PHImageRequestOptions *requestOptions = [[PHImageRequestOptions alloc] init];
-//    requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
-//    requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
-//    requestOptions.synchronous = YES;
-//    
-//    NSMutableArray *sortedSelectedUIImages = [[NSMutableArray alloc] init];
-//    __block UIImage *ima;
-//    
-//    for (PHAsset *asset in sortedSelectedPHAssets)
-//    {
-//        [self.imageManager requestImageForAsset:asset
-//                                     targetSize:PHImageManagerMaximumSize
-//                                    contentMode:PHImageContentModeDefault
-//                                        options:requestOptions
-//                                  resultHandler:^void(UIImage *image, NSDictionary *info){
-//                                      ima = image;
-//                                      [sortedSelectedUIImages addObject:ima];
-//                                  }];
-//    }
-    
+
+    // ensure that thier are a sufficient number of photos selected
+    if (self.selectedPHAssets.count < [[TFSUtility utility].minimumPhotoNumber integerValue])
+    {
+        [self insufficientImagesSelected];
+        return;
+    }
     // setup photoStore
     TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
     [photoStore setPHAssets:self.selectedPHAssets];
@@ -144,6 +127,24 @@ static CGSize assetGridThumbnailSize;
     [self.navigationController pushViewController:stampVC animated:YES];
 }
 
+- (void)insufficientImagesSelected
+{
+    
+    
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Select Additional Image"
+                                                                   message:@"At least four images must be selected to proceed."
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    
+    UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                            style:UIAlertActionStyleDefault
+                                                          handler:^(UIAlertAction * action) {}];
+    
+    [alert addAction:defaultAction];
+    
+    [self presentViewController:alert animated:YES completion:nil];
+    
+    
+}
 
 /*
 // In a storyboard-based application, you will often want to do a little preparation before navigation
