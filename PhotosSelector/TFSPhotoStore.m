@@ -52,6 +52,8 @@
         _requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
         _requestOptions.synchronous = YES;
         
+        [self setPHAssets:nil];
+        
         //TODO: May want to cache images and thus purge on mem warnings
         //register with notificaiton center for memory warnings
     }
