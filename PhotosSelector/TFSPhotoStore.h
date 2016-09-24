@@ -10,7 +10,7 @@
 #import <UIKit/UIKit.h>
 #import <Photos/Photos.h>
 
-@interface TFSPhotoStore : NSObject <NSCoding>
+@interface TFSPhotoStore : NSObject
 
 @property (nonatomic) NSUInteger count;
 
@@ -20,4 +20,7 @@
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor;
 - (CIImage *)imageAtIndex:(NSUInteger)index;
 - (UIImage *)thumbnailAtIndex:(NSUInteger)index thumbnailSize:(CGSize)size;
+
+- (BOOL)saveAssets; //archiving function
+
 @end

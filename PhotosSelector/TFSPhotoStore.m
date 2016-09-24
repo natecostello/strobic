@@ -45,14 +45,23 @@
     
     if (self)
     {
-        _assets = [[NSMutableArray alloc] init];
         _imageManager = [[PHImageManager alloc] init];
         _requestOptions = [[PHImageRequestOptions alloc] init];
         _requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
         _requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
         _requestOptions.synchronous = YES;
         
-        [self setPHAssets:nil];
+        _assets = [self restoreAssets];
+        if (_assets)
+        {
+            //TODO: Consider calling/unarchiving TFSUtility here
+        }
+        
+        if (!_assets)
+        {
+            _assets = [[NSMutableArray alloc] init];
+            [self setPHAssets:nil];
+        }
         
         //TODO: May want to cache images and thus purge on mem warnings
         //register with notificaiton center for memory warnings
@@ -139,9 +148,46 @@
     return ima;
 }
 
-#pragma mark - NSCoding Protocol
 
-- (void) encodeWithCoder:(NSCoder *)aCoder
+#pragma mark - Archiving functions
+- (NSString *)photoStoreAssetsArchivePath
+{
+    NSArray *documentDirectories = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    
+    NSString *documentDirectory = [documentDirectories firstObject];
+    
+    return [documentDirectory stringByAppendingPathComponent:@"photoStoreAssets.archive"];
+}
+
+- (BOOL)saveAssets
+{
+    NSArray *arrayOfAssetStrings = [self convertAssetsToArrayOfStrings];
+    
+    NSString *path = [self photoStoreAssetsArchivePath];
+    
+    //Returns YES on success
+    return [NSKeyedArchiver archiveRootObject:arrayOfAssetStrings toFile:path];
+}
+
+- (NSArray *)restoreAssets
+{
+    NSString *path = [self photoStoreAssetsArchivePath];
+    
+    NSArray *arrayOfAssetStrings = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
+    
+    if (!arrayOfAssetStrings)
+    {
+        return nil;
+    }
+    else
+    {
+        NSArray *assets = [self convertArrayOfStringsToAssets:arrayOfAssetStrings];
+        
+        return assets;
+    }
+}
+
+- (NSArray *)convertAssetsToArrayOfStrings
 {
     // Create an NSArray of PHAsset localIdentifier strings
     NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
@@ -150,13 +196,12 @@
         [assetIdentifiers addObject:asset.localIdentifier];
     }
     
-    [aCoder encodeObject:[assetIdentifiers copy] forKey:@"assetIdentifiers"];
+    return [assetIdentifiers copy];
 }
 
-- (instancetype) initWithCoder:(NSCoder *)aDecoder
+- (NSArray *)convertArrayOfStringsToAssets:(NSArray *)arrayOfStrings
 {
-    NSArray *assetIdentifiers = [aDecoder decodeObjectForKey:@"assetIdentifiers"];
-    PHFetchResult *assetsFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:assetIdentifiers
+    PHFetchResult *assetsFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings
                                                                         options:nil];
     NSMutableArray *assets = [[NSMutableArray alloc] init];
     
@@ -165,33 +210,8 @@
         [assets addObject:asset];
     }
     
-    TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
-    [self setPHAssetsFromCoderInit:[assets copy]];
-    
-    return photoStore;
+    return [assets copy];
 }
 
-- (void)setPHAssetsFromCoderInit:(NSArray *)assets
-{
-    if (assets)
-    {
-        // sort the selectedAssets by date;
-        NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
-        
-        NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
-        
-        if (![self.assets isEqualToArray:sortedAssets])
-        {
-            self.assets = sortedAssets;
-            self.count = sortedAssets.count;
-            
-            //Do NOT Update TFSUtility
-            //[[TFSUtility utility] update];
-        }
-    } else {
-        self.assets = nil;
-        self.count = 0;
-    }
-}
 
 @end
