@@ -9,6 +9,7 @@
 #import "TFSAppDelegate.h"
 #import "TFSPhotoSourceViewController.h"
 #import "TFSPhotoStore.h"
+#import "TFSUtility.h"
 
 @interface TFSAppDelegate ()
 
@@ -66,6 +67,15 @@
     else
     {
         NSLog(@"Failed to save photoStore");
+    }
+    success = [[TFSUtility utility] saveUtilityParameters];
+    if (success) {
+        NSLog(@"Saved all of the utility things");
+        
+    }
+    else
+    {
+        NSLog(@"Failed to save utility");
     }
 }
 

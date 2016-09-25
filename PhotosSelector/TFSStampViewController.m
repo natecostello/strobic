@@ -201,27 +201,27 @@
         CIImage *ciImage = utility.displayResolutionImage;
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        CFIndex count = CFGetRetainCount(cgImage);
-        NSLog(@"retain count on cgImage in show image after cgImage creation= %ld", count);
+        //CFIndex count = CFGetRetainCount(cgImage);
+        //NSLog(@"retain count on cgImage in show image after cgImage creation= %ld", count);
         
         //self.stampImageView.image = [UIImage imageWithCGImage:cgImage];
         //TODO: Testing for leaks
         //TODO: Clean up testing code
         UIImage *test = [UIImage imageWithCGImage:cgImage];
-        count = CFGetRetainCount(cgImage);
-        NSLog(@"retain count on cgImage in show image after assignment to test= %ld", count);
+        //count = CFGetRetainCount(cgImage);
+        //NSLog(@"retain count on cgImage in show image after assignment to test= %ld", count);
         
         self.stampImageView.image = test;
         
-        count = CFGetRetainCount(cgImage);
-        NSLog(@"retain count on cgImage in show image after assignment to imageView= %ld", count);
+        //count = CFGetRetainCount(cgImage);
+        //NSLog(@"retain count on cgImage in show image after assignment to imageView= %ld", count);
         
         test = nil;
-        count = CFGetRetainCount(cgImage);
-        NSLog(@"retain count on cgImage in show image after nil assignment for test= %ld", count);
+        //count = CFGetRetainCount(cgImage);
+        //NSLog(@"retain count on cgImage in show image after nil assignment for test= %ld", count);
         CGImageRelease(cgImage);
-        count = CFGetRetainCount(self.stampImageView.image.CGImage);
-        NSLog(@"retain count on cgImage in show image after cgImage release= %ld", count);
+        //count = CFGetRetainCount(self.stampImageView.image.CGImage);
+        //NSLog(@"retain count on cgImage in show image after cgImage release= %ld", count);
         
         self.progressBar.hidden = YES;
     }

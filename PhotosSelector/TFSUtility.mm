@@ -209,10 +209,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (archive)
         {
+            NSLog(@"initializing TFSUtility from archive");
             _warpedCornersComplete = archive.warpedCornersComplete;
             _startOpacity = archive.startOpacity;
             _endOpacity = archive.endOpacity;
             _threshold = archive.threshold;
+            _displayResolution = archive.displayResolution;
             _selectedImageIndexes = archive.selectedImageIndexes;
             _highContrastRegistration = archive.highContrastRegistration;
             
@@ -245,6 +247,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         }
         else
         {
+            NSLog(@"initializing TFSUtility fresh");
+            
             // Set minimum number of photos that can be stamped
             _minimumPhotoNumber = [NSNumber numberWithInt:4];
             
@@ -1056,6 +1060,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         //CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
         self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
         
+        NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
         // TODO: See if this improves VM Memory Usage: (did not)
         //CIContext *altCIContext = [CIContext contextWithOptions:@{}];
         
@@ -1208,6 +1213,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.startOpacity = self.startOpacity;
     archive.endOpacity = self.endOpacity;
     archive.threshold = self.threshold;
+    archive.displayResolution = self.displayResolution;
     archive.selectedImageIndexes = self.selectedImageIndexes;
     archive.highContrastRegistration = self.highContrastRegistration;
     
@@ -1264,6 +1270,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [aCoder encodeObject:self.startOpacity forKey:@"startOpacity"];
     [aCoder encodeObject:self.endOpacity forKey:@"endOpacity"];
     [aCoder encodeObject:self.threshold forKey:@"threshold"];
+    [aCoder encodeObject:self.displayResolution forKey:@"displayResolution"];
     [aCoder encodeObject:self.selectedImageIndexes forKey:@"selectedImageIndexes"];
     [aCoder encodeBool:self.highContrastRegistration forKey:@"highContrastRegistration"];
     
@@ -1306,6 +1313,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         _startOpacity = [aDecoder decodeObjectForKey:@"startOpacity"];
         _endOpacity = [aDecoder decodeObjectForKey:@"endOpacity"];
         _threshold = [aDecoder decodeObjectForKey:@"threshold"];
+        _displayResolution = [aDecoder decodeObjectForKey:@"displayResolution"];
         _selectedImageIndexes = [aDecoder decodeObjectForKey:@"selectedImageIndexes"];
         _highContrastRegistration = [aDecoder decodeBoolForKey:@"highContrastRegistration"];
         
