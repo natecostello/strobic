@@ -9,7 +9,7 @@
 #import <CoreImage/CoreImage.h>
 #import "stamping.hpp"
 
-@interface TSImageCorners : NSObject
+@interface TSImageCorners : NSObject <NSCoding>
 
 @property (nonatomic) CIVector *topLeft;
 @property (nonatomic) CIVector *topRight;

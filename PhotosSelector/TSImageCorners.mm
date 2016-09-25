@@ -121,4 +121,27 @@
     return cs;
 }
 
+#pragma mark - NSCoding methods
+
+- (void)encodeWithCoder:(NSCoder *)aCoder
+{
+    [aCoder encodeObject:self.topLeft forKey:@"topLeft"];
+    [aCoder encodeObject:self.topRight forKey:@"topRight"];
+    [aCoder encodeObject:self.bottomLeft forKey:@"bottomLeft"];
+    [aCoder encodeObject:self.bottomRight forKey:@"bottomRight"];
+}
+
+- (instancetype)initWithCoder:(NSCoder *)aDecoder
+{
+    self = [super init];
+    if (self)
+    {
+        _topLeft = [aDecoder decodeObjectForKey:@"topLeft"];
+        _topRight = [aDecoder decodeObjectForKey:@"topRight"];
+        _bottomLeft = [aDecoder decodeObjectForKey:@"bottomLeft"];
+        _bottomRight = [aDecoder decodeObjectForKey:@"bottomRight"];
+    }
+    return self;
+}
+
 @end

@@ -26,8 +26,6 @@
 @property (nonatomic) NSArray *selectedImageIndexes;
 @property (nonatomic) Boolean highContrastRegistration;
 
-//@property (nonatomic, readonly) UIImage *displayResolutionImage;
-//@property (nonatomic, readonly) UIImage *fullResolutionImage;
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
 @property (nonatomic, readonly) CIImage *fullResolutionImage;
 
@@ -43,5 +41,7 @@
 
 - (void)createDisplayResolutionImage;
 - (void)createFullResolutionImage;
+
+- (BOOL)saveUtilityParameters;
 
 @end

@@ -36,12 +36,7 @@
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *finalScaleFactor;
 
-//Adding the persitant CIContext to the Utility Singleton
-@property (nonatomic) CIContext *ciContext;
-
 // repeated from h to create setter for use within this class
-//@property (nonatomic) UIImage *displayResolutionImage;
-//@property (nonatomic) UIImage *fullResolutionImage;
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
 
@@ -52,6 +47,52 @@
 @property (nonatomic) Boolean validFullResolutionImage;
 
 // Progress related properties (will be set by defaults)
+@property (nonatomic) float warpedCornerProgressWeight;
+@property (nonatomic) float averageImageProgressWeight;
+@property (nonatomic) float maxDiffImageProgressWeight;
+@property (nonatomic) float progress;
+
+@end
+
+@interface __TFSUtilityArchive : NSObject <NSCoding>
+
+//Public properties
+@property (nonatomic) Boolean warpedCornersComplete;
+
+@property (nonatomic) NSNumber *startOpacity;
+@property (nonatomic) NSNumber *endOpacity;
+@property (nonatomic) NSNumber *threshold;
+@property (nonatomic) NSNumber *displayResolution;
+@property (nonatomic) NSArray *selectedImageIndexes;
+@property (nonatomic) Boolean highContrastRegistration;
+
+@property (nonatomic) CIImage *displayResolutionImage;
+@property (nonatomic) CIImage *fullResolutionImage;
+
+@property (nonatomic) Boolean validDisplayResolutionImage;
+@property (nonatomic) Boolean validFullResolutionImage;
+
+//@property (weak) id <TFSUtilityProgressUser> progressUser;
+
+@property (nonatomic) NSNumber *minimumPhotoNumber;
+
+//Private properties
+@property (nonatomic) NSArray *imageIndexes; // array of NSNumbers
+@property (nonatomic) NSUInteger keyImageIndex;
+@property (nonatomic) CIImage *fullResolutionAverageImage;
+@property (nonatomic) CIImage *displayResolutionAverageImage;
+
+
+@property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
+
+@property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
+@property (nonatomic) NSNumber *displayScaleFactor;
+@property (nonatomic) NSNumber *finalScaleFactor;
+
+@property (nonatomic) Boolean validWarpedCorners;
+@property (nonatomic) Boolean validDisplayResolutionAverageImage;
+@property (nonatomic) Boolean validFullResolutionAverageImage;
+
 @property (nonatomic) float warpedCornerProgressWeight;
 @property (nonatomic) float averageImageProgressWeight;
 @property (nonatomic) float maxDiffImageProgressWeight;
@@ -163,36 +204,73 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     if (self)
     {
-        // Set minimum number of photos that can be stamped
-        _minimumPhotoNumber = [NSNumber numberWithInt:4];
         
-        // Set threshold to default
-        _threshold = [NSNumber numberWithFloat:defaultThreshold];
+        __TFSUtilityArchive *archive = [self restoreUtilityParameters];
         
-        // Set opacities to default
-        _startOpacity = [NSNumber numberWithFloat:defaultStartOpacity];
-        _endOpacity = [NSNumber numberWithFloat:defaultEndOpacity];
-        
-        // Set displyResolution to default
-        _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
-        
-        // Set highContrast to default
-        _highContrastRegistration = defaultHighContrast;
-        
-        // Setup the CIContext
-        // TODO: When implementing Persitance/Archiving, may need to include this separately in init with coding or something
-        _ciContext = [CIContext contextWithOptions:@{}];
-        
-        // Set progress weights and progress
-        _warpedCornerProgressWeight = defaultWarpedCornerProgressWeight;
-        _averageImageProgressWeight = defaultAverageImageProgressWeight;
-        _maxDiffImageProgressWeight = defaultMaxDiffImageProgressWeight;
-        _progress = 0.0;
-        
-        
-        [self update];
+        if (archive)
+        {
+            _warpedCornersComplete = archive.warpedCornersComplete;
+            _startOpacity = archive.startOpacity;
+            _endOpacity = archive.endOpacity;
+            _threshold = archive.threshold;
+            _selectedImageIndexes = archive.selectedImageIndexes;
+            _highContrastRegistration = archive.highContrastRegistration;
+            
+            _displayResolutionImage = archive.displayResolutionImage;
+            _fullResolutionImage = archive.fullResolutionImage;
+            _validDisplayResolutionImage = archive.validDisplayResolutionImage;
+            _validFullResolutionImage = archive.validFullResolutionImage;
+            
+            _minimumPhotoNumber = archive.minimumPhotoNumber;
+            
+            _imageIndexes = archive.imageIndexes;
+            _keyImageIndex = archive.keyImageIndex;
+            _fullResolutionAverageImage = archive.fullResolutionAverageImage;
+            _displayResolutionAverageImage = archive.displayResolutionAverageImage;
+            
+            _warpedCorners = archive.warpedCorners;
+            
+            _scaleFactor = archive.scaleFactor;
+            _displayScaleFactor = archive.displayScaleFactor;
+            _finalScaleFactor = archive.finalScaleFactor;
+            
+            _validWarpedCorners = archive.validWarpedCorners;
+            _validDisplayResolutionAverageImage = archive.validDisplayResolutionAverageImage;
+            _validFullResolutionAverageImage = archive.validFullResolutionAverageImage;
+            
+            _warpedCornerProgressWeight = archive.warpedCornerProgressWeight;
+            _averageImageProgressWeight = archive.averageImageProgressWeight;
+            _maxDiffImageProgressWeight = archive.maxDiffImageProgressWeight;
+            _progress = archive.progress;
+        }
+        else
+        {
+            // Set minimum number of photos that can be stamped
+            _minimumPhotoNumber = [NSNumber numberWithInt:4];
+            
+            // Set threshold to default
+            _threshold = [NSNumber numberWithFloat:defaultThreshold];
+            
+            // Set opacities to default
+            _startOpacity = [NSNumber numberWithFloat:defaultStartOpacity];
+            _endOpacity = [NSNumber numberWithFloat:defaultEndOpacity];
+            
+            // Set displyResolution to default
+            _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
+            
+            // Set highContrast to default
+            _highContrastRegistration = defaultHighContrast;
+            
+            // Set progress weights and progress
+            _warpedCornerProgressWeight = defaultWarpedCornerProgressWeight;
+            _averageImageProgressWeight = defaultAverageImageProgressWeight;
+            _maxDiffImageProgressWeight = defaultMaxDiffImageProgressWeight;
+            _progress = 0.0;
+            
+            
+            [self update];
+        }
     }
-    
     return self;
 }
 
@@ -1112,4 +1190,153 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
 }
 
+#pragma mark - Archiving functions
+- (NSString *)utilityParametersArchivePath
+{
+    NSArray *documentDirectories = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    
+    NSString *documentDirectory = [documentDirectories firstObject];
+    
+    return [documentDirectory stringByAppendingPathComponent:@"utilityParameters.archive"];
+}
+
+- (BOOL)saveUtilityParameters
+{
+    __TFSUtilityArchive *archive = [[__TFSUtilityArchive alloc] init];
+    
+    archive.warpedCornersComplete = self.warpedCornersComplete;
+    archive.startOpacity = self.startOpacity;
+    archive.endOpacity = self.endOpacity;
+    archive.threshold = self.threshold;
+    archive.selectedImageIndexes = self.selectedImageIndexes;
+    archive.highContrastRegistration = self.highContrastRegistration;
+    
+    archive.displayResolutionImage = self.displayResolutionImage;
+    archive.fullResolutionImage = self.fullResolutionImage;
+    
+    archive.validDisplayResolutionImage = self.validDisplayResolutionImage;
+    archive.validFullResolutionImage = self.validFullResolutionImage;
+    
+    archive.minimumPhotoNumber = self.minimumPhotoNumber;
+    
+    archive.imageIndexes = self.imageIndexes;
+    archive.keyImageIndex = self.keyImageIndex;
+    archive.fullResolutionAverageImage = self.fullResolutionAverageImage;
+    archive.displayResolutionAverageImage = self.displayResolutionAverageImage;
+    
+    archive.warpedCorners = self.warpedCorners;
+    
+    archive.scaleFactor = self.scaleFactor;
+    archive.displayScaleFactor = self.displayScaleFactor;
+    archive.finalScaleFactor = self.finalScaleFactor;
+    
+    archive.validWarpedCorners = self.validWarpedCorners;
+    archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
+    archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
+    
+    archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
+    archive.averageImageProgressWeight = self.averageImageProgressWeight;
+    archive.maxDiffImageProgressWeight = self.maxDiffImageProgressWeight;
+    archive.progress = self.progress;
+    
+    NSString *path = [self utilityParametersArchivePath];
+    
+    //Returns YES on success
+    return [NSKeyedArchiver archiveRootObject:archive toFile:path];
+}
+
+- (__TFSUtilityArchive *)restoreUtilityParameters
+{
+    NSString *path = [self utilityParametersArchivePath];
+    
+    __TFSUtilityArchive *archive = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
+    
+    return archive;
+}
+
+@end
+
+@implementation __TFSUtilityArchive
+
+- (void)encodeWithCoder:(NSCoder *)aCoder
+{
+    [aCoder encodeBool:self.warpedCornersComplete forKey:@"warpedCornersComplete"];
+    [aCoder encodeObject:self.startOpacity forKey:@"startOpacity"];
+    [aCoder encodeObject:self.endOpacity forKey:@"endOpacity"];
+    [aCoder encodeObject:self.threshold forKey:@"threshold"];
+    [aCoder encodeObject:self.selectedImageIndexes forKey:@"selectedImageIndexes"];
+    [aCoder encodeBool:self.highContrastRegistration forKey:@"highContrastRegistration"];
+    
+    [aCoder encodeObject:self.displayResolutionImage forKey:@"displayResolutionImage"];
+    [aCoder encodeObject:self.fullResolutionImage forKey:@"fullResolutionImage"];
+    
+    [aCoder encodeBool:self.validDisplayResolutionImage forKey:@"validDisplayResolutionImage"];
+    [aCoder encodeBool:self.validFullResolutionImage forKey:@"validFullResolutionImage"];
+    
+    [aCoder encodeObject:self.minimumPhotoNumber forKey:@"minimumPhotoNumber"];
+    
+    [aCoder encodeObject:self.imageIndexes forKey:@"imageIndexes"];
+    [aCoder encodeInteger:self.keyImageIndex forKey:@"keyImageIndex"];
+    [aCoder encodeObject:self.fullResolutionAverageImage forKey:@"fullResolutionAverageImage"];
+    [aCoder encodeObject:self.displayResolutionAverageImage forKey:@"displayResolutionAverageImage"];
+
+    [aCoder encodeObject:self.warpedCorners forKey:@"warpedCorners"];
+    
+    [aCoder encodeObject:self.scaleFactor forKey:@"scaleFactor"];
+    [aCoder encodeObject:self.displayScaleFactor forKey:@"displayScaleFactor"];
+    [aCoder encodeObject:self.finalScaleFactor forKey:@"finalScaleFactor"];
+    
+    [aCoder encodeBool:self.validWarpedCorners forKey:@"validWarpedCorners"];
+    [aCoder encodeBool:self.validDisplayResolutionAverageImage forKey:@"validDisplayResolutionAverageImage"];
+    [aCoder encodeBool:self.validFullResolutionAverageImage forKey:@"validFullResolutionAverageImage"];
+    
+    // Progress related properties (will be set by defaults)
+    [aCoder encodeFloat:self.warpedCornerProgressWeight forKey:@"warpedCornerProgressWeight"];
+    [aCoder encodeFloat:self.averageImageProgressWeight forKey:@"averageImageProgressWeight"];
+    [aCoder encodeFloat:self.maxDiffImageProgressWeight forKey:@"maxDiffImageProgressWeight"];
+    [aCoder encodeFloat:self.progress forKey:@"progress"];
+}
+
+- (instancetype)initWithCoder:(NSCoder *)aDecoder
+{
+    self = [super init];
+    if (self)
+    {
+        _warpedCornersComplete = [aDecoder decodeBoolForKey:@"warpedCornersComplete"];
+        _startOpacity = [aDecoder decodeObjectForKey:@"startOpacity"];
+        _endOpacity = [aDecoder decodeObjectForKey:@"endOpacity"];
+        _threshold = [aDecoder decodeObjectForKey:@"threshold"];
+        _selectedImageIndexes = [aDecoder decodeObjectForKey:@"selectedImageIndexes"];
+        _highContrastRegistration = [aDecoder decodeBoolForKey:@"highContrastRegistration"];
+        
+        _displayResolutionImage = [aDecoder decodeObjectForKey:@"displayResolutionImage"];
+        _fullResolutionImage = [aDecoder decodeObjectForKey:@"fullResolutionImage"];
+        
+        _validDisplayResolutionImage = [aDecoder decodeBoolForKey:@"validDisplayResolutionImage"];
+        _validFullResolutionImage = [aDecoder decodeBoolForKey:@"validFullResolutionImage"];
+        
+        _minimumPhotoNumber = [aDecoder decodeObjectForKey:@"minimumPhotoNumber"];
+        
+        _imageIndexes = [aDecoder decodeObjectForKey:@"imageIndexes"];
+        _keyImageIndex = [aDecoder decodeIntegerForKey:@"keyImageIndex"];
+        _fullResolutionAverageImage = [aDecoder decodeObjectForKey:@"fullResolutionAverageImage"];
+        _displayResolutionAverageImage = [aDecoder decodeObjectForKey:@"displayResolutionAverageImage"];
+        
+        _warpedCorners = [aDecoder decodeObjectForKey:@"warpedCorners"];
+        
+        _scaleFactor = [aDecoder decodeObjectForKey:@"scaleFactor"];
+        _displayScaleFactor = [aDecoder decodeObjectForKey:@"displayScaleFactor"];
+        _finalScaleFactor = [aDecoder decodeObjectForKey:@"finalScaleFactor"];
+        
+        _validWarpedCorners = [aDecoder decodeBoolForKey:@"validWarpedCorners"];
+        _validDisplayResolutionAverageImage = [aDecoder decodeBoolForKey:@"validDisplayResolutionAverageImage"];
+        _validFullResolutionAverageImage = [aDecoder decodeBoolForKey:@"validFullResolutionAverageImage"];
+        
+        _warpedCornerProgressWeight = [aDecoder decodeFloatForKey:@"warpedCornerProgressWeight"];
+        _averageImageProgressWeight = [aDecoder decodeFloatForKey:@"averageImageProgressWeight"];
+        _maxDiffImageProgressWeight = [aDecoder decodeFloatForKey:@"maxDiffImageProgressWeight"];
+        _progress = [aDecoder decodeFloatForKey:@"progress"];
+    }
+    return self;
+}
 @end
