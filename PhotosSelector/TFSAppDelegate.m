@@ -40,8 +40,8 @@
     // It's stack only contains photoSourceViewController
     UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:photoSourceViewController];
     
-    // TODO: Implement Persistance: Give the navigation controller a restoration identifier
-    // that is the same name as the class
+    //Persistance: Give the navigation controller a restoration identifier
+    navController.restorationIdentifier = NSStringFromClass([navController class]);
     
     // Place the navigation controller's view in the the window hierarchy
     self.window.rootViewController = navController;
@@ -89,6 +89,16 @@
 
 - (void)applicationWillTerminate:(UIApplication *)application {
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+}
+
+- (BOOL)application:(UIApplication *)application shouldSaveApplicationState:(NSCoder *)coder
+{
+    return YES;
+}
+
+- (BOOL)application:(UIApplication *)application shouldRestoreApplicationState:(NSCoder *)coder
+{
+    return YES;
 }
 
 @end
