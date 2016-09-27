@@ -46,6 +46,8 @@ static int favoritesRow = 3;
     if (self)
     {
         // setup for restoration
+        self.restorationIdentifier = NSStringFromClass([self class]);
+        self.restorationClass = [self class];
         
         // setup for dynamic type
         
