@@ -37,6 +37,10 @@ static CGSize assetGridThumbnailSize;
     
     if (self)
     {
+        //Persitance
+        self.restorationIdentifier = NSStringFromClass([self class]);
+        self.restorationClass = [self class];
+        
         // Maybe some stuff here
         self.imageManager = [[PHCachingImageManager alloc] init];
     }
