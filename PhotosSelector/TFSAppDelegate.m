@@ -98,4 +98,19 @@
     return YES;
 }
 
+#pragma mark - Persistance related method
+- (UIViewController *)application:(UIApplication *)application viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
+{
+    // Create a new navigation controller
+    UIViewController *vc = [[UINavigationController alloc] init];
+    
+    // The last object in the path array is the restoration itentifier
+    // for this view controller
+    vc.restorationIdentifier = [identifierComponents lastObject];
+    
+    // We only have one navigation controller so this is the root VC
+    self.window.rootViewController = vc;
+    
+    return vc;
+}
 @end
