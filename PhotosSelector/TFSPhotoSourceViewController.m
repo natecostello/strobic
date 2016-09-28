@@ -180,7 +180,7 @@ static int favoritesRow = 3;
         
         TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
         burstSelectGVC.burstFetchResult = burstFetchResult;
-        burstSelectGVC.burstCollection = burstCollection;
+        //burstSelectGVC.burstCollection = burstCollection;
         
         [self.navigationController pushViewController:burstSelectGVC animated:YES];
         //TODO: Set up burst select grid view controller
