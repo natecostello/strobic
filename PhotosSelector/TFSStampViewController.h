@@ -9,6 +9,6 @@
 #import <UIKit/UIKit.h>
 @import Photos;
 
-@interface TFSStampViewController : UIViewController
+@interface TFSStampViewController : UIViewController <UIViewControllerRestoration>
 
 @end
