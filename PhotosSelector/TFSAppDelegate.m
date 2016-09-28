@@ -17,9 +17,6 @@
 
 @implementation TFSAppDelegate
 
-
-/*
- // Will be required for implementing persistance
  - (BOOL)application:(UIApplication *)application willFinishLaunchingWithOptions:(NSDictionary *)launchOptions
  {
  self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
@@ -27,24 +24,24 @@
  return YES;
  }
  
- */
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    // TODO: Implement Persistance: migrate the window set up to willFinishLaunching...
-    self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    self.window.backgroundColor = [UIColor whiteColor];
-    
-    // Override point for customization after application launch.
-    TFSPhotoSourceViewController *photoSourceViewController = [[TFSPhotoSourceViewController alloc] init];
-    
-    // Create an instance of a UINavigationController
-    // It's stack only contains photoSourceViewController
-    UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:photoSourceViewController];
-    
-    //Persistance: Give the navigation controller a restoration identifier
-    navController.restorationIdentifier = NSStringFromClass([navController class]);
-    
-    // Place the navigation controller's view in the the window hierarchy
-    self.window.rootViewController = navController;
+
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+{
+    // If state restoration did not occur, set up VC hierarchy
+    if (!self.window.rootViewController)
+    {
+        TFSPhotoSourceViewController *photoSourceViewController = [[TFSPhotoSourceViewController alloc] init];
+        
+        // Create an instance of a UINavigationController
+        // It's stack only contains photoSourceViewController
+        UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:photoSourceViewController];
+        
+        //Persistance: Give the navigation controller a restoration identifier
+        navController.restorationIdentifier = NSStringFromClass([navController class]);
+        
+        // Place the navigation controller's view in the the window hierarchy
+        self.window.rootViewController = navController;
+    }
     
     [self.window makeKeyAndVisible];
     return YES;
