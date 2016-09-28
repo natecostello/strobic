@@ -9,7 +9,7 @@
 #import <UIKit/UIKit.h>
 @import Photos;
 
-@interface TFSBurstSelectGridViewController : UICollectionViewController
+@interface TFSBurstSelectGridViewController : UICollectionViewController <UIViewControllerRestoration>
 
 @property (nonatomic, strong) PHFetchResult *burstFetchResult;
 @property (nonatomic, strong) PHAssetCollection *burstCollection;

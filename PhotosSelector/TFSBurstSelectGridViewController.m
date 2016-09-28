@@ -289,6 +289,12 @@ static CGSize assetGridThumbnailSize;
     return assets;
 }
 
-
 //TODO: Add photo library change functions and register this class as a listerner
+
+
+#pragma mark - UIViewControllerRestoration methods
++ (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
+{
+    return [[self alloc] init];
+}
 @end
