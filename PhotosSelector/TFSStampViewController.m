@@ -39,6 +39,10 @@
     
     if (self)
     {
+        // Persistance
+        self.restorationIdentifier = NSStringFromClass([self class]);
+        self.restorationClass = [self class];
+        
         //Set up ciContext
         NSDictionary *options = @{};
         self.ciContext = [CIContext contextWithOptions:options];
