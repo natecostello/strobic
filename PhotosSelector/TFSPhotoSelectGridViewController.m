@@ -408,5 +408,10 @@ static CGSize assetGridThumbnailSize;
     });
 }
 
+#pragma mark - UIViewControllerRestoration
++ (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
+{
+    return [[self alloc] init];
+}
 
 @end

@@ -9,7 +9,7 @@
 #import <UIKit/UIKit.h>
 @import Photos;
 
-@interface TFSPhotoSelectGridViewController : UICollectionViewController
+@interface TFSPhotoSelectGridViewController : UICollectionViewController <UIViewControllerRestoration>
 
 @property (nonatomic, strong) PHFetchResult *assetsFetchResults;
 @property (nonatomic, strong) PHAssetCollection *assetCollection;
