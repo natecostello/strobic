@@ -8,6 +8,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface TFSPhotoSourceViewController : UITableViewController
+@interface TFSPhotoSourceViewController : UITableViewController <UIViewControllerRestoration>
 
 @end

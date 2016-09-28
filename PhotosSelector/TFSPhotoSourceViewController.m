@@ -343,5 +343,9 @@ static int favoritesRow = 3;
     });
 }
 
-
+#pragma mark - ViewControllerRestoration methods
++ (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
+{
+    return [[self alloc] init];
+}
 @end
