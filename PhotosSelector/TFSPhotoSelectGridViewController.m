@@ -417,11 +417,15 @@ static CGSize assetGridThumbnailSize;
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder
 {
     NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
+    
     [coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
     
     [super encodeRestorableStateWithCoder:coder];
     
     NSLog(@"restorabe state of TFSPhotoSelectGVC encoded");
+    
+    for (int i = 0; i < localIdentifierStrings.count; i++)
+        NSLog(@"AssetLocalIdentifier= %@", localIdentifierStrings[i]);
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
@@ -432,6 +436,12 @@ static CGSize assetGridThumbnailSize;
     [super decodeRestorableStateWithCoder:coder];
     
     NSLog(@"restorabe state of TFSPhotoSelectGVC decoded");
+    
+    for (int i = 0; i < localIdentifierStrings.count; i++)
+        NSLog(@"AssetLocalIdentifier= %@", localIdentifierStrings[i]);
+    
+    for (int i = 0; i < self.assetsFetchResults.count; i++)
+        NSLog(@"self.assetsFetchResults= %@", [self.assetsFetchResults[i] localIdentifier]);
 }
 
 - (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
@@ -448,6 +458,12 @@ static CGSize assetGridThumbnailSize;
 
 - (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
 {
-    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:nil];
+    // If these are burst assets, we must ensure we get all of them
+    PHFetchOptions *options = [[PHFetchOptions alloc] init];
+    options.includeAllBurstAssets = YES;
+    // We also need then in the right order.
+    options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+    
+    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
 }
 @end

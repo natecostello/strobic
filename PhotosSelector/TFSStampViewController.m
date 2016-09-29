@@ -88,6 +88,7 @@
 {
     if ([TFSUtility utility].validDisplayResolutionImage)
     {
+        NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
         [self showImage];
     } else {
         [self timeStamp2];
