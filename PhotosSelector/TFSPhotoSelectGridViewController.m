@@ -64,17 +64,6 @@ static CGSize assetGridThumbnailSize;
     return nil;
 }
 
-- (void)viewWillAppear:(BOOL)animated
-{
-    // Determine the size of the thumbnails to request from the PHCachingImageManager
-    CGFloat scale = [UIScreen mainScreen].scale;
-    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
-    
-    NSLog(@"In view will appear (TFSPhotoSelectGVC");
-    NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
-}
-
 - (void)viewDidLoad {
     [super viewDidLoad];
     
@@ -103,7 +92,30 @@ static CGSize assetGridThumbnailSize;
         [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
     }
     */
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    // Determine the size of the thumbnails to request from the PHCachingImageManager
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
+    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
     
+    NSLog(@"In view will appear (TFSPhotoSelectGVC");
+    NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
+    NSLog(@"Number of selected items is %ld", self.selectedPHAssets.count);
+    
+    // Select cells that are in self.selectedPHAssets
+    long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
+    for (int i = 0; i < cellCount; i++)
+    {
+        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:i inSection:0];
+        if ([self.selectedPHAssets containsObject:self.assetsFetchResults[i]])
+        {
+            [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
+            [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
+        }
+    }
 }
 
 - (void)didReceiveMemoryWarning {
@@ -420,6 +432,10 @@ static CGSize assetGridThumbnailSize;
     
     [coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
     
+    NSArray *selectedLocalIdentifierStrings = [self convertArrayOfAssetsToArrayOfIdentifierStrings:self.selectedPHAssets];
+    
+    [coder encodeObject:selectedLocalIdentifierStrings forKey:@"selectedAssetStrings"];
+    
     [super encodeRestorableStateWithCoder:coder];
     
     NSLog(@"restorabe state of TFSPhotoSelectGVC encoded");
@@ -433,6 +449,15 @@ static CGSize assetGridThumbnailSize;
     NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
     self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
     
+    NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
+    self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
+    if (self.selectedPHAssets)
+    {
+        NSLog(@"decoded number of selected assets is : %lu", (unsigned long)self.selectedPHAssets.count);
+    } else {
+        NSLog(@"after decoding self.selectedPHAssets appears to be null");
+    }
+    
     [super decodeRestorableStateWithCoder:coder];
     
     NSLog(@"restorabe state of TFSPhotoSelectGVC decoded");
@@ -442,6 +467,36 @@ static CGSize assetGridThumbnailSize;
     
     for (int i = 0; i < self.assetsFetchResults.count; i++)
         NSLog(@"self.assetsFetchResults= %@", [self.assetsFetchResults[i] localIdentifier]);
+}
+
+- (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
+{
+    // Create an NSArray of PHAsset localIdentifier strings
+    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
+    for (PHAsset *asset in arrayOfAssets)
+    {
+        [assetIdentifiers addObject:asset.localIdentifier];
+    }
+    
+    return [assetIdentifiers copy];
+}
+
+- (NSArray *)convertArrayOfIdentifierStringsToArrayOfAssets:(NSArray *)arrayOfStrings
+{
+    NSMutableArray *assets = [[NSMutableArray alloc] init];
+    
+    // If these are burst assets, we must ensure we get all of them
+    PHFetchOptions *options = [[PHFetchOptions alloc] init];
+    options.includeAllBurstAssets = YES;
+    
+    PHFetchResult *fetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
+    
+    for (PHAsset *asset in fetchResult)
+    {
+        [assets addObject:asset];
+    }
+    
+    return [assets copy];
 }
 
 - (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
