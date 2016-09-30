@@ -106,6 +106,7 @@ static CGSize assetGridThumbnailSize;
     NSLog(@"Number of selected items is %ld", self.selectedPHAssets.count);
     
     // Select cells that are in self.selectedPHAssets
+    //TODO: Fix this so it doesn't keep doubling up assets with each load
     long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
     for (int i = 0; i < cellCount; i++)
     {

@@ -79,6 +79,11 @@
         
         NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
         
+        //TODO:Delete after troubleshooting
+        NSLog(@"In setPHAssets inside photoStore:");
+        NSLog(@"sortedAssets = %@", sortedAssets);
+        NSLog(@"self.assets = %@", self.assets);
+        // Only  update TFSUtility if assets have changed.
         if (![self.assets isEqualToArray:sortedAssets])
         {
             self.assets = sortedAssets;

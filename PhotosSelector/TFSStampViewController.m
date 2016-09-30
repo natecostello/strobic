@@ -86,6 +86,9 @@
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    //TODO: This delete this...its only for ad hoc testing
+    Boolean validDisplayImage = [TFSUtility utility].validDisplayResolutionImage;
+    
     if ([TFSUtility utility].validDisplayResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
