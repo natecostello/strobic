@@ -163,8 +163,8 @@ static int favoritesRow = 3;
     
     //TODO: Set the title of the GridViewController
     //TODO: List in decending order by date
-    
-    // TODO: I'm thinking that I should break out bursts from the other sections since that results in different behavior than all other smart albums
+    //TODO: I'm thinking that I should break out bursts from the other sections since that results in different behavior than all other smart albums
+    // If smart album is bursts
     if (indexPath.section == smartAlbumIndex && indexPath.row == burstRow)
     {
         //PHFetchResult *burstFetchResult = self.sectionFetchResults[indexPath.section][indexPath.row];
@@ -173,82 +173,53 @@ static int favoritesRow = 3;
         NSArray *fetchResult = self.sectionFetchResults[indexPath.section];
         burstCollection = fetchResult[indexPath.row][0]; //TODO: Figure out what this zero is
         
-        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
-        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
         
-        burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:descendingSortOption];
+        burstFetchResult = [PHAsset fetchAssetsInAssetCollection:burstCollection options:fetchOptions];
         
         TFSBurstSelectGridViewController *burstSelectGVC = [[TFSBurstSelectGridViewController alloc] init];
         burstSelectGVC.burstFetchResult = burstFetchResult;
         //burstSelectGVC.burstCollection = burstCollection;
         
         [self.navigationController pushViewController:burstSelectGVC animated:YES];
-        //TODO: Set up burst select grid view controller
-    
     }
     
-    // If smart album but not burst
+    // If smart album but not bursts
     else if (indexPath.section == smartAlbumIndex && indexPath.row != burstRow)
     {
         NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
         PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
         PHAssetCollection *smartAlbumCollection = [smartAlbumFetchResult firstObject];
         
-        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
-        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
         NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
-        descendingSortOption.predicate = excludeBurstPredicate;
+        fetchOptions.predicate = excludeBurstPredicate;
         
         PHFetchResult *smartAlbumAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:smartAlbumCollection
-                                                                                  options:descendingSortOption];
+                                                                                  options:fetchOptions];
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = smartAlbumAssetFetchResult;
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
-        
-        //TODO: Setup cameraRoll option (below is just cook booking)
-        /*
-        if (indexPath.row == cameraRollRow)
-        {
-            PHFetchResult *cameraRollFetchResult = nil;
-            PHAssetCollection *cameraRollCollection = nil;
-            NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
-            cameraRollFetchResult = smartAlbums[indexPath.row];
-            NSLog(@"cameraRollFetchResult count : %lu", cameraRollFetchResult.count);
-            
-            cameraRollCollection = [cameraRollFetchResult firstObject];
-            
-            NSLog(@"cameraRollCollection estimated count : %lu", (unsigned long)cameraRollCollection.estimatedAssetCount);
-            //cameraRollFetchResult = [PHAsset fetchKeyAssetsInAssetCollection:cameraRollCollection options:nil];
-            PHFetchResult *cameraRollAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:cameraRollCollection options:nil];
-            TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
-            
-            photoSelectGVC.assetsFetchResults = cameraRollAssetFetchResult;
-            [self.navigationController pushViewController:photoSelectGVC animated:YES];
-            
-            
-            //TODO: Set up photo select grid view controller
-            return;
-            
-        }
-        */
-        //TODO: Set up photo select grid view controller
+
+        //TODO: Delete this and test:
         return;
     }
-    // TODO: if album
+    // If user album
     if (indexPath.section == userAlbumIndex)
     {
-        //TODO: Set up photo select grid view controller
         PHFetchResult *topLevelUserCollectionsFetchResult = self.sectionFetchResults[indexPath.section];
         PHAssetCollection *topLevelUserCollection = [topLevelUserCollectionsFetchResult objectAtIndex:indexPath.row];
         
-        PHFetchOptions *descendingSortOption = [[PHFetchOptions alloc] init];
-        descendingSortOption.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
+        PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
         NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
-        descendingSortOption.predicate = excludeBurstPredicate;
+        fetchOptions.predicate = excludeBurstPredicate;
         
         PHFetchResult *topLevelUserCollectionsAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:topLevelUserCollection
-                                                                                               options:descendingSortOption];
+                                                                                               options:fetchOptions];
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = topLevelUserCollectionsAssetFetchResult;

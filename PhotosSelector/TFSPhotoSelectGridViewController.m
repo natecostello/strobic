@@ -114,6 +114,17 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 //    NSLog(@"In view will appear (TFSPhotoSelectGVC)");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
     NSLog(@"Number of selected items is %ld", self.selectedPHAssets.count);
+    
+    //Check to see if there is a visible index Path, if not, then go to the bottom
+    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
+    if (!topPath)
+    {
+        NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
+        NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
+        [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionBottom animated:NO];
+    }
+    NSLog(@"Top Visible Index Path is %@", topPath);
+    
 }
 
 - (void)didReceiveMemoryWarning {
