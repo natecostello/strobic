@@ -173,7 +173,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
-    NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %d", indexPath.item);
+    //NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %d", indexPath.item);
     
     TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
@@ -203,6 +203,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 - (NSString *)modelIdentifierForElementAtIndexPath:(NSIndexPath *)idx inView:(UIView *)view
 {
     NSLog(@"TFSPhotoSelectGVC modelIdentifierForElementAtIndexPath called");
+    NSLog(@"indexPath = %@", idx);
     
     NSString *modelIdentifier = nil;
     if (idx && view)
@@ -233,7 +234,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         NSUInteger section = 0;
         
         indexPath = [NSIndexPath indexPathForItem:item inSection:section];
-        NSLog(@"in indexPathFor...indexPath = %@", indexPath);
+        NSLog(@"indexPath = %@", indexPath);
         
     }
     return indexPath;
@@ -477,6 +478,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
     
     self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
+    
+    //NOTE: This workaround did not solve the problem of not restoring the position in UICollectionView
+    //[self.collectionView reloadData];
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
