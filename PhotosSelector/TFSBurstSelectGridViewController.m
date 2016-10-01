@@ -55,27 +55,6 @@ static CGSize assetGridThumbnailSize;
     return nil;
 }
 
-- (void)viewWillAppear:(BOOL)animated
-{
-    [super viewWillAppear:animated];
-    
-    // Determine the size of the thumbnails to request from the PHCachingImageManager
-    CGFloat scale = [UIScreen mainScreen].scale;
-    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
-    
-    NSLog(@"In view will appear (TFSBurstSelectGVC");
-    NSLog(@"Number of bursts: %lu", (unsigned long)self.burstFetchResult.count);
-    
-}
-
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    
-    // Begin caching assets in and around collection view's visible rect.
-    [self updateCachedAssets];
-}
-
 - (void)viewDidLoad {
     [super viewDidLoad];
     
@@ -95,6 +74,32 @@ static CGSize assetGridThumbnailSize;
     // Do any additional setup after loading the view.
 }
 
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
+    
+    // Determine the size of the thumbnails to request from the PHCachingImageManager
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
+    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    
+    //Check to see if there is a visible index Path, if not, then go to the bottom
+    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
+    if (!topPath)
+    {
+        NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
+        NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
+        [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
+    }
+    
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    
+    // Begin caching assets in and around collection view's visible rect.
+    [self updateCachedAssets];
+}
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.

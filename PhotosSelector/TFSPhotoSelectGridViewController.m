@@ -121,7 +121,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     {
         NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
         NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
-        [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionBottom animated:NO];
+        [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
     }
     NSLog(@"Top Visible Index Path is %@", topPath);
     
