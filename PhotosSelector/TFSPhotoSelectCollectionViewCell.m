@@ -11,17 +11,7 @@
 @implementation TFSPhotoSelectCollectionViewCell
 
 - (void)awakeFromNib {
-    [super awakeFromNib];
-    // Initialization code
-//    UIView *bgView = [[UIView alloc] initWithFrame:self.bounds];
-//    self.backgroundView = bgView;
-//    self.backgroundView.backgroundColor = [UIColor clearColor];
-//    
-//    UIView *selectedBgView = [[UIView alloc] initWithFrame:self.bounds];
-//    self.selectedBackgroundView = selectedBgView;
-//    self.selectedBackgroundView.backgroundColor = [UIColor blueColor];
-    
-    //TODO: verify if this is correct (appears to work)
+    [super awakeFromNib];    
     if (self.isSelected)
     {
         self.selectedLabel.text = @"◉";

@@ -14,18 +14,19 @@
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
 
-@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver>
+@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
 @property (nonatomic, strong) NSMutableArray *selectedPHAssets;
-
+@property CGSize assetGridThumbnailSize;
 @end
 
 @implementation TFSPhotoSelectGridViewController
 
 static NSString * const reuseIdentifier = @"PhotoSelectCell";
-static CGSize assetGridThumbnailSize;
+static NSString * const restorationIdentifierString = @"PhotoSelectCollectionView";
+//static CGSize assetGridThumbnailSize;
 
 #pragma mark - ViewController
 
@@ -34,6 +35,7 @@ static CGSize assetGridThumbnailSize;
 - (instancetype)init
 {
     self = [super initWithNibName:@"TFSPhotoSelectGridViewController" bundle:nil];
+    NSLog(@"TFSPhotoSelectGVC init called");
     
     if (self)
     {
@@ -66,6 +68,8 @@ static CGSize assetGridThumbnailSize;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    NSLog(@"TFSPhotoSelectGVC viewDidLoad called");
+    
     
     // Uncomment the following line to preserve selection between presentations
     // self.clearsSelectionOnViewWillAppear = NO;
@@ -79,6 +83,9 @@ static CGSize assetGridThumbnailSize;
     
     // Do any additional setup after loading the view.
     self.collectionView.allowsMultipleSelection = YES;
+    
+    // Persistance
+    self.collectionView.restorationIdentifier = restorationIdentifierString;
     
     // Select all cells by default
     // Actually...don't want to do this
@@ -96,27 +103,17 @@ static CGSize assetGridThumbnailSize;
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    [super viewWillAppear:animated];
+    NSLog(@"TFSPhotoSelectGVC viewWillAppear called");
+    
     // Determine the size of the thumbnails to request from the PHCachingImageManager
     CGFloat scale = [UIScreen mainScreen].scale;
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    self.assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
     
-    NSLog(@"In view will appear (TFSPhotoSelectGVC");
+//    NSLog(@"In view will appear (TFSPhotoSelectGVC)");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
     NSLog(@"Number of selected items is %ld", self.selectedPHAssets.count);
-    
-    // Select cells that are in self.selectedPHAssets
-    //TODO: Fix this so it doesn't keep doubling up assets with each load
-    long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
-    for (int i = 0; i < cellCount; i++)
-    {
-        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:i inSection:0];
-        if ([self.selectedPHAssets containsObject:self.assetsFetchResults[i]])
-        {
-            [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
-            [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
-        }
-    }
 }
 
 - (void)didReceiveMemoryWarning {
@@ -146,8 +143,6 @@ static CGSize assetGridThumbnailSize;
 
 - (void)insufficientImagesSelected
 {
-    
-    
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Select Additional Image"
                                                                    message:@"At least four images must be selected to proceed."
                                                             preferredStyle:UIAlertControllerStyleAlert];
@@ -159,40 +154,37 @@ static CGSize assetGridThumbnailSize;
     [alert addAction:defaultAction];
     
     [self presentViewController:alert animated:YES completion:nil];
-    
-    
 }
-
-/*
-// In a storyboard-based application, you will often want to do a little preparation before navigation
-- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
-    // Get the new view controller using [segue destinationViewController].
-    // Pass the selected object to the new view controller.
-}
-*/
 
 #pragma mark <UICollectionViewDataSource>
 
 - (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
+    NSLog(@"TFSPhotoSelectGVC numberOfSectionsInCollectionView called");
+    
     return 1;
 }
 
 
 - (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+    NSLog(@"TFSPhotoSelectGVC collectionView:numberOfItemsInSection called");
+    
     return self.assetsFetchResults.count;
 }
 
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+    NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %d", indexPath.item);
+    
     TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
     // Configure the cell
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    
     cell.representedAssetIdentifier = asset.localIdentifier;
     
     // Request an image for the asset from the PHCachingImageManager.
     [self.imageManager requestImageForAsset:asset
-                                 targetSize:assetGridThumbnailSize
+                                 targetSize:self.assetGridThumbnailSize
                                 contentMode:PHImageContentModeAspectFill
                                     options:nil
                               resultHandler:^(UIImage *result, NSDictionary *info) {
@@ -206,6 +198,46 @@ static CGSize assetGridThumbnailSize;
     return cell;
 }
 
+#pragma mark <UIDataSourceModelAssociation>
+
+- (NSString *)modelIdentifierForElementAtIndexPath:(NSIndexPath *)idx inView:(UIView *)view
+{
+    NSLog(@"TFSPhotoSelectGVC modelIdentifierForElementAtIndexPath called");
+    
+    NSString *modelIdentifier = nil;
+    if (idx && view)
+    {
+        PHAsset *asset = self.assetsFetchResults[idx.item];
+        modelIdentifier =  asset.localIdentifier;
+    }
+    return modelIdentifier;
+}
+
+- (NSIndexPath *)indexPathForElementWithModelIdentifier:(NSString *)identifier inView:(UIView *)view
+{
+    NSLog(@"TFSPhotoSelectGVC indexPathForElementWithModelIdentifier called");
+    
+    NSIndexPath *indexPath = nil;
+    
+    if (identifier && view)
+    {
+        // If these are burst assets, we must ensure we get all of them
+        PHFetchOptions *options = [[PHFetchOptions alloc] init];
+        options.includeAllBurstAssets = YES;
+        PHFetchResult *fetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:@[identifier]
+                                                                      options:options];
+        
+        //PHAsset *asset = [fetchResult firstObject];
+        PHAsset *asset = fetchResult[0];
+        NSUInteger item = [self.assetsFetchResults indexOfObject:asset];
+        NSUInteger section = 0;
+        
+        indexPath = [NSIndexPath indexPathForItem:item inSection:section];
+        NSLog(@"in indexPathFor...indexPath = %@", indexPath);
+        
+    }
+    return indexPath;
+}
 
 #pragma mark <UICollectionViewDelegate>
 
@@ -227,20 +259,12 @@ static CGSize assetGridThumbnailSize;
 {
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets addObject:asset];
-//    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
-//    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
-//    for (PHAsset *asset in self.selectedPHAssets)
-//    {
-//        NSLog(@"Selected Asset date : %f", [asset.creationDate timeIntervalSince1970]);
-//    }
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets removeObject:asset];
-//    NSLog(@"In didSelectItemAtIndexPath (TFSPhotoSelectGVC");
-//    NSLog(@"Number of assets: %lu", (unsigned long)self.selectedPHAssets.count);
 }
 
 
@@ -312,11 +336,11 @@ static CGSize assetGridThumbnailSize;
         
         // Update the assets the PHCachingImageManager is caching.
         [self.imageManager startCachingImagesForAssets:assetsToStartCaching
-                                            targetSize:assetGridThumbnailSize
+                                            targetSize:self.assetGridThumbnailSize
                                            contentMode:PHImageContentModeAspectFill
                                                options:nil];
         [self.imageManager stopCachingImagesForAssets:assetsToStopCaching
-                                           targetSize:assetGridThumbnailSize
+                                           targetSize:self.assetGridThumbnailSize
                                           contentMode:PHImageContentModeAspectFill
                                               options:nil];
         
@@ -372,7 +396,7 @@ static CGSize assetGridThumbnailSize;
 #pragma mark - PHPhotoLibraryChangeObserver
 
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
-    NSLog(@"in PhotoSelectGridViewController photoLibraryDidChange");
+    NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
     
     // Check if there are changes to the assets we are showing.
     PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
@@ -429,6 +453,8 @@ static CGSize assetGridThumbnailSize;
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder
 {
+    [super encodeRestorableStateWithCoder:coder];
+    
     NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
     
     [coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
@@ -437,37 +463,20 @@ static CGSize assetGridThumbnailSize;
     
     [coder encodeObject:selectedLocalIdentifierStrings forKey:@"selectedAssetStrings"];
     
-    [super encodeRestorableStateWithCoder:coder];
-    
-    NSLog(@"restorabe state of TFSPhotoSelectGVC encoded");
-    
-    for (int i = 0; i < localIdentifierStrings.count; i++)
-        NSLog(@"AssetLocalIdentifier= %@", localIdentifierStrings[i]);
+    [coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
 {
+    [super decodeRestorableStateWithCoder:coder];
+    
     NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
     self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
     
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
     self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
-    if (self.selectedPHAssets)
-    {
-        NSLog(@"decoded number of selected assets is : %lu", (unsigned long)self.selectedPHAssets.count);
-    } else {
-        NSLog(@"after decoding self.selectedPHAssets appears to be null");
-    }
     
-    [super decodeRestorableStateWithCoder:coder];
-    
-    NSLog(@"restorabe state of TFSPhotoSelectGVC decoded");
-    
-    for (int i = 0; i < localIdentifierStrings.count; i++)
-        NSLog(@"AssetLocalIdentifier= %@", localIdentifierStrings[i]);
-    
-    for (int i = 0; i < self.assetsFetchResults.count; i++)
-        NSLog(@"self.assetsFetchResults= %@", [self.assetsFetchResults[i] localIdentifier]);
+    self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
@@ -517,7 +526,7 @@ static CGSize assetGridThumbnailSize;
     // If these are burst assets, we must ensure we get all of them
     PHFetchOptions *options = [[PHFetchOptions alloc] init];
     options.includeAllBurstAssets = YES;
-    // We also need then in the right order.
+    // We also need them in the right order.
     options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
     
     return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
