@@ -98,7 +98,7 @@ static CGSize assetGridThumbnailSize;
     [super viewDidAppear:animated];
     
     // Begin caching assets in and around collection view's visible rect.
-    [self updateCachedAssets];
+    //[self updateCachedAssets];
 }
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
@@ -199,7 +199,7 @@ static CGSize assetGridThumbnailSize;
 */
 
 #pragma mark - Asset Caching
-
+/*
 - (void)resetCachedAssets {
     [self.imageManager stopCachingImagesForAllAssets];
     self.previousPreheatRect = CGRectZero;
@@ -213,10 +213,8 @@ static CGSize assetGridThumbnailSize;
     CGRect preheatRect = self.collectionView.bounds;
     preheatRect = CGRectInset(preheatRect, 0.0f, -0.5f * CGRectGetHeight(preheatRect));
     
-    /*
-     Check if the collection view is showing an area that is significantly
-     different to the last preheated area.
-     */
+    //Check if the collection view is showing an area that is significantly
+    //different to the last preheated area.
     CGFloat delta = ABS(CGRectGetMidY(preheatRect) - CGRectGetMidY(self.previousPreheatRect));
     if (delta > CGRectGetHeight(self.collectionView.bounds) / 3.0f) {
         
@@ -293,7 +291,7 @@ static CGSize assetGridThumbnailSize;
     
     return assets;
 }
-
+*/
 //TODO: Add photo library change functions and register this class as a listerner
 
 

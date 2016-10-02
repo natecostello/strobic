@@ -311,6 +311,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 #pragma mark - Asset Caching
 
+/*
 - (void)resetCachedAssets {
     [self.imageManager stopCachingImagesForAllAssets];
     self.previousPreheatRect = CGRectZero;
@@ -324,10 +325,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     CGRect preheatRect = self.collectionView.bounds;
     preheatRect = CGRectInset(preheatRect, 0.0f, -0.5f * CGRectGetHeight(preheatRect));
     
-    /*
-     Check if the collection view is showing an area that is significantly
-     different to the last preheated area.
-     */
+    // Check if the collection view is showing an area that is significantly
+    // different to the last preheated area.
     CGFloat delta = ABS(CGRectGetMidY(preheatRect) - CGRectGetMidY(self.previousPreheatRect));
     if (delta > CGRectGetHeight(self.collectionView.bounds) / 3.0f) {
         
@@ -404,6 +403,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     return assets;
 }
+*/
 
 #pragma mark - PHPhotoLibraryChangeObserver
 
@@ -453,7 +453,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             } completion:NULL];
         }
         
-        [self resetCachedAssets];
+        //[self resetCachedAssets];
     });
 }
 

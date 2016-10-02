@@ -43,6 +43,11 @@
         self.window.rootViewController = navController;
     }
     
+    //Initialize our singletons
+    [TFSPhotoStore photoStore];
+    [TFSUtility utility];
+    
+    
     [self.window makeKeyAndVisible];
     return YES;
 }
