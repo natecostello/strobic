@@ -225,6 +225,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return modelIdentifier;
 }
 
+//TODO: Check to see if its still there and if not remove it (may want to check it against self.assets fetch result
 - (NSIndexPath *)indexPathForElementWithModelIdentifier:(NSString *)identifier inView:(UIView *)view
 {
     NSLog(@"TFSPhotoSelectGVC indexPathForElementWithModelIdentifier called");
@@ -406,7 +407,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 */
 
 #pragma mark - PHPhotoLibraryChangeObserver
-
+//TODO:Include checking for selected Assets and delete them if they are gone.
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
     
