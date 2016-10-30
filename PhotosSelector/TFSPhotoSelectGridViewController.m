@@ -154,6 +154,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 - (void)insufficientImagesSelected
 {
+    NSLog(@"InsufficientImagesSelected:");
+    NSLog(@"%@",self.selectedPHAssets);
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Select Additional Image"
                                                                    message:@"At least four images must be selected to proceed."
                                                             preferredStyle:UIAlertControllerStyleAlert];
@@ -184,7 +186,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %d", indexPath.item);
+    NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
     
     TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
@@ -240,14 +242,23 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         PHFetchResult *fetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:@[identifier]
                                                                       options:options];
         
+        // If fetchResult count is zero the nothing was fetched so indexPath should be returned nil
+        if (fetchResult.count == 0)
+            return indexPath;
+        
+        NSLog(@"FetchResult = %@", fetchResult);
+        NSLog(@"FetchResult Count = %lu", (unsigned long)fetchResult.count);
+        
         //PHAsset *asset = [fetchResult firstObject];
         PHAsset *asset = fetchResult[0];
-        NSUInteger item = [self.assetsFetchResults indexOfObject:asset];
-        NSUInteger section = 0;
         
-        indexPath = [NSIndexPath indexPathForItem:item inSection:section];
-        NSLog(@"indexPath = %@", indexPath);
-        
+        if ([self.assetsFetchResults containsObject:asset])
+        {
+            NSUInteger item = [self.assetsFetchResults indexOfObject:asset];
+            NSUInteger section = 0;
+            indexPath = [NSIndexPath indexPathForItem:item inSection:section];
+            NSLog(@"indexPath = %@", indexPath);
+        }
     }
     return indexPath;
 }
@@ -257,25 +268,27 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 // Uncomment this method to specify if the specified item should be selected
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"In shouldSelectItemAtIndexPath (TFSPhotoSelectGVC");
+    NSLog(@"TFSPhotoSelectGVC collectionView:shouldSelectItemAtIndexPath called");
     return YES;
 }
 
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"In shouldDeelectItemAtIndexPath (TFSPhotoSelectGVC");
+    NSLog(@"TFSPhotoSelectGVC collectionView:shouldDeselectItemAtIndexPath called");
     return YES;
 }
 
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
+    NSLog(@"TFSPhotoSelectGVC collectionView:didSelectItemAtIndexPath called");
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets addObject:asset];
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
+    NSLog(@"TFSPhotoSelectGVC collectionView:didDeselectItemAtIndexPath called");
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
     [self.selectedPHAssets removeObject:asset];
 }
@@ -414,6 +427,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     // Check if there are changes to the assets we are showing.
     PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
     if (collectionChanges == nil) {
+        NSLog(@"collectionChanges is nil");
         return;
     }
     
@@ -430,6 +444,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         if (![collectionChanges hasIncrementalChanges] || [collectionChanges hasMoves]) {
             // Reload the collection view if the incremental diffs are not available
             [collectionView reloadData];
+            NSLog(@"collectionChanges is not nil, but not has incremental changes -> reloadData called");
             
         } else {
             /*
@@ -440,22 +455,63 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
                 NSIndexSet *removedIndexes = [collectionChanges removedIndexes];
                 if ([removedIndexes count] > 0) {
                     [collectionView deleteItemsAtIndexPaths:[removedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"deleting items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
                 NSIndexSet *insertedIndexes = [collectionChanges insertedIndexes];
                 if ([insertedIndexes count] > 0) {
                     [collectionView insertItemsAtIndexPaths:[insertedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"inserting items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
                 NSIndexSet *changedIndexes = [collectionChanges changedIndexes];
                 if ([changedIndexes count] > 0) {
                     [collectionView reloadItemsAtIndexPaths:[changedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"reloading items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
             } completion:NULL];
         }
         
         //[self resetCachedAssets];
+        [self purgeInvalidSelectedAssets];
+        [collectionView reloadData];
+        [self reselectSelectedAssets];
+        
     });
+}
+
+- (void)purgeInvalidSelectedAssets
+{
+    NSLog(@"TFSPhotoSelectGVC purgeInvalidSelectedAssets called");
+    
+    NSMutableArray *selectedPHAssetsCopy = [self.selectedPHAssets copy];
+    for (PHAsset *asset in selectedPHAssetsCopy)
+    {
+        if (![self.assetsFetchResults containsObject:asset])
+        {
+            [self.selectedPHAssets removeObject:asset];
+        }
+    }
+    
+    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+}
+
+- (void)reselectSelectedAssets
+{
+    NSLog(@"TFSPhotoSelectGVC reselectSelectedAssets called");
+    
+    for (PHAsset *asset in self.selectedPHAssets)
+    {
+        NSUInteger item = [self.assetsFetchResults indexOfObject:asset];
+        NSUInteger section = 0;
+        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:item inSection:section];
+        [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
+        NSLog(@"indexPath = %@", indexPath);
+    }
+    
 }
 
 #pragma mark - UIViewControllerRestoration
@@ -467,6 +523,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder
 {
     [super encodeRestorableStateWithCoder:coder];
+    
+    NSLog(@"TFSPhotoSelectGVC encodeRestorableStateWithCoder called");
     
     NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
     
@@ -483,6 +541,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 {
     [super decodeRestorableStateWithCoder:coder];
     
+    NSLog(@"TFSPhotoSelectGVC decodeRestorableStateWithCoder called");
+    
     NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
     self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
     
@@ -493,6 +553,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     //NOTE: This workaround did not solve the problem of not restoring the position in UICollectionView
     //[self.collectionView reloadData];
+    
+    [self purgeInvalidSelectedAssets];
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
