@@ -423,7 +423,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 //TODO:Include checking for selected Assets and delete them if they are gone.
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
-    
     // Check if there are changes to the assets we are showing.
     PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
     if (collectionChanges == nil) {
@@ -438,6 +437,16 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     dispatch_async(dispatch_get_main_queue(), ^{
         // Get the new fetch result.
         self.assetsFetchResults = [collectionChanges fetchResultAfterChanges];
+        
+        // Check to see if selectedImages have been deleted.
+        if ([self invalidSelectedAssets])
+        {
+            //TODO: Not sure if I need to do more than just pop back a view controller
+            NSLog(@"User or Application has deleted one of the selected assets, and is an asshat.  Popping back to root view controller");
+            [self.navigationController popToRootViewControllerAnimated:NO];
+            return;
+        }
+        
         
         UICollectionView *collectionView = self.collectionView;
         
@@ -499,6 +508,23 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
 }
 
+- (Boolean)invalidSelectedAssets
+{
+    NSLog(@"TFSPhotoSelectGVC invalidSelectedAssets called");
+    NSLog(@"self.selectedPHAssets.count = %lu", (unsigned long)[self.selectedPHAssets count]);
+    
+    for (PHAsset *asset in self.selectedPHAssets)
+    {
+        if (![self.assetsFetchResults containsObject:asset])
+        {
+            NSLog(@"invalidSelectedAsset identified.  Returning YES");
+            return YES;
+        }
+        NSLog(@"invalidSelectedAsset not identified.");
+    }
+    return NO;
+}
+
 - (void)reselectSelectedAssets
 {
     NSLog(@"TFSPhotoSelectGVC reselectSelectedAssets called");
@@ -547,14 +573,33 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
     
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
+    
     self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
+    
+    // Check that all selectedAssetStrings are still valid selections (ie haven't been deleted)
+    // Has to be done this way, because invalid strings won't ever result in a PHAsset in self.selectedPHAssets
+    // so a call to [self invalidSelectedAssets] will not catch it
+    
+    if ([self.selectedPHAssets count] != [selectedLocalIdentifierStrings count])
+    {
+        NSLog(@"invalidSelectedAssets returns YES");
+        NSLog(@"User or Application has deleted one of the selected assets, and is an asshat.  Popping back to root view controller");
+        
+        // Getting main thread since this is a UI thing and I think decodeRestorable... is called on non-main thread.
+        // Doing this got rid of a console message:
+        //"http://stackoverflow.com/questions/6809593/unbalanced-calls-to-begin-end-appearance-transitions-for-firstviewcontroller-0"
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.navigationController popToRootViewControllerAnimated:NO];
+        });
+        return;
+    }
     
     self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
     
     //NOTE: This workaround did not solve the problem of not restoring the position in UICollectionView
     //[self.collectionView reloadData];
     
-    [self purgeInvalidSelectedAssets];
+    //[self purgeInvalidSelectedAssets];
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
@@ -571,6 +616,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 - (NSArray *)convertArrayOfIdentifierStringsToArrayOfAssets:(NSArray *)arrayOfStrings
 {
+    NSLog(@"TFSPhotoSelectGVC convertArrayOfIdentifierStringsToArrayOfAssets called");
+    
     NSMutableArray *assets = [[NSMutableArray alloc] init];
     
     // If these are burst assets, we must ensure we get all of them
@@ -578,6 +625,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     options.includeAllBurstAssets = YES;
     
     PHFetchResult *fetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
+    
+    NSLog(@"count of arrayOfIdentifierStrings = %lu", (unsigned long)[arrayOfStrings count]);
+    NSLog(@"count of resulting fetchResult = %lu", (unsigned long)[fetchResult count]);
     
     for (PHAsset *asset in fetchResult)
     {
@@ -606,7 +656,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     options.includeAllBurstAssets = YES;
     // We also need them in the right order.
     options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
-    
     return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
 }
 @end
