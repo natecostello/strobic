@@ -12,6 +12,7 @@
 @interface TFSPhotoSelectGridViewController : UICollectionViewController <UIViewControllerRestoration>
 
 @property (nonatomic, strong) PHFetchResult *assetsFetchResults;
-//@property (nonatomic, strong) PHAssetCollection *assetCollection;
+@property (nonatomic, strong) PHAssetCollection *assetCollection;
+@property (nonatomic, strong) PHAsset *burstAsset;
 
 @end
