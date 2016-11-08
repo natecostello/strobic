@@ -12,6 +12,6 @@
 @interface TFSBurstSelectGridViewController : UICollectionViewController <UIViewControllerRestoration>
 
 @property (nonatomic, strong) PHFetchResult *burstFetchResult;
-//@property (nonatomic, strong) PHAssetCollection *burstCollection;
+@property (nonatomic, strong) PHAssetCollection *burstCollection;
 
 @end

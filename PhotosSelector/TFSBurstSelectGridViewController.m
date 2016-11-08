@@ -43,6 +43,9 @@ static CGSize assetGridThumbnailSize;
         
         // Maybe some stuff here
         self.imageManager = [[PHCachingImageManager alloc] init];
+        
+        // Register for photo library changes
+        [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
     }
     
     return self;
@@ -150,7 +153,6 @@ static CGSize assetGridThumbnailSize;
 
 -(void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    
     PHFetchOptions *options = [[PHFetchOptions alloc] init];
     options.includeAllBurstAssets = YES;
     options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
@@ -162,6 +164,8 @@ static CGSize assetGridThumbnailSize;
     TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
     
     photoSelectGVC.assetsFetchResults = selectedBurstFetch;
+    photoSelectGVC.assetCollection = self.burstCollection;
+    photoSelectGVC.burstAsset = asset;
     
     [self.navigationController pushViewController:photoSelectGVC animated:YES];
     
@@ -292,8 +296,70 @@ static CGSize assetGridThumbnailSize;
     return assets;
 }
 */
-//TODO: Add photo library change functions and register this class as a listerner
 
+#pragma mark - PHPhotoLibraryChangeObserver
+- (void)photoLibraryDidChange:(PHChange *)changeInstance {
+    NSLog(@"TFSBurstSelectGVC photoLibraryDidChange called");
+    // Check if there are changes to the assets we are showing.
+    PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.burstFetchResult];
+    if (collectionChanges == nil) {
+        NSLog(@"collectionChanges is nil");
+        return;
+    }
+    
+    /*
+     Change notifications may be made on a background queue. Re-dispatch to the
+     main queue before acting on the change as we'll be updating the UI.
+     */
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // Get the new fetch result.
+        self.burstFetchResult = [collectionChanges fetchResultAfterChanges];
+        
+        // Check to see if any fetched assets remain if not, pop back
+        if (self.burstFetchResult.count < 1)
+        {
+            NSLog(@"User or Application has deleted all of the assets contained in this fetch, and is almost an asshat.  Popping back one view controller");
+            [self.navigationController popViewControllerAnimated:NO];
+        }
+        
+        UICollectionView *collectionView = self.collectionView;
+        
+        if (![collectionChanges hasIncrementalChanges] || [collectionChanges hasMoves]) {
+            // Reload the collection view if the incremental diffs are not available
+            [collectionView reloadData];
+            NSLog(@"collectionChanges is not nil, but not has incremental changes -> reloadData called");
+            
+        } else {
+            /*
+             Tell the collection view to animate insertions and deletions if we
+             have incremental diffs.
+             */
+            [collectionView performBatchUpdates:^{
+                NSIndexSet *removedIndexes = [collectionChanges removedIndexes];
+                if ([removedIndexes count] > 0) {
+                    [collectionView deleteItemsAtIndexPaths:[removedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"deleting items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                }
+                
+                NSIndexSet *insertedIndexes = [collectionChanges insertedIndexes];
+                if ([insertedIndexes count] > 0) {
+                    [collectionView insertItemsAtIndexPaths:[insertedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"inserting items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                }
+                
+                NSIndexSet *changedIndexes = [collectionChanges changedIndexes];
+                if ([changedIndexes count] > 0) {
+                    [collectionView reloadItemsAtIndexPaths:[changedIndexes aapl_indexPathsFromIndexesWithSection:0]];
+                    NSLog(@"reloading items");
+                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                }
+            } completion:NULL];
+        }
+        [collectionView reloadData];
+    });
+}
 
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
@@ -303,38 +369,70 @@ static CGSize assetGridThumbnailSize;
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder
 {
-    NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.burstFetchResult];
-    [coder encodeObject:localIdentifierStrings forKey:@"burstFetchResultStrings"];
-    
     [super encodeRestorableStateWithCoder:coder];
+    
+    NSLog(@"TFSBurstSelectGVC encodeRestorableStateWithCoder called");
+    
+    // encode assetCollection
+    NSString *assetCollectionLocalID = [self.burstCollection localIdentifier];
+    [coder encodeObject:assetCollectionLocalID forKey:@"assetCollectionLocalID"];
+    
+    //TODO: Delete because no longer used
+    //NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.burstFetchResult];
+    //[coder encodeObject:localIdentifierStrings forKey:@"burstFetchResultStrings"];
     
     NSLog(@"restorabe state of TFSBurstSelectGVC encoded");
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
 {
-    NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"burstFetchResultStrings"];
-    self.burstFetchResult = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
-    
     [super decodeRestorableStateWithCoder:coder];
+    
+    NSLog(@"TFSBurstSelectGVC decodeRestorableStateWithCoder called");
+    
+    // decode assetCollection
+    NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
+    PHFetchResult *assetCollectionFetchResult = [PHAssetCollection fetchAssetCollectionsWithLocalIdentifiers:@[assetCollectionLocalID] options:nil];
+    if (assetCollectionFetchResult.count < 1)
+    {
+        NSLog(@"No burstCollection was fetched in decodeRestorable...  We have a problem.");
+        // Popping to root VC
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.navigationController popToRootViewControllerAnimated:NO];
+        });
+    }
+    self.burstCollection = [assetCollectionFetchResult firstObject];
+    
+    // recreate burstFetchResult
+    PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+    fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+    
+    self.burstFetchResult = [PHAsset fetchAssetsInAssetCollection:self.burstCollection options:fetchOptions];
+    
+    //TODO: Delete no longer used
+    //NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"burstFetchResultStrings"];
+    //self.burstFetchResult = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
+    
     
     NSLog(@"restorabe state of TFSBurstSelectGVC decoded");
 }
 
-- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
-{
-    // Create an NSArray of PHAsset localIdentifier strings
-    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
-    for (PHAsset *asset in fetchResult)
-    {
-        [assetIdentifiers addObject:asset.localIdentifier];
-    }
-    
-    return [assetIdentifiers copy];
-}
+//TODO: Delete no longer used
+//- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
+//{
+//    // Create an NSArray of PHAsset localIdentifier strings
+//    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
+//    for (PHAsset *asset in fetchResult)
+//    {
+//        [assetIdentifiers addObject:asset.localIdentifier];
+//    }
+//    
+//    return [assetIdentifiers copy];
+//}
+//
+//- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
+//{
+//    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:nil];
+//}
 
-- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
-{
-    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:nil];
-}
 @end

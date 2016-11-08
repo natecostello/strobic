@@ -420,7 +420,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 */
 
 #pragma mark - PHPhotoLibraryChangeObserver
-//TODO:Include checking for selected Assets and delete them if they are gone.
+//TODO:Include checking for selected Assets and popping back VC if found
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
     // Check if there are changes to the assets we are showing.
@@ -438,6 +438,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         // Get the new fetch result.
         self.assetsFetchResults = [collectionChanges fetchResultAfterChanges];
         
+        NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
+        NSLog(@"self.assetsFetchResults.count = %lu", (unsigned long)self.assetsFetchResults.count);
+        
         // Check to see if selectedImages have been deleted.
         if ([self invalidSelectedAssets])
         {
@@ -447,6 +450,32 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             return;
         }
         
+        // Check to see if any fetched assets remain if not, pop back
+        // Note...this is mainly applicable to bursts
+        if (self.assetsFetchResults.count < 1)
+        {
+            NSLog(@"User or Application has deleted all of the assets contained in this fetch, and is almost an asshat.  Popping back one view controller");
+            [self.navigationController popViewControllerAnimated:NO];
+        }
+        
+        // Special check to see if burst has been "broken up"
+        if (self.burstAsset)
+        {
+            // if self.burstAsset != nil then we are dealing with bursts
+            // get all the bursts in the burst collection
+            PHFetchResult *burstCollectionFetch = [PHAsset fetchAssetsInAssetCollection:self.assetCollection options:nil];
+            
+            // grab any of the remaining items in assetFetchResults
+            PHAsset *testAsset = [self.assetsFetchResults firstObject];
+            
+            // Make sure the remaining assets are still found in the burst collection
+            if (![burstCollectionFetch containsObject:testAsset])
+            {
+                NSLog(@"User or application has broken up a burst.  Popping back one view controller");
+                [self.navigationController popViewControllerAnimated:NO];
+                return;
+            }
+        }
         
         UICollectionView *collectionView = self.collectionView;
         
@@ -485,6 +514,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         }
         
         //[self resetCachedAssets];
+        //TODO: I think call to purgeInvalidSelectedAssets can be deleted.
         [self purgeInvalidSelectedAssets];
         [collectionView reloadData];
         [self reselectSelectedAssets];
@@ -552,15 +582,26 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     NSLog(@"TFSPhotoSelectGVC encodeRestorableStateWithCoder called");
     
-    NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
+    // encode assetCollection
+    NSString *assetCollectionLocalID = [self.assetCollection localIdentifier];
+    [coder encodeObject:assetCollectionLocalID forKey:@"assetCollectionLocalID"];
     
-    [coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
+    // encode burstAsset
+    NSString *burstAssetLocalID = [self.burstAsset localIdentifier];
+    [coder encodeObject:burstAssetLocalID forKey:@"burstAssetLocalID"];
     
+    // encode gridThumbnailSize
+    [coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
+    
+    
+    //TODO: Delete not used
+    //NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
+    //[coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
+    
+    // encode selected PHAssets
     NSArray *selectedLocalIdentifierStrings = [self convertArrayOfAssetsToArrayOfIdentifierStrings:self.selectedPHAssets];
     
     [coder encodeObject:selectedLocalIdentifierStrings forKey:@"selectedAssetStrings"];
-    
-    [coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
@@ -569,8 +610,84 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     NSLog(@"TFSPhotoSelectGVC decodeRestorableStateWithCoder called");
     
-    NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
-    self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
+    // decode assetCollection
+    NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
+    PHFetchResult *assetCollectionFetchResult = [PHAssetCollection fetchAssetCollectionsWithLocalIdentifiers:@[assetCollectionLocalID] options:nil];
+    
+    if (assetCollectionFetchResult.count < 1)
+    {
+        NSLog(@"No assetCollection was fetched in decodeRestorable...  We have a problem.");
+        // Popping to root VC
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.navigationController popToRootViewControllerAnimated:NO];
+        });
+    }
+    self.assetCollection = [assetCollectionFetchResult firstObject];
+    
+    // decode burstAsset and assetFetchResults
+    NSString *burstAssetLocalID = [coder decodeObjectForKey:@"burstAssetLocalID"];
+    NSLog(@"decoded burstAssetLocalID = %@", burstAssetLocalID);
+    
+    if (burstAssetLocalID)
+    {
+        // treat as burst
+        NSLog(@"Treating as a burst");
+        
+        PHFetchOptions *options = [[PHFetchOptions alloc] init];
+        options.includeAllBurstAssets = YES;
+        options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+        
+        PHFetchResult *burstAssetFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:@[burstAssetLocalID] options:options];
+        
+        if (burstAssetFetchResult.count < 1)
+        {
+            NSLog(@"No burstAsset was fetched in decodeRestorable... we have a problem.");
+            // Popping to previous VC
+            dispatch_async(dispatch_get_main_queue(), ^{
+                //[self.navigationController popToRootViewControllerAnimated:NO];
+                [self.navigationController popViewControllerAnimated:NO];
+            });
+            //return;
+        }
+        self.burstAsset = [burstAssetFetchResult firstObject];
+        NSLog(@"self.burstAsset = %@", self.burstAsset);
+        
+        // verify asset is has not been removed from the burst collection
+        PHFetchResult *burstFetchResult = [PHAsset fetchAssetsInAssetCollection:self.assetCollection options:nil];
+        if (![burstFetchResult containsObject:self.burstAsset])
+        {
+            NSLog(@"burstCollection no longer contains selected burstAsset... we have a problem");
+            // Poppoing to previous VC
+            dispatch_async(dispatch_get_main_queue(), ^{
+                //[self.navigationController popToRootViewControllerAnimated:NO];
+                [self.navigationController popViewControllerAnimated:NO];
+            });
+            //return;
+        }
+        
+        self.assetsFetchResults = [PHAsset fetchAssetsWithBurstIdentifier:self.burstAsset.burstIdentifier options:options];
+        NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
+        
+    }
+    else
+    {
+        // treat as not burst
+        NSLog(@"Treating as NOT a burst");
+        
+        PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+        NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
+        fetchOptions.predicate = excludeBurstPredicate;
+        
+        self.assetsFetchResults = [PHAsset fetchAssetsInAssetCollection:self.assetCollection options:fetchOptions];
+    }
+    
+    // decode gridThumbnailSize
+    self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
+    
+    //TODO: Delete no longer used
+    //NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
+    //self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
     
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
     
@@ -594,12 +711,13 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         return;
     }
     
-    self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
+    NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
     
     //NOTE: This workaround did not solve the problem of not restoring the position in UICollectionView
     //[self.collectionView reloadData];
     
     //[self purgeInvalidSelectedAssets];
+    
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
@@ -637,25 +755,27 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return [assets copy];
 }
 
-- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
-{
-    // Create an NSArray of PHAsset localIdentifier strings
-    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
-    for (PHAsset *asset in fetchResult)
-    {
-        [assetIdentifiers addObject:asset.localIdentifier];
-    }
-    
-    return [assetIdentifiers copy];
-}
+//TODO: Delete no longer used
+//- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
+//{
+//    // Create an NSArray of PHAsset localIdentifier strings
+//    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
+//    for (PHAsset *asset in fetchResult)
+//    {
+//        [assetIdentifiers addObject:asset.localIdentifier];
+//    }
+//    
+//    return [assetIdentifiers copy];
+//}
 
-- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
-{
-    // If these are burst assets, we must ensure we get all of them
-    PHFetchOptions *options = [[PHFetchOptions alloc] init];
-    options.includeAllBurstAssets = YES;
-    // We also need them in the right order.
-    options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
-    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
-}
+//TODO: Delete function convertArrayOfStringsToAssetFetchResult
+//- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
+//{
+//    // If these are burst assets, we must ensure we get all of them
+//    PHFetchOptions *options = [[PHFetchOptions alloc] init];
+//    options.includeAllBurstAssets = YES;
+//    // We also need them in the right order.
+//    options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+//    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
+//}
 @end
