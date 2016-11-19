@@ -423,6 +423,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 //TODO:Include checking for selected Assets and popping back VC if found
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
+    
     // Check if there are changes to the assets we are showing.
     PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
     if (collectionChanges == nil) {
@@ -444,7 +445,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         // Check to see if selectedImages have been deleted.
         if ([self invalidSelectedAssets])
         {
-            //TODO: Not sure if I need to do more than just pop back a view controller
+            // Pop back a view controller
             NSLog(@"User or Application has deleted one of the selected assets, and is an asshat.  Popping back to root view controller");
             [self.navigationController popToRootViewControllerAnimated:NO];
             return;
@@ -471,8 +472,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             // Make sure the remaining assets are still found in the burst collection
             if (![burstCollectionFetch containsObject:testAsset])
             {
-                NSLog(@"User or application has broken up a burst.  Popping back one view controller");
-                [self.navigationController popViewControllerAnimated:NO];
+                NSLog(@"User or application has broken up the selected burst.  Popping back to root view controller");
+                [self.navigationController popToRootViewControllerAnimated:NO];
                 return;
             }
         }
@@ -644,8 +645,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             NSLog(@"No burstAsset was fetched in decodeRestorable... we have a problem.");
             // Popping to previous VC
             dispatch_async(dispatch_get_main_queue(), ^{
-                //[self.navigationController popToRootViewControllerAnimated:NO];
-                [self.navigationController popViewControllerAnimated:NO];
+                [self.navigationController popToRootViewControllerAnimated:NO];
+                //[self.navigationController popViewControllerAnimated:NO];
             });
             //return;
         }
@@ -659,8 +660,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             NSLog(@"burstCollection no longer contains selected burstAsset... we have a problem");
             // Poppoing to previous VC
             dispatch_async(dispatch_get_main_queue(), ^{
-                //[self.navigationController popToRootViewControllerAnimated:NO];
-                [self.navigationController popViewControllerAnimated:NO];
+                [self.navigationController popToRootViewControllerAnimated:NO];
+                //[self.navigationController popViewControllerAnimated:NO];
             });
             //return;
         }
@@ -699,7 +700,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     if ([self.selectedPHAssets count] != [selectedLocalIdentifierStrings count])
     {
-        NSLog(@"invalidSelectedAssets returns YES");
+        NSLog(@"decodeRestorableState:");
         NSLog(@"User or Application has deleted one of the selected assets, and is an asshat.  Popping back to root view controller");
         
         // Getting main thread since this is a UI thing and I think decodeRestorable... is called on non-main thread.
