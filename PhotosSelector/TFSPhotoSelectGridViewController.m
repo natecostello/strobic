@@ -648,7 +648,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
                 [self.navigationController popToRootViewControllerAnimated:NO];
                 //[self.navigationController popViewControllerAnimated:NO];
             });
-            //return;
+            return;
         }
         self.burstAsset = [burstAssetFetchResult firstObject];
         NSLog(@"self.burstAsset = %@", self.burstAsset);
@@ -658,12 +658,12 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         if (![burstFetchResult containsObject:self.burstAsset])
         {
             NSLog(@"burstCollection no longer contains selected burstAsset... we have a problem");
-            // Poppoing to previous VC
+            // Poppoing to root VC
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self.navigationController popToRootViewControllerAnimated:NO];
                 //[self.navigationController popViewControllerAnimated:NO];
             });
-            //return;
+            return;
         }
         
         self.assetsFetchResults = [PHAsset fetchAssetsWithBurstIdentifier:self.burstAsset.burstIdentifier options:options];
