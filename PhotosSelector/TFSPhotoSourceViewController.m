@@ -82,6 +82,10 @@ static int favoritesRow = 3;
         self.sectionLocalizedTitles = @[NSLocalizedString(@"Smart Albums", @""), NSLocalizedString(@"Albums", @"")];
         
         [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
+        
+        // Get rid of tableView lines
+        self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+        
     }
     
     return self;
@@ -149,6 +153,7 @@ static int favoritesRow = 3;
         NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
     }
     cell.textLabel.text = collection.localizedTitle;
+    cell.textLabel.textAlignment = NSTextAlignmentCenter;
     
     return cell;
 }
@@ -157,6 +162,13 @@ static int favoritesRow = 3;
 {
     return self.sectionLocalizedTitles[section];
 }
+
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section
+{
+    UITableViewHeaderFooterView *header = (UITableViewHeaderFooterView *)view;
+    header.textLabel.textAlignment = NSTextAlignmentCenter;
+}
+
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
