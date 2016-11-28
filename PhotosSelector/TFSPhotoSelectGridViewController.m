@@ -148,6 +148,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // setup and push the stampVC
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
+    stampVC.title = @"TS";
+    
 //    stampVC.stampImages = sortedSelectedUIImages;
     [self.navigationController pushViewController:stampVC animated:YES];
 }

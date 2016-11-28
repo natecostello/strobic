@@ -167,6 +167,9 @@ static CGSize assetGridThumbnailSize;
     photoSelectGVC.assetCollection = self.burstCollection;
     photoSelectGVC.burstAsset = asset;
     
+    //add title
+    photoSelectGVC.title = self.burstCollection.localizedTitle;
+    
     [self.navigationController pushViewController:photoSelectGVC animated:YES];
     
 }
