@@ -31,6 +31,7 @@
     if (!self.window.rootViewController)
     {
         TFSPhotoSourceViewController *photoSourceViewController = [[TFSPhotoSourceViewController alloc] init];
+        photoSourceViewController.title = @"Albums";
         
         // Create an instance of a UINavigationController
         // It's stack only contains photoSourceViewController
