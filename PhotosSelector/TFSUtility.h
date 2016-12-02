@@ -23,14 +23,17 @@
 @property (nonatomic) NSNumber *endOpacity;
 @property (nonatomic) NSNumber *threshold;
 @property (nonatomic) NSNumber *displayResolution;
+@property (nonatomic) NSNumber *outputResolution;
 @property (nonatomic) NSArray *selectedImageIndexes;
 @property (nonatomic) Boolean highContrastRegistration;
 
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
 @property (nonatomic, readonly) CIImage *fullResolutionImage;
+@property (nonatomic, readonly) CIImage *outputResolutionImage;
 
 @property (nonatomic, readonly) Boolean validDisplayResolutionImage;
 @property (nonatomic, readonly) Boolean validFullResolutionImage;
+@property (nonatomic, readonly) Boolean validOutputResolutionImage;
 
 @property (weak) id <TFSUtilityProgressUser> progressUser;
 
@@ -41,6 +44,7 @@
 
 - (void)createDisplayResolutionImage;
 - (void)createFullResolutionImage;
+- (void)createOutputResolutionImage;
 
 - (BOOL)saveUtilityParameters;
 
