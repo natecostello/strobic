@@ -111,9 +111,8 @@
 
 @implementation TFSUtility
 
-@synthesize displayResolution = _displayResolution;
-
 // Setter for displayResolution
+@synthesize displayResolution = _displayResolution;
 - (void)setDisplayResolution:(NSNumber *)displayResolution
 {
     _displayResolution = displayResolution;
@@ -121,6 +120,19 @@
         CIImage *image = [[TFSPhotoStore photoStore] imageAtIndex:self.keyImageIndex];
         int fullResolution = image.extent.size.width * image.extent.size.height;
         _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, (int)[self.displayResolution integerValue])];
+        image = nil;
+    }
+}
+
+// Setter for outputResolution
+@synthesize outputResolution = _outputResolution;
+- (void)setOutputResolution:(NSNumber *)outputResolution
+{
+    _outputResolution = outputResolution;
+    @autoreleasepool {
+        CIImage *image = [[TFSPhotoStore photoStore] imageAtIndex:self.keyImageIndex];
+        int fullResolution = image.extent.size.width * image.extent.size.height;
+        _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, (int)[self.outputResolution integerValue])];
         image = nil;
     }
 }
