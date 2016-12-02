@@ -186,7 +186,7 @@ static double repro_threshold = 0.9;
 // Image parameters
 static int workingResolution = 600000; // images res for feature extraction
 static int defaultDisplayResolution = 600000; // images res for display
-static int finalResolution; // images res for final processing
+static int defaultOutputResolution = 2000000; // images res for final processing
 
 // Filter parameters
 static float defaultThreshold = 0.025;
