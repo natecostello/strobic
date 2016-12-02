@@ -28,23 +28,28 @@
 @property (nonatomic) NSUInteger keyImageIndex;
 @property (nonatomic) CIImage *fullResolutionAverageImage;
 @property (nonatomic) CIImage *displayResolutionAverageImage;
-
+@property (nonatomic) CIImage *outputResolutionAverageImage;
 
 @property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
 
 @property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *finalScaleFactor;
+@property (nonatomic) NSNumber *outputScaleFactor;
 
 // repeated from h to create setter for use within this class
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
+@property (nonatomic) CIImage *outputResolutionImage;
 
 @property (nonatomic) Boolean validWarpedCorners;
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
+@property (nonatomic) Boolean validOutputResolutionAverageImage;
+
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
+@property (nonatomic) Boolean validOutputResolutionImage;
 
 // Progress related properties (will be set by defaults)
 @property (nonatomic) float warpedCornerProgressWeight;
@@ -63,16 +68,18 @@
 @property (nonatomic) NSNumber *endOpacity;
 @property (nonatomic) NSNumber *threshold;
 @property (nonatomic) NSNumber *displayResolution;
+@property (nonatomic) NSNumber *outputResolution;
+
 @property (nonatomic) NSArray *selectedImageIndexes;
 @property (nonatomic) Boolean highContrastRegistration;
 
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
+@property (nonatomic) CIImage *outputResolutionImage;
 
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
-
-//@property (weak) id <TFSUtilityProgressUser> progressUser;
+@property (nonatomic) Boolean validOutputResolutionImage;
 
 @property (nonatomic) NSNumber *minimumPhotoNumber;
 
@@ -88,10 +95,12 @@
 @property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *finalScaleFactor;
+@property (nonatomic) NSNumber *outputScaleFactor;
 
 @property (nonatomic) Boolean validWarpedCorners;
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
+@property (nonatomic) Boolean validOutputResolutionAverageImage;
 
 @property (nonatomic) float warpedCornerProgressWeight;
 @property (nonatomic) float averageImageProgressWeight;
