@@ -34,7 +34,6 @@
 
 @property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
 @property (nonatomic) NSNumber *displayScaleFactor;
-@property (nonatomic) NSNumber *finalScaleFactor;
 @property (nonatomic) NSNumber *outputScaleFactor;
 
 // repeated from h to create setter for use within this class
@@ -63,7 +62,6 @@
 
 //Public properties
 @property (nonatomic) Boolean warpedCornersComplete;
-
 @property (nonatomic) NSNumber *startOpacity;
 @property (nonatomic) NSNumber *endOpacity;
 @property (nonatomic) NSNumber *threshold;
@@ -88,13 +86,12 @@
 @property (nonatomic) NSUInteger keyImageIndex;
 @property (nonatomic) CIImage *fullResolutionAverageImage;
 @property (nonatomic) CIImage *displayResolutionAverageImage;
-
+@property (nonatomic) CIImage *outputResolutionAverageImage;
 
 @property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
 
 @property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
 @property (nonatomic) NSNumber *displayScaleFactor;
-@property (nonatomic) NSNumber *finalScaleFactor;
 @property (nonatomic) NSNumber *outputScaleFactor;
 
 @property (nonatomic) Boolean validWarpedCorners;
@@ -119,7 +116,7 @@
     @autoreleasepool {
         CIImage *image = [[TFSPhotoStore photoStore] imageAtIndex:self.keyImageIndex];
         int fullResolution = image.extent.size.width * image.extent.size.height;
-        _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, (int)[self.displayResolution integerValue])];
+        _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [self.displayResolution intValue])];
         image = nil;
     }
 }
@@ -132,7 +129,7 @@
     @autoreleasepool {
         CIImage *image = [[TFSPhotoStore photoStore] imageAtIndex:self.keyImageIndex];
         int fullResolution = image.extent.size.width * image.extent.size.height;
-        _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, (int)[self.outputResolution integerValue])];
+        _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [self.outputResolution intValue])];
         image = nil;
     }
 }
@@ -236,13 +233,18 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _endOpacity = archive.endOpacity;
             _threshold = archive.threshold;
             _displayResolution = archive.displayResolution;
+            _outputResolution = archive.outputResolution;
+            
             _selectedImageIndexes = archive.selectedImageIndexes;
             _highContrastRegistration = archive.highContrastRegistration;
             
             _displayResolutionImage = archive.displayResolutionImage;
             _fullResolutionImage = archive.fullResolutionImage;
+            _outputResolutionImage = archive.outputResolutionImage;
+            
             _validDisplayResolutionImage = archive.validDisplayResolutionImage;
             _validFullResolutionImage = archive.validFullResolutionImage;
+            _validOutputResolutionImage = archive.validOutputResolutionImage;
             
             _minimumPhotoNumber = archive.minimumPhotoNumber;
             
@@ -250,16 +252,18 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _keyImageIndex = archive.keyImageIndex;
             _fullResolutionAverageImage = archive.fullResolutionAverageImage;
             _displayResolutionAverageImage = archive.displayResolutionAverageImage;
+            _outputResolutionAverageImage = archive.outputResolutionAverageImage;
             
             _warpedCorners = archive.warpedCorners;
             
             _scaleFactor = archive.scaleFactor;
             _displayScaleFactor = archive.displayScaleFactor;
-            _finalScaleFactor = archive.finalScaleFactor;
+            _outputScaleFactor = archive.outputScaleFactor;
             
             _validWarpedCorners = archive.validWarpedCorners;
             _validDisplayResolutionAverageImage = archive.validDisplayResolutionAverageImage;
             _validFullResolutionAverageImage = archive.validFullResolutionAverageImage;
+            _validOutputResolutionAverageImage = archive.validOutputResolutionAverageImage;
             
             _warpedCornerProgressWeight = archive.warpedCornerProgressWeight;
             _averageImageProgressWeight = archive.averageImageProgressWeight;
@@ -283,6 +287,15 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             // Set displyResolution to default
             _displayResolution = [NSNumber numberWithInteger:defaultDisplayResolution];
             
+            // Set outputResolution to default
+            // NOTE: This must call the sythesized setter.  Hmm.  Now thinking nope.
+            // TODO: I think there must be a latent bug here and with displayResolution, since we set the resultion here
+            // but have not set a keyImageIndex.
+            // TODO: This is cleaned up with the call to update below, however, not sure it would work if archive happened
+            // in the middle of processing images
+            // TODO: Test archiving if stopped in the middle of processing images
+            _outputResolution = [NSNumber numberWithInteger:defaultOutputResolution];
+            
             // Set highContrast to default
             _highContrastRegistration = defaultHighContrast;
             
@@ -291,7 +304,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _averageImageProgressWeight = defaultAverageImageProgressWeight;
             _maxDiffImageProgressWeight = defaultMaxDiffImageProgressWeight;
             _progress = 0.0;
-            
             
             [self update];
         }
@@ -305,10 +317,14 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Reset the warped corners boolean
         _validWarpedCorners = NO;
+        
+        // Reset the valid images booleans
         _validDisplayResolutionAverageImage = NO;
         _validFullResolutionAverageImage = NO;
+        _validOutputResolutionAverageImage = NO;
         _validDisplayResolutionImage = NO;
         _validFullResolutionImage = NO;
+        _validOutputResolutionImage = NO;
         
         //TODO: Nullify any images stored as properties
         
@@ -341,8 +357,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             int fullResolution = image.extent.size.width * image.extent.size.height;
             _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
             
-            // calculate the displayScaleFactor
+            // Calculate the displayScaleFactor
             _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
+            
+            // Calculate the outputScaleFactor
+            _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_outputResolution intValue])];
+            
             image = nil;
         }
     }
@@ -1255,7 +1275,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     archive.scaleFactor = self.scaleFactor;
     archive.displayScaleFactor = self.displayScaleFactor;
-    archive.finalScaleFactor = self.finalScaleFactor;
+    archive.outputScaleFactor = self.outputScaleFactor;
     
     archive.validWarpedCorners = self.validWarpedCorners;
     archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
@@ -1312,7 +1332,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     [aCoder encodeObject:self.scaleFactor forKey:@"scaleFactor"];
     [aCoder encodeObject:self.displayScaleFactor forKey:@"displayScaleFactor"];
-    [aCoder encodeObject:self.finalScaleFactor forKey:@"finalScaleFactor"];
+    [aCoder encodeObject:self.outputScaleFactor forKey:@"outputScaleFactor"];
     
     [aCoder encodeBool:self.validWarpedCorners forKey:@"validWarpedCorners"];
     [aCoder encodeBool:self.validDisplayResolutionAverageImage forKey:@"validDisplayResolutionAverageImage"];
@@ -1355,7 +1375,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         _scaleFactor = [aDecoder decodeObjectForKey:@"scaleFactor"];
         _displayScaleFactor = [aDecoder decodeObjectForKey:@"displayScaleFactor"];
-        _finalScaleFactor = [aDecoder decodeObjectForKey:@"finalScaleFactor"];
+        _outputScaleFactor = [aDecoder decodeObjectForKey:@"outputScaleFactor"];
         
         _validWarpedCorners = [aDecoder decodeBoolForKey:@"validWarpedCorners"];
         _validDisplayResolutionAverageImage = [aDecoder decodeBoolForKey:@"validDisplayResolutionAverageImage"];
