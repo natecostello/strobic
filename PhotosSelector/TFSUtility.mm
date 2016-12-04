@@ -1255,21 +1255,27 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.endOpacity = self.endOpacity;
     archive.threshold = self.threshold;
     archive.displayResolution = self.displayResolution;
+    archive.outputResolution = self.outputResolution;
+    
     archive.selectedImageIndexes = self.selectedImageIndexes;
     archive.highContrastRegistration = self.highContrastRegistration;
     
     archive.displayResolutionImage = self.displayResolutionImage;
     archive.fullResolutionImage = self.fullResolutionImage;
+    archive.outputResolutionImage = self.outputResolutionImage;
     
     archive.validDisplayResolutionImage = self.validDisplayResolutionImage;
     archive.validFullResolutionImage = self.validFullResolutionImage;
+    archive.validOutputResolutionImage = self.validOutputResolutionImage;
     
     archive.minimumPhotoNumber = self.minimumPhotoNumber;
+    
     
     archive.imageIndexes = self.imageIndexes;
     archive.keyImageIndex = self.keyImageIndex;
     archive.fullResolutionAverageImage = self.fullResolutionAverageImage;
     archive.displayResolutionAverageImage = self.displayResolutionAverageImage;
+    archive.outputResolutionAverageImage = self.outputResolutionAverageImage;
     
     archive.warpedCorners = self.warpedCorners;
     
@@ -1280,6 +1286,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.validWarpedCorners = self.validWarpedCorners;
     archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
     archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
+    archive.validOutputResolutionAverageImage = self.validOutputResolutionAverageImage;
     
     archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
     archive.averageImageProgressWeight = self.averageImageProgressWeight;
