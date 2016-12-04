@@ -994,6 +994,160 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 }
 
+- (void)computeMaxDifferenceForOuputResolution
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    //TODO: See if this helps memory
+    @autoreleasepool {
+        self.outputResolutionImage = nil;
+        // TODO:invalidate images?
+    }
+    
+    @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        //TODO: Implement bounding extent behavior
+        
+        // Set up opacity parameters (consider moving to static)
+        float startingOpacity = [self.startOpacity floatValue];
+        float endingOpacity = [self.endOpacity floatValue];
+        float incrementForOpacity = (endingOpacity - startingOpacity)/((float)self.selectedImageIndexes.count - 1.0);
+        float opacity = startingOpacity;
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The diff filter will be used to extract the diff from the series of images
+        CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
+        
+        // Create an image extent of the proper scale
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        
+        // Create an image accumulator with that extent
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                       format:kCIFormatRGBAh
+                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        [imageAccumulator setImage:self.outputResolutionAverageImage dirtyRect:keyImageExtent];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            @autoreleasepool {
+                
+                float t0;
+                t0 = (double)cv::getTickCount();
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                
+                //TSImageCorners *corners = self.warpedCorners[i];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                
+                t1 = (double)cv::getTickCount();
+                
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                
+                // Feed warp filter into the diff filter
+                [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set average image in diff filter
+                [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // set diff image in diff filter
+                [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set threshold in diff filter
+                [maxDiffFilter setValue:self.threshold forKey:@"inputThreshold"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set opacity in diff filter
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Update opacity
+                NSLog(@"Opacity for this iteration is %f", opacity);
+                opacity += incrementForOpacity;
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the diff filter back into the image accumulator
+                [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                
+                // Repeat
+                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
+                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        self.outputResolutionImage = [imageAccumulator image];
+        
+        // Create scaled display image
+        CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
+        [scaleFilter setValue:self.fullResolutionImage forKey:kCIInputImageKey];
+        NSNumber *outputToDisplayScaleFactor = [NSNumber numberWithFloat:[self.displayScaleFactor floatValue]/[self.outputScaleFactor floatValue]];
+        
+        [scaleFilter setValue:outputToDisplayScaleFactor forKey:kCIInputScaleKey];
+        self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    
+    self.validOutputResolutionImage = YES;
+    self.validDisplayResolutionImage = YES;
+    [self.progressUser displayResolutionImageComplete];
+    //[self.progressUser outputResolutionImageComplete];
+}
+
+
 - (void)computeMaxDifferenceForFullResolution
 {
     
@@ -1032,9 +1186,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // The diff filter will be used to extract the diff from the series of images
         CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
         
-        // Create an image accumulator
+        // Create an image extent of the proper scale
         CGRect keyImageExtent = [TSImageCorners boundingRect:self.warpedCorners[self.keyImageIndex]];
         
+        // Create an image accumulator with that extent
         CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
                                                                                        format:kCIFormatRGBAh
                                                                                    colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
@@ -1045,8 +1200,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
             
-            //Lets see if autoreleasepool can tamp down some peaks
-            //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
             @autoreleasepool {
                 // Warp the images to start with
                 [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
