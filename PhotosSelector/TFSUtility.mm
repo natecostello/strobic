@@ -1319,14 +1319,18 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [aCoder encodeObject:self.endOpacity forKey:@"endOpacity"];
     [aCoder encodeObject:self.threshold forKey:@"threshold"];
     [aCoder encodeObject:self.displayResolution forKey:@"displayResolution"];
+    [aCoder encodeObject:self.outputResolution forKey:@"outputResolution"];
+    
     [aCoder encodeObject:self.selectedImageIndexes forKey:@"selectedImageIndexes"];
     [aCoder encodeBool:self.highContrastRegistration forKey:@"highContrastRegistration"];
     
     [aCoder encodeObject:self.displayResolutionImage forKey:@"displayResolutionImage"];
     [aCoder encodeObject:self.fullResolutionImage forKey:@"fullResolutionImage"];
+    [aCoder encodeObject:self.outputResolutionImage forKey:@"outputResolutionImage"];
     
     [aCoder encodeBool:self.validDisplayResolutionImage forKey:@"validDisplayResolutionImage"];
     [aCoder encodeBool:self.validFullResolutionImage forKey:@"validFullResolutionImage"];
+    [aCoder encodeBool:self.validOutputResolutionImage forKey:@"validOutputResolutionImage"];
     
     [aCoder encodeObject:self.minimumPhotoNumber forKey:@"minimumPhotoNumber"];
     
@@ -1334,7 +1338,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [aCoder encodeInteger:self.keyImageIndex forKey:@"keyImageIndex"];
     [aCoder encodeObject:self.fullResolutionAverageImage forKey:@"fullResolutionAverageImage"];
     [aCoder encodeObject:self.displayResolutionAverageImage forKey:@"displayResolutionAverageImage"];
-
+    [aCoder encodeObject:self.outputResolutionAverageImage forKey:@"outputResolutionAverageImage"];
+    
     [aCoder encodeObject:self.warpedCorners forKey:@"warpedCorners"];
     
     [aCoder encodeObject:self.alignmentScaleFactor forKey:@"alignmentScaleFactor"];
@@ -1344,6 +1349,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [aCoder encodeBool:self.validWarpedCorners forKey:@"validWarpedCorners"];
     [aCoder encodeBool:self.validDisplayResolutionAverageImage forKey:@"validDisplayResolutionAverageImage"];
     [aCoder encodeBool:self.validFullResolutionAverageImage forKey:@"validFullResolutionAverageImage"];
+    [aCoder encodeBool:self.validOutputResolutionAverageImage forKey:@"validOutputResolutionAverageImage"];
     
     // Progress related properties (will be set by defaults)
     [aCoder encodeFloat:self.warpedCornerProgressWeight forKey:@"warpedCornerProgressWeight"];
