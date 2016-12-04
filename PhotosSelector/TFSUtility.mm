@@ -1236,6 +1236,43 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
 }
 
+- (void)createOutputResolutionImage
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        if (!self.validWarpedCorners)
+        {
+            return;
+        }
+        //[self averageAllImagesForOutputResolution];
+        //[self computeMaxDifferenceForOutputResolution];
+    }
+    
+    if (!self.validOutputResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        //[self averageAllImagesForOutputResolution];
+        //[self computeMaxDifferenceForOutputResolution];
+    }
+    
+    if (!self.validOutputResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        //[self computeMaxDifferenceForOutputResolution];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete output resolution image: " << t << " milliseconds." << '\n';
+}
+
 #pragma mark - Archiving functions
 - (NSString *)utilityParametersArchivePath
 {
