@@ -1368,21 +1368,27 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         _endOpacity = [aDecoder decodeObjectForKey:@"endOpacity"];
         _threshold = [aDecoder decodeObjectForKey:@"threshold"];
         _displayResolution = [aDecoder decodeObjectForKey:@"displayResolution"];
+        _outputResolution = [aDecoder decodeObjectForKey:@"outputResolution"];
+        
         _selectedImageIndexes = [aDecoder decodeObjectForKey:@"selectedImageIndexes"];
         _highContrastRegistration = [aDecoder decodeBoolForKey:@"highContrastRegistration"];
         
         _displayResolutionImage = [aDecoder decodeObjectForKey:@"displayResolutionImage"];
         _fullResolutionImage = [aDecoder decodeObjectForKey:@"fullResolutionImage"];
+        _outputResolutionImage = [aDecoder decodeObjectForKey:@"outputResolutionImage"];
         
         _validDisplayResolutionImage = [aDecoder decodeBoolForKey:@"validDisplayResolutionImage"];
         _validFullResolutionImage = [aDecoder decodeBoolForKey:@"validFullResolutionImage"];
+        _validOutputResolutionImage = [aDecoder decodeBoolForKey:@"validOutputResolutionImage"];
         
         _minimumPhotoNumber = [aDecoder decodeObjectForKey:@"minimumPhotoNumber"];
+        
         
         _imageIndexes = [aDecoder decodeObjectForKey:@"imageIndexes"];
         _keyImageIndex = [aDecoder decodeIntegerForKey:@"keyImageIndex"];
         _fullResolutionAverageImage = [aDecoder decodeObjectForKey:@"fullResolutionAverageImage"];
         _displayResolutionAverageImage = [aDecoder decodeObjectForKey:@"displayResolutionAverageImage"];
+        _outputResolutionAverageImage = [aDecoder decodeObjectForKey:@"outputResolutionAverageImage"];
         
         _warpedCorners = [aDecoder decodeObjectForKey:@"warpedCorners"];
         
@@ -1393,6 +1399,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         _validWarpedCorners = [aDecoder decodeBoolForKey:@"validWarpedCorners"];
         _validDisplayResolutionAverageImage = [aDecoder decodeBoolForKey:@"validDisplayResolutionAverageImage"];
         _validFullResolutionAverageImage = [aDecoder decodeBoolForKey:@"validFullResolutionAverageImage"];
+        _validOutputResolutionAverageImage = [aDecoder decodeBoolForKey:@"validOutputResolutionAverageImage"];
         
         _warpedCornerProgressWeight = [aDecoder decodeFloatForKey:@"warpedCornerProgressWeight"];
         _averageImageProgressWeight = [aDecoder decodeFloatForKey:@"averageImageProgressWeight"];
