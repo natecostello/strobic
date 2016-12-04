@@ -1144,7 +1144,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     self.validOutputResolutionImage = YES;
     self.validDisplayResolutionImage = YES;
     [self.progressUser displayResolutionImageComplete];
-    //[self.progressUser outputResolutionImageComplete];
+    [self.progressUser outputResolutionImageComplete];
 }
 
 

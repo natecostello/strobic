@@ -13,5 +13,6 @@
 - (void)progressAt: (float)progress;
 - (void)displayResolutionImageComplete;
 - (void)fullResolutionImageComplete;
+- (void)outputResolutionImageComplete;
 - (void)unrelatedImages;
 @end
