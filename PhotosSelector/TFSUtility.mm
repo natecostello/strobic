@@ -140,8 +140,10 @@
 {
     _validDisplayResolutionAverageImage = NO;
     _validFullResolutionAverageImage = NO;
+    _validOutputResolutionAverageImage = NO;
     _validDisplayResolutionImage = NO;
     _validFullResolutionImage = NO;
+    _validOutputResolutionImage = NO;
     _selectedImageIndexes = selectedImageIndexes;
     //TODO: Nullify display and full average Image
     //TODO: Nullify display and full image
@@ -152,6 +154,7 @@
 {
     _validDisplayResolutionImage = NO;
     _validFullResolutionImage = NO;
+    _validOutputResolutionImage = NO;
     _startOpacity = startOpacity;
     //TODO: Nullify display and full image
 }
@@ -161,6 +164,7 @@
 {
     _validDisplayResolutionImage = NO;
     _validFullResolutionImage = NO;
+    _validOutputResolutionImage = NO;
     _endOpacity = endOpacity;
     //TODO: Nullify display and full image
 }
@@ -170,6 +174,7 @@
 {
     _validDisplayResolutionImage = NO;
     _validFullResolutionImage = NO;
+    _validOutputResolutionImage = NO;
     _threshold = threshold;
     //TODO: Nullify display and full image
 }
@@ -1131,7 +1136,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 }
 
-- (void)computeMaxDifferenceForOuputResolution
+- (void)computeMaxDifferenceForOutputResolution
 {
     float t;
     t = (double)cv::getTickCount();
@@ -1219,7 +1224,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
-                [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
+                [maxDiffFilter setValue:self.outputResolutionAverageImage forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
@@ -1268,7 +1273,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Create scaled display image
         CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
-        [scaleFilter setValue:self.fullResolutionImage forKey:kCIInputImageKey];
+        [scaleFilter setValue:self.outputResolutionImage forKey:kCIInputImageKey];
         NSNumber *outputToDisplayScaleFactor = [NSNumber numberWithFloat:[self.displayScaleFactor floatValue]/[self.outputScaleFactor floatValue]];
         
         [scaleFilter setValue:outputToDisplayScaleFactor forKey:kCIInputScaleKey];
@@ -1531,6 +1536,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     float t;
     t = (double)cv::getTickCount();
     
+    self.progress = 0.0;
+    
     if (!self.validWarpedCorners)
     {
         self.warpedCornerProgressWeight = 0.66;
@@ -1541,22 +1548,23 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         {
             return;
         }
-        //[self averageAllImagesForOutputResolution];
-        //[self computeMaxDifferenceForOutputResolution];
+        [self averageAllImagesForOutputResolution];
+        [self computeMaxDifferenceForOutputResolution];
+        
     }
     
     if (!self.validOutputResolutionAverageImage)
     {
         self.averageImageProgressWeight = 0.66;
         self.maxDiffImageProgressWeight = 0.33;
-        //[self averageAllImagesForOutputResolution];
-        //[self computeMaxDifferenceForOutputResolution];
+        [self averageAllImagesForOutputResolution];
+        [self computeMaxDifferenceForOutputResolution];
     }
     
     if (!self.validOutputResolutionImage)
     {
         self.maxDiffImageProgressWeight = 1.0;
-        //[self computeMaxDifferenceForOutputResolution];
+        [self computeMaxDifferenceForOutputResolution];
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();

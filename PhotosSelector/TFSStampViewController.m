@@ -85,10 +85,11 @@
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    if ([TFSUtility utility].validDisplayResolutionImage)
+    if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
         [self showImage];
+        self.actionButton.enabled = YES;
     } else {
         [self timeStamp2];
     }
@@ -287,10 +288,11 @@
 //TODO: Move/Eliminate unused code
 - (void)displayResolutionImageComplete
 {
+    NSLog(@"TFSStampViewController displayResolutionImageComplete called");
     // This is needed since the message comes from a non-main thread
-    dispatch_async(dispatch_get_main_queue(), ^{
+    //dispatch_async(dispatch_get_main_queue(), ^{
         //[self showDisplayResolutionImage];
-    });
+    //});
 }
 
 //TODO: Move unused code
@@ -305,6 +307,7 @@
 
 - (void)outputResolutionImageComplete
 {
+    NSLog(@"TFSStampViewController outputResolutionImageComplete called");
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
         self.actionButton.enabled = YES;
