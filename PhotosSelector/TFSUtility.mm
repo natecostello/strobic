@@ -32,7 +32,7 @@
 
 @property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
 
-@property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
+@property (nonatomic) NSNumber *alignmentScaleFactor;
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *outputScaleFactor;
 
@@ -90,7 +90,7 @@
 
 @property (nonatomic) NSMutableArray *warpedCorners;  // array of TSImageCorners (unscaled)
 
-@property (nonatomic) NSNumber *scaleFactor; //TODO: Rename to workingScaleFactor
+@property (nonatomic) NSNumber *alignmentScaleFactor;
 @property (nonatomic) NSNumber *displayScaleFactor;
 @property (nonatomic) NSNumber *outputScaleFactor;
 
@@ -256,7 +256,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             
             _warpedCorners = archive.warpedCorners;
             
-            _scaleFactor = archive.scaleFactor;
+            _alignmentScaleFactor = archive.alignmentScaleFactor;
             _displayScaleFactor = archive.displayScaleFactor;
             _outputScaleFactor = archive.outputScaleFactor;
             
@@ -352,10 +352,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [_warpedCorners addObject:[NSNull null]];
             }
             
-            // Calculate the scaleFactor (for alignment)
+            // Calculate the alignmentScaleFactor (for alignment)
             CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
             int fullResolution = image.extent.size.width * image.extent.size.height;
-            _scaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
+            _alignmentScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
             
             // Calculate the displayScaleFactor
             _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
@@ -395,11 +395,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // Process keyImage
         @autoreleasepool {
             workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:self.keyImageIndex
-                                                                scaleFactor:self.scaleFactor];
+                                                                scaleFactor:self.alignmentScaleFactor];
             TSImageCorners *keyImageCorners = [TSImageCorners rect2Corners:workingCIImage.extent];
             
             self.warpedCorners[self.keyImageIndex] = [TSImageCorners unscaleCorners:keyImageCorners
-                                                                        scaleFactor:self.scaleFactor];
+                                                                        scaleFactor:self.alignmentScaleFactor];
             
             cv::Mat ppKeyImageMat;
             ppKeyImageMat = [workingCIImage CVMat3];
@@ -436,11 +436,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             @autoreleasepool {
                 
                 workingCIImage = [[TFSPhotoStore photoStore] scaledImageAtIndex:i
-                                                                    scaleFactor:self.scaleFactor];
+                                                                    scaleFactor:self.alignmentScaleFactor];
                 // get corners (and unscale)
                 TSImageCorners *corners = [TSImageCorners rect2Corners:workingCIImage.extent];
                 corners = [TSImageCorners unscaleCorners:corners
-                                             scaleFactor:self.scaleFactor];
+                                             scaleFactor:self.alignmentScaleFactor];
                 
                 //  convert to Mat
                 //  preprocess
@@ -490,8 +490,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 cv::Mat up_matrix;
                 cv::Mat down_matrix;
                 
-                computeScalingUpMatrix([self.scaleFactor doubleValue], up_matrix);
-                computeScalingDownMatrix([self.scaleFactor doubleValue], down_matrix);
+                computeScalingUpMatrix([self.alignmentScaleFactor doubleValue], up_matrix);
+                computeScalingDownMatrix([self.alignmentScaleFactor doubleValue], down_matrix);
                 
                 cv::Mat full_homography;
                 computeFullSizeHomography(up_matrix, down_matrix, img_homography, full_homography);
@@ -1273,7 +1273,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     archive.warpedCorners = self.warpedCorners;
     
-    archive.scaleFactor = self.scaleFactor;
+    archive.alignmentScaleFactor = self.alignmentScaleFactor;
     archive.displayScaleFactor = self.displayScaleFactor;
     archive.outputScaleFactor = self.outputScaleFactor;
     
@@ -1330,7 +1330,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
     [aCoder encodeObject:self.warpedCorners forKey:@"warpedCorners"];
     
-    [aCoder encodeObject:self.scaleFactor forKey:@"scaleFactor"];
+    [aCoder encodeObject:self.alignmentScaleFactor forKey:@"alignmentScaleFactor"];
     [aCoder encodeObject:self.displayScaleFactor forKey:@"displayScaleFactor"];
     [aCoder encodeObject:self.outputScaleFactor forKey:@"outputScaleFactor"];
     
@@ -1373,7 +1373,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         _warpedCorners = [aDecoder decodeObjectForKey:@"warpedCorners"];
         
-        _scaleFactor = [aDecoder decodeObjectForKey:@"scaleFactor"];
+        _alignmentScaleFactor = [aDecoder decodeObjectForKey:@"alignmentScaleFactor"];
         _displayScaleFactor = [aDecoder decodeObjectForKey:@"displayScaleFactor"];
         _outputScaleFactor = [aDecoder decodeObjectForKey:@"outputScaleFactor"];
         
