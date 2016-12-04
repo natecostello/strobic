@@ -81,14 +81,10 @@
     self.startTransSlider.value = [[TFSUtility utility].startOpacity floatValue];
     self.endTransSlider.value = [[TFSUtility utility].endOpacity floatValue];
     self.thresholdSlider.value = [[TFSUtility utility].threshold floatValue];
-    
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    //TODO: This delete this...its only for ad hoc testing
-    Boolean validDisplayImage = [TFSUtility utility].validDisplayResolutionImage;
-    
     if ([TFSUtility utility].validDisplayResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
@@ -135,6 +131,7 @@
 
 
 #pragma mark - Stamping
+//TODO: Eliminate this unused code
 - (void)timeStamp
 {
     self.progressBar.hidden = NO;
@@ -159,13 +156,13 @@
 - (void)timeStamp2
 {
     //TODO: A test to check retain counts (retain count is generally 3)
-    if (self.stampImageView.image)
-    {
-        CFIndex count = CFGetRetainCount(self.stampImageView.image.CGImage);
-        NSLog(@"retain count on cgImage inside timeStamp2= %ld", count);
-    }
+//    if (self.stampImageView.image)
+//    {
+//        CFIndex count = CFGetRetainCount(self.stampImageView.image.CGImage);
+//        NSLog(@"retain count on cgImage inside timeStamp2= %ld", count);
+//    }
     
-    // Clear images?
+    // Clear images
     self.stampImageView.image = nil;
     
     self.progressBar.hidden = NO;
@@ -181,7 +178,10 @@
         //[utility createDisplayResolutionImage];
         
         //Then do full res
-        [utility createFullResolutionImage];
+        //[utility createFullResolutionImage];
+        
+        //Use output resolution Image
+        [utility createOutputResolutionImage];
         
 //        dispatch_async(dispatch_get_main_queue(), ^{
 //            CIImage *ciImage = utility.displayResolutionImage;
@@ -233,7 +233,6 @@
         
         self.progressBar.hidden = YES;
     }
-    
 }
 
 #pragma mark - Button Actions
@@ -243,7 +242,9 @@
     @autoreleasepool {
         //UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
         TFSUtility *utility = [TFSUtility utility];
-        CIImage *ciImage = utility.fullResolutionImage;
+        //CIImage *ciImage = utility.fullResolutionImage;
+        CIImage *ciImage = utility.outputResolutionImage;
+        
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
@@ -270,7 +271,6 @@
     self.progressBar.hidden = NO;
     [self.progressBar setProgress:0.0];
     [self timeStamp2];
-    
 }
 
 #pragma mark - TFSUtilityProgressUser
@@ -284,6 +284,7 @@
 }
 
 
+//TODO: Move/Eliminate unused code
 - (void)displayResolutionImageComplete
 {
     // This is needed since the message comes from a non-main thread
@@ -292,6 +293,7 @@
     });
 }
 
+//TODO: Move unused code
 - (void)fullResolutionImageComplete
 {
     // This may speed up responsiveness (it did!)
@@ -301,9 +303,16 @@
     });
 }
 
+- (void)outputResolutionImageComplete
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self showImage];
+        self.actionButton.enabled = YES;
+    });
+}
+
 - (void)unrelatedImages
 {
-    
     // Return to main queue  
     dispatch_async(dispatch_get_main_queue(), ^{
         
@@ -323,8 +332,6 @@
         
         [self presentViewController:alert animated:YES completion:nil];
     });
-    
-    
 }
 
 #pragma mark - UIViewControllerRestoration protocol methods

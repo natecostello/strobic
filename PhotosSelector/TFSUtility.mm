@@ -809,7 +809,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     self.validOutputResolutionAverageImage = YES;
 }
 
-
 - (void)averageAllImagesForFullResolution
 {
     @autoreleasepool {
