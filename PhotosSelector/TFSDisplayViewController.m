@@ -24,6 +24,9 @@
 
 @implementation TFSDisplayViewController
 
+//TODO: Implement an edit button
+//TODO: Implement the xib and connections
+
 #pragma mark - ViewController
 
 // This is the designated initializer
@@ -165,16 +168,18 @@
         [self.progressBar setProgress:progress];
         NSLog(@"Percent Complete: %f", progress);
     });
+    
+    //TODO: Pass on call to self.progressUser.
 }
 
 - (void)displayResolutionImageComplete
 {
-    
+    //TODO: Pass on call to self.progressUser.
 }
 
 - (void)fullResolutionImageComplete
 {
-    
+    //TODO: Pass on call to self.progressUser.
 }
 
 - (void)outputResolutionImageComplete
@@ -184,6 +189,7 @@
         [self showImage];
         self.actionButton.enabled = YES;
     });
+    //TODO: Pass on call to self.progressUser.
 }
 
 - (void)unrelatedImages
@@ -206,6 +212,8 @@
         
         [self presentViewController:alert animated:YES completion:nil];
     });
+    
+    //TODO: Pass on call to self.progressUser.
 }
 
 #pragma mark - UIViewControllerRestoration protocol methods
