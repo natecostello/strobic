@@ -14,6 +14,7 @@
 
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
+@property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
 @property (weak, nonatomic) UIBarButtonItem *actionButton;
 
@@ -23,14 +24,70 @@
 
 @implementation TFSDisplayViewController
 
+#pragma mark - ViewController
+
+// This is the designated initializer
+- (instancetype)init
+{
+    self = [super initWithNibName:@"TFSSDisplayViewController" bundle:nil];
+    
+    if (self)
+    {
+        // Persistance
+        self.restorationIdentifier = NSStringFromClass([self class]);
+        self.restorationClass = [self class];
+        
+        //Set up ciContext
+        NSDictionary *options = @{};
+        self.ciContext = [CIContext contextWithOptions:options];
+    }
+    return self;
+}
+
+
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
+{
+    NSAssert(NO, @"Initialize with -init");
+    return nil;
+}
+
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
+    // Note: The assignments below had to happend in viewDidLoad to work
+    self.progressBar.hidden = YES;
+    self.stampScrollView.delegate = self;
+    self.stampScrollView.maximumZoomScale = 10.0;
+    self.stampScrollView.minimumZoomScale = 1;
+    
+    //inactivate the action button initially
+    self.actionButton.enabled = NO;
+    
+    //set self as progressUser to TFSUtility
+    [TFSUtility utility].progressUser = self;
+}
+
+- (void)viewWillAppear:(BOOL)animated
+{
+    if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
+    {
+        NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
+        [self showImage];
+        self.actionButton.enabled = YES;
+    } else {
+        [self timeStamp];
+    }
 }
 
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
+}
+
+- (void)viewWillDisappear:(BOOL)animated
+{
+    self.stampImageView.image = nil;
 }
 
 /*
@@ -42,5 +99,125 @@
     // Pass the selected object to the new view controller.
 }
 */
+
+#pragma mark - ScrollViewDelegate Methods
+- (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView
+{
+    return self.stampImageView;
+}
+
+#pragma mark - Stamping
+- (void)timeStamp
+{
+    // Clear images
+    self.stampImageView.image = nil;
+    
+    self.progressBar.hidden = NO;
+    [self.progressBar setProgress:0.0];
+    
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        //TODO: Make highContrastRegistration default in TFSUtility
+        [TFSUtility utility].highContrastRegistration = YES;
+        [[TFSUtility utility] createOutputResolutionImage];
+    });
+}
+
+
+- (void)showImage
+{
+    @autoreleasepool {
+        TFSUtility *utility = [TFSUtility utility];
+        CIImage *ciImage = utility.displayResolutionImage;
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+        self.stampImageView.image = uiImage;
+        
+        uiImage = nil;
+        CGImageRelease(cgImage);
+        
+        self.progressBar.hidden = YES;
+    }
+}
+
+#pragma mark - Button Actions
+
+- (IBAction)actionButtonPress:(id)sender
+{
+    @autoreleasepool {
+        TFSUtility *utility = [TFSUtility utility];
+        CIImage *ciImage = utility.outputResolutionImage;
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+        CGImageRelease(cgImage);
+        UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
+        [self.navigationController presentViewController:activityVC animated:YES completion:^{}];
+        uiImage = nil;
+    }
+}
+
+#pragma mark - TFSUtilityProgressUser
+
+- (void)progressAt:(float)progress
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self.progressBar setProgress:progress];
+        NSLog(@"Percent Complete: %f", progress);
+    });
+}
+
+- (void)displayResolutionImageComplete
+{
+    
+}
+
+- (void)fullResolutionImageComplete
+{
+    
+}
+
+- (void)outputResolutionImageComplete
+{
+    NSLog(@"TFSDisplayViewController outputResolutionImageComplete called");
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self showImage];
+        self.actionButton.enabled = YES;
+    });
+}
+
+- (void)unrelatedImages
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+        
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
+                                                                       message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        
+        UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                style:UIAlertActionStyleDefault
+                                                              handler:^(UIAlertAction * action) {
+                                                                  [[self navigationController] popViewControllerAnimated:YES];
+                                                              }];
+        
+        [alert addAction:defaultAction];
+        
+        [self presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+#pragma mark - UIViewControllerRestoration protocol methods
++ (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
+{
+    return [[self alloc] init];
+}
+
+
+#pragma mark - Temp Holding Stubs
+
+
+
 
 @end

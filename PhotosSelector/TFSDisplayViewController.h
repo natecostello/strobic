@@ -7,7 +7,10 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "TFSUtilityProgressUser.h"
 
 @interface TFSDisplayViewController : UIViewController <UIViewControllerRestoration>
+
+@property (weak) id <TFSUtilityProgressUser> progressUser;
 
 @end

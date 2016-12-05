@@ -62,6 +62,7 @@
     NSAssert(NO, @"Initialize with -init");
     return nil;
 }
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
@@ -254,6 +255,7 @@
         [self.navigationController presentViewController:activityVC animated:YES completion:^{
             //
         }];
+        //TODO: nil uiImage?
     }
     
 }
