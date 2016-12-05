@@ -48,6 +48,8 @@
 		7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CD3771C1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib */; };
 		7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */; };
 		7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */; };
+		7CF408631DF4EE900054D326 /* TFSDisplayViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */; };
+		7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -122,6 +124,9 @@
 		7CD3771F1D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSelectGridViewController.h; sourceTree = "<group>"; };
 		7CD377201D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSelectGridViewController.m; sourceTree = "<group>"; };
 		7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSPhotoSelectGridViewController.xib; sourceTree = "<group>"; };
+		7CF408601DF4EE900054D326 /* TFSDisplayViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSDisplayViewController.h; sourceTree = "<group>"; };
+		7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSDisplayViewController.m; sourceTree = "<group>"; };
+		7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSDisplayViewController.xib; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -204,6 +209,9 @@
 				7C89D6A51D4E6C71000B5247 /* TFSStampViewController.h */,
 				7C89D6A61D4E6C71000B5247 /* TFSStampViewController.m */,
 				7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */,
+				7CF408601DF4EE900054D326 /* TFSDisplayViewController.h */,
+				7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */,
+				7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */,
 				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
 				7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */,
 			);
@@ -321,6 +329,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
+				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
 				7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */,
 				7C89D6A91D4E6C71000B5247 /* TFSStampViewController.xib in Resources */,
 				7C89D69F1D4E5E02000B5247 /* countNonBlack.cikernel in Resources */,
@@ -373,6 +382,7 @@
 				7C89D6771D4E5DC4000B5247 /* CIImage+OpenCV.mm in Sources */,
 				7C89D6951D4E5E02000B5247 /* CVWrapper.mm in Sources */,
 				7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */,
+				7CF408631DF4EE900054D326 /* TFSDisplayViewController.m in Sources */,
 				7C89D6A81D4E6C71000B5247 /* TFSStampViewController.m in Sources */,
 				7C89D6961D4E5E02000B5247 /* TSUtility.mm in Sources */,
 				7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */,
