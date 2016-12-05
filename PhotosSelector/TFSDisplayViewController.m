@@ -7,8 +7,17 @@
 //
 
 #import "TFSDisplayViewController.h"
+#import "TFSUtility.h"
+#import "TFSUtilityProgressUser.h"
 
-@interface TFSDisplayViewController ()
+@interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
+
+@property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
+@property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
+@property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
+@property (weak, nonatomic) UIBarButtonItem *actionButton;
+
+@property (nonatomic) CIContext *ciContext;
 
 @end
 

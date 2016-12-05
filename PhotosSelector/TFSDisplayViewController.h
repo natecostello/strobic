@@ -8,6 +8,6 @@
 
 #import <UIKit/UIKit.h>
 
-@interface TFSDisplayViewController : UIViewController
+@interface TFSDisplayViewController : UIViewController <UIViewControllerRestoration>
 
 @end
