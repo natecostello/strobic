@@ -16,7 +16,7 @@
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
-@property (weak, nonatomic) UIBarButtonItem *actionButton;
+@property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
 
 @property (nonatomic) CIContext *ciContext;
 
@@ -32,7 +32,7 @@
 // This is the designated initializer
 - (instancetype)init
 {
-    self = [super initWithNibName:@"TFSSDisplayViewController" bundle:nil];
+    self = [super initWithNibName:@"TFSDisplayViewController" bundle:nil];
     
     if (self)
     {
@@ -69,6 +69,12 @@
     
     //set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
+    
+    // Setup a gesture recognizer to hide/show toolbar and nav bar on taps
+    UITapGestureRecognizer *tapRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(respondToTapGesture)];
+    tapRecognizer.numberOfTapsRequired = 1;
+    
+    [self.view addGestureRecognizer:tapRecognizer];
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -81,6 +87,15 @@
     } else {
         [self timeStamp];
     }
+    
+    //self.extendedLayoutIncludesOpaqueBars = YES;
+    self.automaticallyAdjustsScrollViewInsets = NO;
+    
+    // Create a new bar button item for editing
+    //Previously had this in init (see TFSPSGCB).  Trying it here
+    UINavigationItem *navItem = self.navigationItem;
+    UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:self action:@selector(pushStampViewController)];
+    navItem.rightBarButtonItem = timeStampButton;
 }
 
 - (void)didReceiveMemoryWarning {
@@ -160,6 +175,12 @@
     }
 }
 
+- (void)pushStampViewController
+{
+    // Push the (edit) stampViewController
+}
+
+
 #pragma mark - TFSUtilityProgressUser
 
 - (void)progressAt:(float)progress
@@ -222,6 +243,13 @@
     return [[self alloc] init];
 }
 
+#pragma mark - GestureResponses
+- (void)respondToTapGesture
+{
+    NSLog(@"Tap Registered");
+    self.navigationController.navigationBar.hidden = !self.navigationController.navigationBar.hidden;
+    self.toolBar.hidden = !self.toolBar.hidden;
+}
 
 #pragma mark - Temp Holding Stubs
 

@@ -11,6 +11,7 @@
 #import "NSIndexSet+Convenience.h"
 #import "UICollectionView+Convenience.h"
 #import "TFSStampViewController.h"
+#import "TFSDisplayViewController.h"
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
 
@@ -147,11 +148,15 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [photoStore setPHAssets:self.selectedPHAssets];
     
     // setup and push the stampVC
-    TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
-    stampVC.title = @"TS";
+//    TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
+//    stampVC.title = @"TS";
     
 //    stampVC.stampImages = sortedSelectedUIImages;
-    [self.navigationController pushViewController:stampVC animated:YES];
+//    [self.navigationController pushViewController:stampVC animated:YES];
+    
+    // setup and push the displayVC
+    TFSDisplayViewController *displayVC = [[TFSDisplayViewController alloc] init];
+    [self.navigationController pushViewController:displayVC animated:YES];
 }
 
 - (void)insufficientImagesSelected

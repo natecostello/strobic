@@ -1,20 +1,69 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="11134" systemVersion="15F34" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="11201" systemVersion="15G1004" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="11106"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="11161"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="TFSDisplayViewController">
             <connections>
+                <outlet property="actionButton" destination="bxN-yK-J7h" id="004-zJ-Kqs"/>
+                <outlet property="progressBar" destination="YqP-UJ-RHQ" id="ZE7-1C-Hf3"/>
+                <outlet property="stampImageView" destination="Pat-4e-5Pt" id="pYx-58-3ue"/>
+                <outlet property="stampScrollView" destination="5XC-HB-naj" id="yh0-SX-aww"/>
+                <outlet property="toolBar" destination="TYu-YP-ixp" id="RKA-Ru-v9k"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
         </placeholder>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
         <view clearsContextBeforeDrawing="NO" contentMode="scaleToFill" id="i5M-Pr-FkT">
-            <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+            <rect key="frame" x="0.0" y="0.0" width="320" height="480"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <subviews>
+                <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="5XC-HB-naj">
+                    <subviews>
+                        <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="YqP-UJ-RHQ">
+                            <constraints>
+                                <constraint firstAttribute="width" constant="150" id="Kb1-fu-yGI"/>
+                                <constraint firstAttribute="height" constant="2" id="LWE-mU-8z8"/>
+                            </constraints>
+                        </progressView>
+                        <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Pat-4e-5Pt"/>
+                    </subviews>
+                    <constraints>
+                        <constraint firstItem="YqP-UJ-RHQ" firstAttribute="centerX" secondItem="5XC-HB-naj" secondAttribute="centerX" id="5o9-iD-Urw"/>
+                        <constraint firstItem="Pat-4e-5Pt" firstAttribute="centerX" secondItem="5XC-HB-naj" secondAttribute="centerX" id="PX7-uq-nPe"/>
+                        <constraint firstItem="YqP-UJ-RHQ" firstAttribute="centerY" secondItem="5XC-HB-naj" secondAttribute="centerY" id="Pm8-ag-k5J"/>
+                        <constraint firstItem="Pat-4e-5Pt" firstAttribute="top" secondItem="5XC-HB-naj" secondAttribute="top" id="RrP-id-5wN"/>
+                        <constraint firstAttribute="trailing" secondItem="Pat-4e-5Pt" secondAttribute="trailing" id="Z7u-BT-kAE"/>
+                        <constraint firstAttribute="bottom" secondItem="Pat-4e-5Pt" secondAttribute="bottom" id="ZQu-FI-OUn"/>
+                        <constraint firstItem="Pat-4e-5Pt" firstAttribute="leading" secondItem="5XC-HB-naj" secondAttribute="leading" id="kga-Km-2cK"/>
+                        <constraint firstItem="Pat-4e-5Pt" firstAttribute="centerY" secondItem="5XC-HB-naj" secondAttribute="centerY" id="nRE-Kt-LpC"/>
+                    </constraints>
+                </scrollView>
+                <toolbar opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="TYu-YP-ixp">
+                    <constraints>
+                        <constraint firstAttribute="height" constant="44" id="sll-Ey-UUS"/>
+                    </constraints>
+                    <items>
+                        <barButtonItem systemItem="action" id="bxN-yK-J7h">
+                            <connections>
+                                <action selector="actionButtonPress:" destination="-1" id="e2I-sQ-9Pi"/>
+                            </connections>
+                        </barButtonItem>
+                    </items>
+                </toolbar>
+            </subviews>
             <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <constraints>
+                <constraint firstItem="TYu-YP-ixp" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="1KP-aO-6b6"/>
+                <constraint firstItem="5XC-HB-naj" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="50G-FN-YFr"/>
+                <constraint firstAttribute="bottom" secondItem="5XC-HB-naj" secondAttribute="bottom" id="B40-QB-T2H"/>
+                <constraint firstAttribute="trailing" secondItem="TYu-YP-ixp" secondAttribute="trailing" id="BCN-hw-uBS"/>
+                <constraint firstAttribute="trailing" secondItem="5XC-HB-naj" secondAttribute="trailing" id="INW-Es-kR7"/>
+                <constraint firstItem="5XC-HB-naj" firstAttribute="top" secondItem="i5M-Pr-FkT" secondAttribute="top" id="P2b-7S-5Ri"/>
+                <constraint firstAttribute="bottom" secondItem="TYu-YP-ixp" secondAttribute="bottom" id="y2R-jI-VcJ"/>
+            </constraints>
         </view>
     </objects>
 </document>
