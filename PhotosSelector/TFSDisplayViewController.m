@@ -24,8 +24,7 @@
 
 @implementation TFSDisplayViewController
 
-//TODO: Implement an edit button
-//TODO: Implement the xib and connections
+//TODO: Implement an edit button selector
 
 #pragma mark - ViewController
 
@@ -63,7 +62,6 @@
     self.stampScrollView.delegate = self;
     self.stampScrollView.maximumZoomScale = 10.0;
     self.stampScrollView.minimumZoomScale = 1;
-    
     //inactivate the action button initially
     self.actionButton.enabled = NO;
     
@@ -150,7 +148,6 @@
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
         self.stampImageView.image = uiImage;
-        
         uiImage = nil;
         CGImageRelease(cgImage);
         
