@@ -414,7 +414,7 @@
 
 
 - (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:numberOfItemsInSection called");
+    NSLog(@"TFSStampVC collectionView:numberOfItemsInSection called");
     //return self.assetsFetchResults.count;
     return 1;
 }
