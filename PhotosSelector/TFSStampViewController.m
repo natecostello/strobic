@@ -11,7 +11,7 @@
 #import "TFSUtility.h"
 #import "TFSUtilityProgressUser.h"
 
-@interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
+@interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource>
 
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 
@@ -343,6 +343,108 @@
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
     return [[self alloc] init];
+}
+
+#pragma mark - UICollectionViewDelegate
+
+// Uncomment this method to specify if the specified item should be selected
+- (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //NSLog(@"TFSPhotoSelectGVC collectionView:shouldSelectItemAtIndexPath called");
+    return YES;
+}
+
+- (BOOL)collectionView:(UICollectionView *)collectionView shouldDeselectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //NSLog(@"TFSPhotoSelectGVC collectionView:shouldDeselectItemAtIndexPath called");
+    return YES;
+}
+
+
+- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //NSLog(@"TFSPhotoSelectGVC collectionView:didSelectItemAtIndexPath called");
+    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    //[self.selectedPHAssets addObject:asset];
+}
+
+- (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    //NSLog(@"TFSPhotoSelectGVC collectionView:didDeselectItemAtIndexPath called");
+    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    //[self.selectedPHAssets removeObject:asset];
+}
+
+
+// Uncomment this method to specify if the specified item should be highlighted during tracking
+- (BOOL)collectionView:(UICollectionView *)collectionView shouldHighlightItemAtIndexPath:(NSIndexPath *)indexPath {
+    return YES;
+}
+
+- (void)collectionView:(UICollectionView *)collectionView didHighlightItemAtIndexPath:(NSIndexPath *)indexPath
+{
+}
+
+- (void)collectionView:(UICollectionView *)collectionView didUnhighlightItemAtIndexPath:(NSIndexPath *)indexPath
+{
+}
+
+
+/*
+ // Uncomment these methods to specify if an action menu should be displayed for the specified item, and react to actions performed on the item
+ - (BOOL)collectionView:(UICollectionView *)collectionView shouldShowMenuForItemAtIndexPath:(NSIndexPath *)indexPath {
+	return NO;
+ }
+ 
+ - (BOOL)collectionView:(UICollectionView *)collectionView canPerformAction:(SEL)action forItemAtIndexPath:(NSIndexPath *)indexPath withSender:(id)sender {
+	return NO;
+ }
+ 
+ - (void)collectionView:(UICollectionView *)collectionView performAction:(SEL)action forItemAtIndexPath:(NSIndexPath *)indexPath withSender:(id)sender {
+	
+ }
+ */
+
+#pragma mark - UICollectionViewDataSource
+
+- (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
+    //NSLog(@"TFSPhotoSelectGVC numberOfSectionsInCollectionView called");
+    //return 1;
+    return 1;
+}
+
+
+- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+    //NSLog(@"TFSPhotoSelectGVC collectionView:numberOfItemsInSection called");
+    //return self.assetsFetchResults.count;
+    return 1;
+}
+
+
+- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+    //NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
+    //TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
+    
+    // Configure the cell
+    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    
+    //cell.representedAssetIdentifier = asset.localIdentifier;
+    
+    // Request an image for the asset from the PHCachingImageManager.
+//    [self.imageManager requestImageForAsset:asset
+//                                 targetSize:self.assetGridThumbnailSize
+//                                contentMode:PHImageContentModeAspectFill
+//                                    options:nil
+//                              resultHandler:^(UIImage *result, NSDictionary *info) {
+//                                  // Set the cell's thumbnail image if it's still showing the same asset.
+//                                  if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
+//                                      cell.thumbnailImage.image = result;
+//                                  }
+//                              }];
+//    
+    
+    //return cell;
+    return nil;
 }
 
 @end
