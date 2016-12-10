@@ -24,6 +24,8 @@
 @property (nonatomic) NSNumber *threshold;
 @property (nonatomic) NSNumber *displayResolution;
 @property (nonatomic) NSNumber *outputResolution;
+
+@property (nonatomic, readonly) NSArray *imageIndexes;  // array of NSNumbers
 @property (nonatomic) NSArray *selectedImageIndexes;
 @property (nonatomic) Boolean highContrastRegistration;
 

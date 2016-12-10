@@ -62,12 +62,14 @@
 
 //Public properties
 @property (nonatomic) Boolean warpedCornersComplete;
+
 @property (nonatomic) NSNumber *startOpacity;
 @property (nonatomic) NSNumber *endOpacity;
 @property (nonatomic) NSNumber *threshold;
 @property (nonatomic) NSNumber *displayResolution;
 @property (nonatomic) NSNumber *outputResolution;
 
+@property (nonatomic) NSArray *imageIndexes; // array of NSNumbers
 @property (nonatomic) NSArray *selectedImageIndexes;
 @property (nonatomic) Boolean highContrastRegistration;
 
@@ -82,7 +84,6 @@
 @property (nonatomic) NSNumber *minimumPhotoNumber;
 
 //Private properties
-@property (nonatomic) NSArray *imageIndexes; // array of NSNumbers
 @property (nonatomic) NSUInteger keyImageIndex;
 @property (nonatomic) CIImage *fullResolutionAverageImage;
 @property (nonatomic) CIImage *displayResolutionAverageImage;
