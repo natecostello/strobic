@@ -373,13 +373,13 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // Uncomment this method to specify if the specified item should be selected
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:shouldSelectItemAtIndexPath called");
+    NSLog(@"TFSStampVC collectionView:shouldSelectItemAtIndexPath called");
     return YES;
 }
 
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:shouldDeselectItemAtIndexPath called");
+    NSLog(@"TFSStampVC collectionView:shouldDeselectItemAtIndexPath called");
     return YES;
 }
 
