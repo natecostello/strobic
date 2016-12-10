@@ -24,7 +24,7 @@
 
 @interface TFSUtility ()
 
-@property (nonatomic) NSArray *imageIndexes; // array of NSNumbers
+//@property (nonatomic) NSArray *imageIndexes; // array of NSNumbers (not needed since declared in h)
 @property (nonatomic) NSUInteger keyImageIndex;
 @property (nonatomic) CIImage *fullResolutionAverageImage;
 @property (nonatomic) CIImage *displayResolutionAverageImage;
@@ -37,6 +37,8 @@
 @property (nonatomic) NSNumber *outputScaleFactor;
 
 // repeated from h to create setter for use within this class
+@property (nonatomic) NSArray *selectedImageIndexes;
+
 @property (nonatomic) CIImage *displayResolutionImage;
 @property (nonatomic) CIImage *fullResolutionImage;
 @property (nonatomic) CIImage *outputResolutionImage;
@@ -135,7 +137,8 @@
     }
 }
 
-//TODO: Not sure if this is ever used
+//TODO: Not sure if this is ever used (shouldn't be by outside functions)
+//TODO: Test
 @synthesize selectedImageIndexes = _selectedImageIndexes;
 
 - (void)setSelectedImageIndexes:(NSArray *)selectedImageIndexes
