@@ -135,10 +135,12 @@
     }
 }
 
+//TODO: Not sure if this is ever used
 @synthesize selectedImageIndexes = _selectedImageIndexes;
 
 - (void)setSelectedImageIndexes:(NSArray *)selectedImageIndexes
 {
+    NSLog(@"TFSUtility setSelectedImageIndexes (synthesized setter) called");
     _validDisplayResolutionAverageImage = NO;
     _validFullResolutionAverageImage = NO;
     _validOutputResolutionAverageImage = NO;
@@ -148,6 +150,7 @@
     _selectedImageIndexes = selectedImageIndexes;
     //TODO: Nullify display and full average Image
     //TODO: Nullify display and full image
+    //TODO: Report invalid display full and output resolution images via progressUser
 }
 
 @synthesize startOpacity = _startOpacity;
@@ -158,6 +161,7 @@
     _validOutputResolutionImage = NO;
     _startOpacity = startOpacity;
     //TODO: Nullify display and full image
+    //TODO: Report invalid display full and output resolution images via progressUser
 }
 
 @synthesize endOpacity = _endOpacity;
@@ -168,6 +172,7 @@
     _validOutputResolutionImage = NO;
     _endOpacity = endOpacity;
     //TODO: Nullify display and full image
+    //TODO: Report invalid display full and output resolution images via progressUser
 }
 
 @synthesize threshold = _threshold;
@@ -178,8 +183,56 @@
     _validOutputResolutionImage = NO;
     _threshold = threshold;
     //TODO: Nullify display and full image
+    //TODO: Report invalid display full and output resolution images via progressUser
 }
 
+- (void)selectImageIndex:(NSInteger)index
+{
+    NSLog(@"TFSUtility selectImageIndex called");
+    
+    NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
+    
+    // Test for membership
+    if (![self.imageIndexes containsObject:indexNSNum])
+    {
+        NSLog(@"Index was not found in imageIndexes");
+        return;
+    }
+    if ([self.selectedImageIndexes containsObject:indexNSNum])
+    {
+        NSLog(@"Index was already found in selectedImageIndexes");
+        return;
+    }
+    
+    NSMutableArray *mutableSelectedIndexes = [self.selectedImageIndexes mutableCopy];
+    [mutableSelectedIndexes addObject:indexNSNum];
+    NSSortDescriptor *lowestToHighest = [NSSortDescriptor sortDescriptorWithKey:@"self" ascending:YES];
+    [mutableSelectedIndexes sortUsingDescriptors:@[lowestToHighest]];
+    self.selectedImageIndexes = [mutableSelectedIndexes copy];
+}
+
+- (void)deselectImageIndex:(NSInteger)index
+{
+    NSLog(@"TFSUtility deselectImageIndex called");
+    
+    NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
+    
+    // Test for membership
+    if (![self.imageIndexes containsObject:indexNSNum])
+    {
+        NSLog(@"Index was not found in imageIndexes");
+        return;
+    }
+    if (![self.selectedImageIndexes containsObject:indexNSNum])
+    {
+        NSLog(@"Index was already not found in selectedImageIndexes");
+        return;
+    }
+    
+    NSMutableArray *mutableSelectedIndexes = [self.selectedImageIndexes mutableCopy];
+    [mutableSelectedIndexes removeObject:indexNSNum];
+    self.selectedImageIndexes = [mutableSelectedIndexes copy];
+}
 
 // OpenCV parameters
 static double lowe_ratio = 0.5;

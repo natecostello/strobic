@@ -386,16 +386,16 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:didSelectItemAtIndexPath called");
-    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
-    //[self.selectedPHAssets addObject:asset];
+    NSLog(@"TFSStampVC collectionView:didSelectItemAtIndexPath called");
+    NSInteger index = indexPath.item;
+    [[TFSUtility utility] selectImageIndex:index];
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:didDeselectItemAtIndexPath called");
-    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
-    //[self.selectedPHAssets removeObject:asset];
+    NSLog(@"TFSStampVC collectionView:didDeselectItemAtIndexPath called");
+    NSInteger index = indexPath.item;
+    [[TFSUtility utility] deselectImageIndex:index];
 }
 
 

@@ -26,7 +26,7 @@
 @property (nonatomic) NSNumber *outputResolution;
 
 @property (nonatomic, readonly) NSArray *imageIndexes;  // array of NSNumbers
-@property (nonatomic) NSArray *selectedImageIndexes;
+@property (nonatomic, readonly) NSArray *selectedImageIndexes;    // make readonly?
 @property (nonatomic) Boolean highContrastRegistration;
 
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
@@ -49,5 +49,9 @@
 - (void)createOutputResolutionImage;
 
 - (BOOL)saveUtilityParameters;
+
+- (void)selectImageIndex:(NSInteger)index;
+- (void)deselectImageIndex:(NSInteger)index;
+
 
 @end
