@@ -10,6 +10,8 @@
 #import "CVWrapper.h"
 #import "TFSUtility.h"
 #import "TFSUtilityProgressUser.h"
+#import "TFSPhotoSelectCollectionViewCell.h"
+#import "TFSPhotoStore.h"
 
 @interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource>
 
@@ -23,12 +25,16 @@
 @property (weak, nonatomic) IBOutlet UISlider *startTransSlider;
 @property (weak, nonatomic) IBOutlet UISlider *endTransSlider;
 @property (weak, nonatomic) IBOutlet UISlider *thresholdSlider;
-
+@property (weak, nonatomic) IBOutlet UICollectionView *collectionView;
+@property (nonatomic) CGSize gridThumbnailSize;
 @property (nonatomic) CIContext *ciContext;
 
 @end
 
 @implementation TFSStampViewController
+
+static NSString * const reuseIdentifier = @"StampCell";
+static NSString * const collectionViewRestorationIdentifierString = @"StampCollectionView";
 
 #pragma mark - ViewController
 
@@ -82,10 +88,27 @@
     self.startTransSlider.value = [[TFSUtility utility].startOpacity floatValue];
     self.endTransSlider.value = [[TFSUtility utility].endOpacity floatValue];
     self.thresholdSlider.value = [[TFSUtility utility].threshold floatValue];
+    
+    // Set up the collection view
+    // Load the cell Nib file
+    UINib *nib = [UINib nibWithNibName:@"TFSPhotoSelectCollectionViewCell" bundle:nil];
+    // Register the cell
+    [self.collectionView registerNib:nib forCellWithReuseIdentifier:reuseIdentifier];
+    // Do any additional setup after loading the view.
+    self.collectionView.allowsMultipleSelection = YES;
+    // CollectionView Persistance
+    self.collectionView.restorationIdentifier = collectionViewRestorationIdentifierString;
+    
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    // Determine the size of the thumbnails to request from TFSPhotoStore
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout).itemSize;
+    self.gridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    
+    // Determine whether valid images are available or need to be recomputed
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
@@ -420,29 +443,20 @@
 
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
-    //NSLog(@"TFSPhotoSelectGVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
-    //TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
+    NSLog(@"TFSStampVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
+    
+    TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
     // Configure the cell
-    //PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    NSInteger index = indexPath.item;
+    UIImage *thumbnail = [[TFSPhotoStore photoStore] thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
     
-    //cell.representedAssetIdentifier = asset.localIdentifier;
+    cell.thumbnailImage.image = thumbnail;
     
-    // Request an image for the asset from the PHCachingImageManager.
-//    [self.imageManager requestImageForAsset:asset
-//                                 targetSize:self.assetGridThumbnailSize
-//                                contentMode:PHImageContentModeAspectFill
-//                                    options:nil
-//                              resultHandler:^(UIImage *result, NSDictionary *info) {
-//                                  // Set the cell's thumbnail image if it's still showing the same asset.
-//                                  if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
-//                                      cell.thumbnailImage.image = result;
-//                                  }
-//                              }];
-//    
+    // May not be used but in case
+    cell.representedAssetIdentifier = [NSString stringWithFormat:@"%ld", (long)index];
     
-    //return cell;
-    return nil;
+    return cell;
 }
 
 @end
