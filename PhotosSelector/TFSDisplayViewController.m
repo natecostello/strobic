@@ -9,6 +9,7 @@
 #import "TFSDisplayViewController.h"
 #import "TFSUtility.h"
 #import "TFSUtilityProgressUser.h"
+#import "TFSStampViewController.h"
 
 @interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
 
@@ -175,6 +176,8 @@
 - (void)pushStampViewController
 {
     // Push the (edit) stampViewController
+    TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
+    [self.navigationController pushViewController:stampVC animated:YES];
 }
 
 

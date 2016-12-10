@@ -33,7 +33,7 @@
 
 @implementation TFSStampViewController
 
-static NSString * const reuseIdentifier = @"StampCell";
+static NSString * const reuseIdentifier = @"PhotoSelectCell";
 static NSString * const collectionViewRestorationIdentifierString = @"StampCollectionView";
 
 #pragma mark - ViewController
@@ -90,6 +90,10 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.thresholdSlider.value = [[TFSUtility utility].threshold floatValue];
     
     // Set up the collection view
+    //TODO: Make sure this is not a strong cycle (should not be since collection view is weak)
+    self.collectionView.delegate = self;
+    self.collectionView.dataSource = self;
+    
     // Load the cell Nib file
     UINib *nib = [UINib nibWithNibName:@"TFSPhotoSelectCollectionViewCell" bundle:nil];
     // Register the cell

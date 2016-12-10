@@ -7,12 +7,19 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="TFSStampViewController">
             <connections>
+                <outlet property="collectionView" destination="O8R-cA-kC0" id="eHY-6e-eYw"/>
+                <outlet property="endTransSlider" destination="Glc-sD-ACb" id="GXo-JT-3bF"/>
+                <outlet property="stampImageView" destination="WQe-zj-Zlu" id="Drz-c1-6cg"/>
+                <outlet property="stampScrollView" destination="o4H-lU-0P4" id="xJl-1i-15I"/>
+                <outlet property="startTransSlider" destination="7Rs-KF-6gK" id="j3N-XG-ZGG"/>
+                <outlet property="thresholdSlider" destination="DOb-uR-nvi" id="JxZ-6G-1qO"/>
+                <outlet property="toolBar" destination="Vbe-83-peV" id="WFI-bl-EtG"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
         </placeholder>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
         <view clearsContextBeforeDrawing="NO" contentMode="scaleToFill" id="i5M-Pr-FkT">
-            <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+            <rect key="frame" x="0.0" y="0.0" width="320" height="568"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <toolbar opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Vbe-83-peV">
@@ -20,7 +27,7 @@
                         <constraint firstAttribute="height" constant="44" id="eaq-AA-5w2"/>
                     </constraints>
                     <items>
-                        <barButtonItem title="Item" id="QoB-ZH-0U2"/>
+                        <barButtonItem systemItem="done" id="QoB-ZH-0U2"/>
                     </items>
                 </toolbar>
                 <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="Glc-sD-ACb">
@@ -31,6 +38,11 @@
                 <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="7Rs-KF-6gK">
                     <constraints>
                         <constraint firstAttribute="height" constant="31" id="fR9-cn-zr5"/>
+                    </constraints>
+                </slider>
+                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="DOb-uR-nvi">
+                    <constraints>
+                        <constraint firstAttribute="height" constant="31" id="MzN-hc-YfO"/>
                     </constraints>
                 </slider>
                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Threshold " textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="5RX-Q0-Olj">
@@ -85,11 +97,6 @@
                         <constraint firstItem="WQe-zj-Zlu" firstAttribute="centerY" secondItem="o4H-lU-0P4" secondAttribute="centerY" id="oyC-xU-8j8"/>
                     </constraints>
                 </scrollView>
-                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="DOb-uR-nvi">
-                    <constraints>
-                        <constraint firstAttribute="height" constant="31" id="MzN-hc-YfO"/>
-                    </constraints>
-                </slider>
             </subviews>
             <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
             <constraints>
