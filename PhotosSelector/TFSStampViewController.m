@@ -408,8 +408,7 @@
 #pragma mark - UICollectionViewDataSource
 
 - (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
-    //NSLog(@"TFSPhotoSelectGVC numberOfSectionsInCollectionView called");
-    //return 1;
+    NSLog(@"TFSStampVC numberOfSectionsInCollectionView called");
     return 1;
 }
 
