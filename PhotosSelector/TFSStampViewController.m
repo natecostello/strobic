@@ -20,8 +20,9 @@
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
-@property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
+@property (weak, nonatomic) IBOutlet UIBarButtonItem *cancelButton;
 @property (weak, nonatomic) IBOutlet UIBarButtonItem *refreshButton;
+@property (weak, nonatomic) IBOutlet UIBarButtonItem *doneButton;
 @property (weak, nonatomic) IBOutlet UISlider *startTransSlider;
 @property (weak, nonatomic) IBOutlet UISlider *endTransSlider;
 @property (weak, nonatomic) IBOutlet UISlider *thresholdSlider;
@@ -29,6 +30,11 @@
 @property (nonatomic) CGSize gridThumbnailSize;
 @property (nonatomic) CIContext *ciContext;
 
+//Initial TFSUtility Parameters
+@property (nonatomic) NSNumber *savedStartOpacity;
+@property (nonatomic) NSNumber *savedEndOpacity;
+@property (nonatomic) NSNumber *savedThreshold;
+@property (nonatomic) NSArray *savedSelectedImageIndexes;
 @end
 
 @implementation TFSStampViewController
@@ -79,7 +85,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.stampScrollView.minimumZoomScale = 1.0;
     
     //inactivate the action button initially
-    self.actionButton.enabled = NO;
+    //self.actionButton.enabled = NO;
     
     //set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
@@ -121,25 +127,22 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
         NSIndexPath *indexPath = [NSIndexPath indexPathForItem:index inSection:0];
         [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
     }
-//    long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
-//    for (int i = 0; i < cellCount; i++)
-//    {
-//        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:i inSection:0];
-//        NSLog(@"Initial Default Selection in viewDidLoad, indexPath index= %ld, item= %ld", (long)indexPath.section, (long)indexPath.item);
-//        [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
-//        [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
-//    }
     
+    // Save incoming Utility Parameters
+    [self saveUtilityParameters];
     
     // Determine whether valid images are available or need to be recomputed
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
         [self showImage];
-        self.actionButton.enabled = YES;
     } else {
-        [self timeStamp2];
+        // This branch should never happen
+        // TODO: Consider popping back to previous VC
+        [self timeStamp];
     }
+    
+    self.doneButton.enabled = NO;
 }
 
 - (void)didReceiveMemoryWarning {
@@ -170,6 +173,33 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 }
 */
 
+#pragma mark - Save and Restore TFSUtility Parameters
+- (void)saveUtilityParameters
+{
+    self.savedStartOpacity = [TFSUtility utility].startOpacity;
+    self.savedEndOpacity = [TFSUtility utility].endOpacity;
+    self.savedThreshold = [TFSUtility utility].threshold;
+    self.savedSelectedImageIndexes = [TFSUtility utility].selectedImageIndexes;
+}
+
+- (void)restoreUtilityParameters
+{
+    [TFSUtility utility].startOpacity = self.savedStartOpacity;
+    [TFSUtility utility].endOpacity = self.savedEndOpacity;
+    [TFSUtility utility].threshold = self.savedThreshold;
+    
+    NSArray *indexes = [TFSUtility utility].imageIndexes;
+    for (NSNumber *index in indexes)
+    {
+        [[TFSUtility utility] deselectImageIndex:[index integerValue]];
+    }
+    
+    for (NSNumber *index in self.savedSelectedImageIndexes)
+    {
+        [[TFSUtility utility] selectImageIndex:[index integerValue]];
+    }
+}
+
 #pragma mark - ScrollViewDelegate Methods
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView
@@ -179,105 +209,35 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 
 #pragma mark - Stamping
-//TODO: Eliminate this unused code
+
 - (void)timeStamp
 {
-    self.progressBar.hidden = NO;
-    [self.progressBar setProgress:0.0];
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        
-        UIImage *stampedImage = [CVWrapper processWithPhotoStoreTSNoPersistence];
-        
-        dispatch_async(dispatch_get_main_queue(), ^{
-            self.stampImageView.image = stampedImage;
-            NSLog(@"Success?");
-            self.progressBar.hidden = YES;
-            
-            //Activate the action button
-            self.actionButton.enabled = YES;
-            
-        });
-        
-    });
-}
-
-- (void)timeStamp2
-{
-    //TODO: A test to check retain counts (retain count is generally 3)
-//    if (self.stampImageView.image)
-//    {
-//        CFIndex count = CFGetRetainCount(self.stampImageView.image.CGImage);
-//        NSLog(@"retain count on cgImage inside timeStamp2= %ld", count);
-//    }
-    
     // Clear images
     self.stampImageView.image = nil;
     
     self.progressBar.hidden = NO;
     [self.progressBar setProgress:0.0];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        
         TFSUtility *utility = [TFSUtility utility];
         utility.startOpacity = [NSNumber numberWithFloat:self.startTransSlider.value];
         utility.endOpacity = [NSNumber numberWithFloat:self.endTransSlider.value];
         utility.threshold = [NSNumber numberWithFloat:self.thresholdSlider.value];
         utility.highContrastRegistration = YES;
-        
-        //[utility createDisplayResolutionImage];
-        
-        //Then do full res
-        //[utility createFullResolutionImage];
-        
-        //Use output resolution Image
         [utility createOutputResolutionImage];
-        
-//        dispatch_async(dispatch_get_main_queue(), ^{
-//            CIImage *ciImage = utility.displayResolutionImage;
-//            CGRect extent = ciImage.extent;
-//            CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-//            self.stampImageView.image = [[UIImage alloc] initWithCGImage:cgImage];
-//            
-//            NSLog(@"Success?");
-//            [self.activityIndicator stopAnimating];
-//            //Activate the action button
-//            self.actionButton.enabled = YES;
-//            
-//        });
-        
     });
 }
 
 - (void)showImage
 {
-    //TODO: Hunting leak
     @autoreleasepool {
-        //self.stampImageView.image = [TFSUtility utility].displayResolutionImage;
-        
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
         CGRect extent = ciImage.extent;
         CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        //CFIndex count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage in show image after cgImage creation= %ld", count);
-        
-        //self.stampImageView.image = [UIImage imageWithCGImage:cgImage];
-        //TODO: Testing for leaks
-        //TODO: Clean up testing code
-        UIImage *test = [UIImage imageWithCGImage:cgImage];
-        //count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage in show image after assignment to test= %ld", count);
-        
-        self.stampImageView.image = test;
-        
-        //count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage in show image after assignment to imageView= %ld", count);
-        
-        test = nil;
-        //count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage in show image after nil assignment for test= %ld", count);
+        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+        self.stampImageView.image = uiImage;
+        uiImage = nil;
         CGImageRelease(cgImage);
-        //count = CFGetRetainCount(self.stampImageView.image.CGImage);
-        //NSLog(@"retain count on cgImage in show image after cgImage release= %ld", count);
         
         self.progressBar.hidden = YES;
     }
@@ -285,42 +245,43 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 #pragma mark - Button Actions
 
-- (IBAction)actionButtonPress:(id)sender
+- (IBAction)cancelButtonPress:(id)sender
 {
-    @autoreleasepool {
-        //UIImage *uiImage = [TFSUtility utility].fullResolutionImage;
-        TFSUtility *utility = [TFSUtility utility];
-        //CIImage *ciImage = utility.fullResolutionImage;
-        CIImage *ciImage = utility.outputResolutionImage;
-        
-        CGRect extent = ciImage.extent;
-        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
-        CGImageRelease(cgImage);
-        UIActivityViewController *activityVC = [[UIActivityViewController alloc] initWithActivityItems:@[uiImage] applicationActivities:nil];
-        [self.navigationController presentViewController:activityVC animated:YES completion:^{
-            //
-        }];
-        //TODO: nil uiImage?
-    }
-    
+    // Restore TFSUtility Parameters to those saved upon VC Launch
+    [self restoreUtilityParameters];
+    // Pop back to previous VC
+    [self.navigationController popViewControllerAnimated:YES];
+}
+
+- (IBAction)refreshButtonPress:(id)sender
+{
+    self.cancelButton.enabled = NO;
+    self.doneButton.enabled = NO;
+    [self timeStamp];
 }
 
 //TODO: This will ultimately be actuated by something other than a toolbarButton (like a button over the image view)
-- (IBAction)refreshButtonPress:(id)sender
+//- (IBAction)refreshButtonPress:(id)sender
+//{
+//    //TODO: This should be moved to a responder of any slider or selection change.
+//    self.actionButton.enabled = NO;
+//    
+//    //TODO: This will ultimately be context based on whether selected images have changed or just trans/thresh
+//    
+//    //If changes in selected images do this
+//    
+//    //If only changes to opacity and threshold:
+//    self.progressBar.hidden = NO;
+//    [self.progressBar setProgress:0.0];
+//    [self timeStamp2];
+//}
+
+- (IBAction)doneButtonPress:(id)sender
 {
-    //TODO: This should be moved to a responder of any slider or selection change.
-    self.actionButton.enabled = NO;
-    
-    //TODO: This will ultimately be context based on whether selected images have changed or just trans/thresh
-    
-    //If changes in selected images do this
-    
-    //If only changes to opacity and threshold:
-    self.progressBar.hidden = NO;
-    [self.progressBar setProgress:0.0];
-    [self timeStamp2];
+    [self.navigationController popViewControllerAnimated:YES];
 }
+
+
 
 #pragma mark - TFSUtilityProgressUser
 - (void)progressAt: (float)percentComplete
@@ -337,20 +298,12 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)displayResolutionImageComplete
 {
     NSLog(@"TFSStampViewController displayResolutionImageComplete called");
-    // This is needed since the message comes from a non-main thread
-    //dispatch_async(dispatch_get_main_queue(), ^{
-        //[self showDisplayResolutionImage];
-    //});
 }
 
 //TODO: Move unused code
 - (void)fullResolutionImageComplete
 {
-    // This may speed up responsiveness (it did!)
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self showImage];
-        self.actionButton.enabled = YES;
-    });
+    NSLog(@"TFSStampViewController fullResolutionImageComplete called");
 }
 
 - (void)outputResolutionImageComplete
@@ -358,7 +311,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     NSLog(@"TFSStampViewController outputResolutionImageComplete called");
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
-        self.actionButton.enabled = YES;
+        self.doneButton.enabled = YES;
+        self.cancelButton.enabled = YES;
     });
 }
 
