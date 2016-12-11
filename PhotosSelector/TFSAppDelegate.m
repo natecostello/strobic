@@ -19,14 +19,17 @@
 
  - (BOOL)application:(UIApplication *)application willFinishLaunchingWithOptions:(NSDictionary *)launchOptions
  {
- self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
- self.window.backgroundColor = [UIColor whiteColor];
- return YES;
+     NSLog(@"TFSAppDelegate willFinishLaunchingWithOptions called");
+     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+     self.window.backgroundColor = [UIColor whiteColor];
+     return YES;
  }
  
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
+    NSLog(@"TFSAppDelegate didFinishLaunchingWithOptions called");
+    
     // If state restoration did not occur, set up VC hierarchy
     if (!self.window.rootViewController)
     {
@@ -61,6 +64,8 @@
 - (void)applicationDidEnterBackground:(UIApplication *)application {
     // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
     // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
+    NSLog(@"TFSAppDelegate applicationDidEnterBackground called");
+    
     
     BOOL success = [[TFSPhotoStore photoStore] saveAssets];
     if (success) {
@@ -107,6 +112,8 @@
 #pragma mark - Persistance related method
 - (UIViewController *)application:(UIApplication *)application viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
+    NSLog(@"TFSAppDelegate viewControllerWithRestorationIdentifierPath called");
+    
     // Create a new navigation controller
     UIViewController *vc = [[UINavigationController alloc] init];
     

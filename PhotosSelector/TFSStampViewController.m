@@ -112,6 +112,25 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout).itemSize;
     self.gridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
     
+    // Select all selected cells
+    // Actually...don't want to do this
+    NSArray *selectedIndexes = [TFSUtility utility].selectedImageIndexes;
+    for (NSNumber *indexNSNum in selectedIndexes)
+    {
+        NSInteger index = [indexNSNum integerValue];
+        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:index inSection:0];
+        [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
+    }
+//    long cellCount = [self collectionView:self.collectionView numberOfItemsInSection:0];
+//    for (int i = 0; i < cellCount; i++)
+//    {
+//        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:i inSection:0];
+//        NSLog(@"Initial Default Selection in viewDidLoad, indexPath index= %ld, item= %ld", (long)indexPath.section, (long)indexPath.item);
+//        [self.collectionView selectItemAtIndexPath:indexPath animated:NO scrollPosition:UICollectionViewScrollPositionNone];
+//        [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
+//    }
+    
+    
     // Determine whether valid images are available or need to be recomputed
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
