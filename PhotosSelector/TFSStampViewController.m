@@ -47,6 +47,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // This is the designated initializer
 - (instancetype)init
 {
+    NSLog(@"TFSStampViewController init called");
     self = [super initWithNibName:@"TFSStampViewController" bundle:nil];
     
     if (self)
@@ -78,6 +79,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
+    NSLog(@"TFSStampViewController viewDidLoad called");
     // Note: The below assignments had to happen in viewDidLoad to work
     self.progressBar.hidden = YES;
     self.stampScrollView.delegate = self;
@@ -113,6 +115,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    //TODO: should call super
+    NSLog(@"TFSStampViewController viewWillAppear called");
     // Determine the size of the thumbnails to request from TFSPhotoStore
     CGFloat scale = [UIScreen mainScreen].scale;
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout).itemSize;
@@ -153,6 +157,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // TODO: Figure out if this is the correct place for the call to stamp
 - (void)viewDidAppear:(BOOL)animated
 {
+    NSLog(@"TFSStampViewController viewDidAppear called");
     //[self timeStamp];
     //[self timeStamp2];
 }
@@ -160,6 +165,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // TODO: Figure out if this is the correct place to get rid of references to images
 - (void)viewWillDisappear:(BOOL)animated
 {
+    NSLog(@"TFSStampViewController viewWillDisappear called");
     self.stampImageView.image = nil;
 }
 
@@ -176,6 +182,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 #pragma mark - Save and Restore TFSUtility Parameters
 - (void)saveUtilityParameters
 {
+    NSLog(@"TFSStampViewController saveUtilityParameters called");
     self.savedStartOpacity = [TFSUtility utility].startOpacity;
     self.savedEndOpacity = [TFSUtility utility].endOpacity;
     self.savedThreshold = [TFSUtility utility].threshold;
@@ -184,6 +191,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)restoreUtilityParameters
 {
+    NSLog(@"TFSStampViewController restoreUtilityParameters called");
     [TFSUtility utility].startOpacity = self.savedStartOpacity;
     [TFSUtility utility].endOpacity = self.savedEndOpacity;
     [TFSUtility utility].threshold = self.savedThreshold;
@@ -212,6 +220,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)timeStamp
 {
+    NSLog(@"TFSStampViewController timeStamp called");
     // Clear images
     self.stampImageView.image = nil;
     
@@ -229,6 +238,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)showImage
 {
+    NSLog(@"TFSStampViewController showImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
@@ -342,6 +352,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
+    NSLog(@"TFSStampViewController viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
