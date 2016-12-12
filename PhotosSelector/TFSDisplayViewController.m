@@ -32,6 +32,7 @@
 // This is the designated initializer
 - (instancetype)init
 {
+    NSLog(@"TFSDisplayViewController init called");
     self = [super initWithNibName:@"TFSDisplayViewController" bundle:nil];
     
     if (self)
@@ -56,6 +57,7 @@
 
 
 - (void)viewDidLoad {
+    NSLog(@"TFSDisplayViewController viewDidLoad called");
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
     // Note: The assignments below had to happend in viewDidLoad to work
@@ -78,6 +80,7 @@
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    NSLog(@"TFSDisplayViewController viewWillAppear called");
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
@@ -104,6 +107,7 @@
 
 - (void)viewWillDisappear:(BOOL)animated
 {
+    NSLog(@"TFSDisplayViewController viewWillDisappear called");
     self.stampImageView.image = nil;
 }
 
@@ -126,6 +130,7 @@
 #pragma mark - Stamping
 - (void)timeStamp
 {
+    NSLog(@"TFSDisplayViewController timeStamp called");
     // Clear images
     self.stampImageView.image = nil;
     
@@ -142,6 +147,7 @@
 
 - (void)showImage
 {
+    NSLog(@"TFSDisplayViewController showImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
@@ -175,6 +181,7 @@
 
 - (void)pushStampViewController
 {
+    NSLog(@"TFSDisplayViewController pushStampViewController called");
     // Push the (edit) stampViewController
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
     [self.navigationController pushViewController:stampVC animated:YES];
@@ -195,11 +202,13 @@
 
 - (void)displayResolutionImageComplete
 {
+    NSLog(@"TFSDisplayViewController displayResolutionImageComplete called");
     //TODO: Pass on call to self.progressUser.
 }
 
 - (void)fullResolutionImageComplete
 {
+    NSLog(@"TFSDisplayViewController fullResolutionImageComplete called");
     //TODO: Pass on call to self.progressUser.
 }
 
@@ -240,6 +249,7 @@
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
+    NSLog(@"TFSDisplayViewController viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
