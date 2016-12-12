@@ -136,7 +136,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 #pragma mark - Navigation
 - (void)pushStampViewController
 {
-
+    NSLog(@"TFSPhotoSelectGVC pushStampViewController called");
+    //TODO: Rename this function (since it pushes a displayVC)
     // ensure that thier are a sufficient number of photos selected
     if (self.selectedPHAssets.count < [[TFSUtility utility].minimumPhotoNumber integerValue])
     {
@@ -730,6 +731,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
 {
+    NSLog(@"TFSPhotoSelectGVC convertArrayOfAssetsToArrayOfIdentifierStrings called");
+    
     // Create an NSArray of PHAsset localIdentifier strings
     NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
     for (PHAsset *asset in arrayOfAssets)
