@@ -22,6 +22,10 @@
      NSLog(@"TFSAppDelegate willFinishLaunchingWithOptions called");
      self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
      self.window.backgroundColor = [UIColor whiteColor];
+     
+     //Initialize our singletons
+     [TFSPhotoStore photoStore];
+     [TFSUtility utility];
      return YES;
  }
  
@@ -48,8 +52,8 @@
     }
     
     //Initialize our singletons
-    [TFSPhotoStore photoStore];
-    [TFSUtility utility];
+    //[TFSPhotoStore photoStore];
+    //[TFSUtility utility];
     
     
     [self.window makeKeyAndVisible];

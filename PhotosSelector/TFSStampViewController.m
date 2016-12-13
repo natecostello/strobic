@@ -437,7 +437,11 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     
     // Configure the cell
     NSInteger index = indexPath.item;
-    UIImage *thumbnail = [[TFSPhotoStore photoStore] thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
+    //TODO: Delete after testing
+    TFSPhotoStore *store = [TFSPhotoStore photoStore];
+    UIImage *thumbnail = [store thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
+    //TODO: Uncomment after testing (and above is deleted)
+    //UIImage *thumbnail = [[TFSPhotoStore photoStore] thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
     
     cell.thumbnailImage.image = thumbnail;
     

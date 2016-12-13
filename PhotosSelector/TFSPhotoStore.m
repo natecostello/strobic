@@ -55,10 +55,12 @@
         if (_assets)
         {
             //TODO: Consider calling/unarchiving TFSUtility here
+            NSLog(@"initializing TFSPhotoStore from archive");
         }
         
         if (!_assets)
         {
+            NSLog(@"initializing TFSPhotoStore fresh");
             _assets = [[NSMutableArray alloc] init];
             [self setPHAssets:nil];
         }
@@ -166,6 +168,7 @@
 
 - (BOOL)saveAssets
 {
+    NSLog(@"TFSPhotoStore saveAssets called");
     NSArray *arrayOfAssetStrings = [self convertAssetsToArrayOfStrings];
     
     NSString *path = [self photoStoreAssetsArchivePath];
@@ -176,6 +179,7 @@
 
 - (NSArray *)restoreAssets
 {
+    NSLog(@"TFSPhotoStore restoreAssets called");
     NSString *path = [self photoStoreAssetsArchivePath];
     
     NSArray *arrayOfAssetStrings = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
