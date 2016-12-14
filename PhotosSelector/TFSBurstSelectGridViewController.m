@@ -33,6 +33,7 @@ static CGSize assetGridThumbnailSize;
 // This is the designated initializer
 - (instancetype)init
 {
+    NSLog(@"TFSBurstSelectGVC init called");
     self = [super initWithNibName:@"TFSBurstSelectGridViewController" bundle:nil];
     
     if (self)
@@ -60,7 +61,7 @@ static CGSize assetGridThumbnailSize;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    
+    NSLog(@"TFSBurstSelectGVC viewDidLoad called");
     // Uncomment the following line to preserve selection between presentations
     // self.clearsSelectionOnViewWillAppear = NO;
     
@@ -80,7 +81,7 @@ static CGSize assetGridThumbnailSize;
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    
+    NSLog(@"TFSBurstSelectGVC viewWillAppear called");
     // Determine the size of the thumbnails to request from the PHCachingImageManager
     CGFloat scale = [UIScreen mainScreen].scale;
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
@@ -99,7 +100,7 @@ static CGSize assetGridThumbnailSize;
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    
+    NSLog(@"TFSBurstSelectGVC viewDidAppear called");
     // Begin caching assets in and around collection view's visible rect.
     //[self updateCachedAssets];
 }
@@ -367,6 +368,7 @@ static CGSize assetGridThumbnailSize;
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
+    NSLog(@"TFSBurstSelectGVC viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
