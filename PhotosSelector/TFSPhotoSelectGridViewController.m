@@ -582,6 +582,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 #pragma mark - UIViewControllerRestoration
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
+    NSLog(@"TFSPhotoSelectGVC viewControllerWithResotrationIdentifierPath called");
     return [[self alloc] init];
 }
 
