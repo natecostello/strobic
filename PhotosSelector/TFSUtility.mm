@@ -280,6 +280,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (instancetype)initPrivate
 {
+    NSLog(@"TFSUtility initPrivate called");
     self = [super init];
     
     if (self)
