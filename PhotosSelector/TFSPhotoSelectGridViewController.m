@@ -594,6 +594,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // encode assetCollection
     NSString *assetCollectionLocalID = [self.assetCollection localIdentifier];
+    NSLog(@"assetCollectionLocalID = %@", assetCollectionLocalID);
+    
     [coder encodeObject:assetCollectionLocalID forKey:@"assetCollectionLocalID"];
     
     // encode burstAsset
@@ -622,6 +624,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // decode assetCollection
     NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
+    NSLog(@"assetCollectionLocalID = %@", assetCollectionLocalID);
+    
     PHFetchResult *assetCollectionFetchResult = [PHAssetCollection fetchAssetCollectionsWithLocalIdentifiers:@[assetCollectionLocalID] options:nil];
     
     if (assetCollectionFetchResult.count < 1)
