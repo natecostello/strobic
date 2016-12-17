@@ -243,6 +243,7 @@ static int favoritesRow = 3;
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = topLevelUserCollectionsAssetFetchResult;
+        photoSelectGVC.assetCollection = topLevelUserCollection;
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
     }
 }
