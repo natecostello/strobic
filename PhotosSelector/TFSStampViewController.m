@@ -147,6 +147,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     }
     
     self.doneButton.enabled = NO;
+    
+    self.navigationController.navigationBar.hidden = YES;
 }
 
 - (void)didReceiveMemoryWarning {
