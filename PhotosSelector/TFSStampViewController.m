@@ -89,8 +89,9 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     //inactivate the action button initially
     //self.actionButton.enabled = NO;
     
+    //TODO: Delete if works in viewWillAppear
     //set self as progressUser to TFSUtility
-    [TFSUtility utility].progressUser = self;
+    //[TFSUtility utility].progressUser = self;
     
     //set slider values
     self.startTransSlider.value = [[TFSUtility utility].startOpacity floatValue];
@@ -117,6 +118,10 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 {
     //TODO: should call super
     NSLog(@"TFSStampViewController viewWillAppear called");
+    
+    //set self as progressUser to TFSUtility
+    [TFSUtility utility].progressUser = self;
+    
     // Determine the size of the thumbnails to request from TFSPhotoStore
     CGFloat scale = [UIScreen mainScreen].scale;
     CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout).itemSize;
@@ -160,8 +165,6 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)viewDidAppear:(BOOL)animated
 {
     NSLog(@"TFSStampViewController viewDidAppear called");
-    //[self timeStamp];
-    //[self timeStamp2];
 }
 
 // TODO: Figure out if this is the correct place to get rid of references to images

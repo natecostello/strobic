@@ -68,8 +68,9 @@
     //inactivate the action button initially
     self.actionButton.enabled = NO;
     
+    //TODO: Delete if works in viewWillAppear
     //set self as progressUser to TFSUtility
-    [TFSUtility utility].progressUser = self;
+    //[TFSUtility utility].progressUser = self;
     
     // Setup a gesture recognizer to hide/show toolbar and nav bar on taps
     UITapGestureRecognizer *tapRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(respondToTapGesture)];
@@ -81,12 +82,18 @@
 - (void)viewWillAppear:(BOOL)animated
 {
     NSLog(@"TFSDisplayViewController viewWillAppear called");
+    
+    //set self as progressUser to TFSUtility
+    [TFSUtility utility].progressUser = self;
+    
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
         [self showImage];
         self.actionButton.enabled = YES;
     } else {
+        NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
+        
         [self timeStamp];
     }
     
