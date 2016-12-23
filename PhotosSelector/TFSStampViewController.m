@@ -274,6 +274,21 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     }
 }
 
+- (void)showInvertedImage
+{
+    NSLog(@"TFSStampViewController showInvertedImage called");
+    @autoreleasepool {
+        TFSUtility *utility = [TFSUtility utility];
+        CIImage *ciImage = utility.displayResolutionImageInverted;
+        CGRect extent = ciImage.extent;
+        CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        UIImage *uiImage = [UIImage imageWithCGImage:cgImage];
+        self.stampImageView.image = uiImage;
+        uiImage = nil;
+        CGImageRelease(cgImage);
+    }
+}
+
 #pragma mark - Button Actions
 
 - (IBAction)cancelButtonPress:(id)sender
@@ -386,6 +401,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     NSLog(@"TFSStampVC collectionView:didSelectItemAtIndexPath called");
     NSInteger index = indexPath.item;
     [[TFSUtility utility] selectImageIndex:index];
+    [self showInvertedImage];
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
@@ -393,6 +409,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     NSLog(@"TFSStampVC collectionView:didDeselectItemAtIndexPath called");
     NSInteger index = indexPath.item;
     [[TFSUtility utility] deselectImageIndex:index];
+    [self showInvertedImage];
 }
 
 
