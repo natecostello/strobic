@@ -105,6 +105,10 @@
     UINavigationItem *navItem = self.navigationItem;
     UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:self action:@selector(pushStampViewController)];
     navItem.rightBarButtonItem = timeStampButton;
+    
+    // Start with nav and toolbar visible
+    self.navigationController.navigationBar.hidden = NO;
+    self.toolBar.hidden = NO;
 }
 
 - (void)didReceiveMemoryWarning {
