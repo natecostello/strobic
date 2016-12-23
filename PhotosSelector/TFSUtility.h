@@ -30,6 +30,7 @@
 @property (nonatomic) Boolean highContrastRegistration;
 
 @property (nonatomic, readonly) CIImage *displayResolutionImage;
+@property (nonatomic, readonly) CIImage *displayResolutionImageInverted;
 @property (nonatomic, readonly) CIImage *fullResolutionImage;
 @property (nonatomic, readonly) CIImage *outputResolutionImage;
 

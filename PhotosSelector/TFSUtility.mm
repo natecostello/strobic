@@ -40,6 +40,7 @@
 @property (nonatomic) NSArray *selectedImageIndexes;
 
 @property (nonatomic) CIImage *displayResolutionImage;
+@property (nonatomic) CIImage *displayResolutionImageInverted;
 @property (nonatomic) CIImage *fullResolutionImage;
 @property (nonatomic) CIImage *outputResolutionImage;
 
@@ -76,6 +77,7 @@
 @property (nonatomic) Boolean highContrastRegistration;
 
 @property (nonatomic) CIImage *displayResolutionImage;
+@property (nonatomic) CIImage *displayResolutionImageInverted;
 @property (nonatomic) CIImage *fullResolutionImage;
 @property (nonatomic) CIImage *outputResolutionImage;
 
@@ -302,6 +304,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _highContrastRegistration = archive.highContrastRegistration;
             
             _displayResolutionImage = archive.displayResolutionImage;
+            _displayResolutionImageInverted = archive.displayResolutionImageInverted;
             _fullResolutionImage = archive.fullResolutionImage;
             _outputResolutionImage = archive.outputResolutionImage;
             
@@ -1336,6 +1339,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         [scaleFilter setValue:outputToDisplayScaleFactor forKey:kCIInputScaleKey];
         self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
+        
+        // TODO: use ci to invert displayResolutionImage
+        CIFilter *invertFilter = [CIFilter filterWithName:@"CIColorInvert"];
+        [invertFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        self.displayResolutionImageInverted = [invertFilter valueForKey:kCIOutputImageKey];
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
@@ -1453,6 +1461,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [scaleFilter setValue:self.displayScaleFactor forKey:kCIInputScaleKey];
         //CIImage *ciImageScaled = [scaleFilter valueForKey:kCIOutputImageKey];
         self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
+        
+        // TODO: create inverted displayResolutionImage
         
         NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
         // TODO: See if this improves VM Memory Usage: (did not)
@@ -1654,6 +1664,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.highContrastRegistration = self.highContrastRegistration;
     
     archive.displayResolutionImage = self.displayResolutionImage;
+    archive.displayResolutionImageInverted = self.displayResolutionImageInverted;
     archive.fullResolutionImage = self.fullResolutionImage;
     archive.outputResolutionImage = self.outputResolutionImage;
     
@@ -1718,6 +1729,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [aCoder encodeBool:self.highContrastRegistration forKey:@"highContrastRegistration"];
     
     [aCoder encodeObject:self.displayResolutionImage forKey:@"displayResolutionImage"];
+    [aCoder encodeObject:self.displayResolutionImageInverted forKey:@"displayResolutionImageInverted"];
     [aCoder encodeObject:self.fullResolutionImage forKey:@"fullResolutionImage"];
     [aCoder encodeObject:self.outputResolutionImage forKey:@"outputResolutionImage"];
     
@@ -1767,6 +1779,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         _highContrastRegistration = [aDecoder decodeBoolForKey:@"highContrastRegistration"];
         
         _displayResolutionImage = [aDecoder decodeObjectForKey:@"displayResolutionImage"];
+        _displayResolutionImageInverted = [aDecoder decodeObjectForKey:@"displayResolutionImageInverted"];
         _fullResolutionImage = [aDecoder decodeObjectForKey:@"fullResolutionImage"];
         _outputResolutionImage = [aDecoder decodeObjectForKey:@"outputResolutionImage"];
         
