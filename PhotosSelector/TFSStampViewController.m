@@ -278,8 +278,12 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (IBAction)cancelButtonPress:(id)sender
 {
-    // Restore TFSUtility Parameters to those saved upon VC Launch
-    [self restoreUtilityParameters];
+    // Restore TFSUtility Parameters to those saved upon VC Launch if changed
+    // TODO: Doesn't work if image is selected and deselected because TFSUTility has already invalidated its image.
+    if (![self unchangedUtilityParameters])
+    {
+        [self restoreUtilityParameters];
+    }
     // Pop back to previous VC
     [self.navigationController popViewControllerAnimated:YES];
 }
@@ -290,22 +294,6 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.doneButton.enabled = NO;
     [self timeStamp];
 }
-
-//TODO: This will ultimately be actuated by something other than a toolbarButton (like a button over the image view)
-//- (IBAction)refreshButtonPress:(id)sender
-//{
-//    //TODO: This should be moved to a responder of any slider or selection change.
-//    self.actionButton.enabled = NO;
-//    
-//    //TODO: This will ultimately be context based on whether selected images have changed or just trans/thresh
-//    
-//    //If changes in selected images do this
-//    
-//    //If only changes to opacity and threshold:
-//    self.progressBar.hidden = NO;
-//    [self.progressBar setProgress:0.0];
-//    [self timeStamp2];
-//}
 
 - (IBAction)doneButtonPress:(id)sender
 {
