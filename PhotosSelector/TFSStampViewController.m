@@ -194,6 +194,22 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.savedSelectedImageIndexes = [TFSUtility utility].selectedImageIndexes;
 }
 
+- (BOOL)unchangedUtilityParameters
+{
+    NSLog(@"TFSStampViewController unchangedUtilityParameters called");
+    if (self.savedStartOpacity == [TFSUtility utility].startOpacity &&
+        self.savedEndOpacity == [TFSUtility utility].endOpacity &&
+        self.savedThreshold == [TFSUtility utility].threshold &&
+        self.savedSelectedImageIndexes == [TFSUtility utility].selectedImageIndexes)
+    {
+        NSLog(@"unchangedUtilityParameters is returning YES");
+        return YES;
+    }
+    
+    NSLog(@"unchangedUtilityParameters is returning NO");
+    return NO;
+}
+
 - (void)restoreUtilityParameters
 {
     NSLog(@"TFSStampViewController restoreUtilityParameters called");
