@@ -38,6 +38,13 @@
 		7C89D6A91D4E6C71000B5247 /* TFSStampViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */; };
 		7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */; };
 		7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */; };
+		7C99BE711E11D640009358AA /* TFSFadeInView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE661E11D640009358AA /* TFSFadeInView.xib */; };
+		7C99BE721E11D640009358AA /* TFSFadeInView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE681E11D640009358AA /* TFSFadeInView.m */; };
+		7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE691E11D640009358AA /* TFSFadeOutView.xib */; };
+		7C99BE741E11D640009358AA /* TFSFadeOutView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE6B1E11D640009358AA /* TFSFadeOutView.m */; };
+		7C99BE751E11D640009358AA /* TFSThresholdView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE6C1E11D640009358AA /* TFSThresholdView.xib */; };
+		7C99BE761E11D640009358AA /* TFSThresholdView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE6E1E11D640009358AA /* TFSThresholdView.m */; };
+		7C99BE771E11D640009358AA /* TFSTimeStampBarButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */; };
 		7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */; };
 		7CD377081D3D063A00BBFEA7 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD377071D3D063A00BBFEA7 /* main.m */; };
 		7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */; };
@@ -107,6 +114,17 @@
 		7C929F8B1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSPhotoSelectCollectionViewCell.xib; sourceTree = "<group>"; };
+		7C99BE661E11D640009358AA /* TFSFadeInView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSFadeInView.xib; sourceTree = "<group>"; };
+		7C99BE671E11D640009358AA /* TFSFadeInView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSFadeInView.h; sourceTree = "<group>"; };
+		7C99BE681E11D640009358AA /* TFSFadeInView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSFadeInView.m; sourceTree = "<group>"; };
+		7C99BE691E11D640009358AA /* TFSFadeOutView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSFadeOutView.xib; sourceTree = "<group>"; };
+		7C99BE6A1E11D640009358AA /* TFSFadeOutView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSFadeOutView.h; sourceTree = "<group>"; };
+		7C99BE6B1E11D640009358AA /* TFSFadeOutView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSFadeOutView.m; sourceTree = "<group>"; };
+		7C99BE6C1E11D640009358AA /* TFSThresholdView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSThresholdView.xib; sourceTree = "<group>"; };
+		7C99BE6D1E11D640009358AA /* TFSThresholdView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSThresholdView.h; sourceTree = "<group>"; };
+		7C99BE6E1E11D640009358AA /* TFSThresholdView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSThresholdView.m; sourceTree = "<group>"; };
+		7C99BE6F1E11D640009358AA /* TFSTimeStampBarButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSTimeStampBarButton.h; sourceTree = "<group>"; };
+		7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSTimeStampBarButton.m; sourceTree = "<group>"; };
 		7CCBE4CA1D73149C004040C3 /* TFSUtility.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSUtility.h; sourceTree = "<group>"; };
 		7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TFSUtility.mm; sourceTree = "<group>"; };
 		7CD377031D3D063A00BBFEA7 /* PhotosSelector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotosSelector.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -185,6 +203,7 @@
 		7C89D66B1D4D94E3000B5247 /* FrontEnd */ = {
 			isa = PBXGroup;
 			children = (
+				7C99BE651E11D619009358AA /* CustomUIElements */,
 				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
 				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
 				7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */,
@@ -229,6 +248,24 @@
 				7C89D6741D4E5DC4000B5247 /* CIImage+OpenCV.mm */,
 			);
 			name = Convienence;
+			sourceTree = "<group>";
+		};
+		7C99BE651E11D619009358AA /* CustomUIElements */ = {
+			isa = PBXGroup;
+			children = (
+				7C99BE661E11D640009358AA /* TFSFadeInView.xib */,
+				7C99BE671E11D640009358AA /* TFSFadeInView.h */,
+				7C99BE681E11D640009358AA /* TFSFadeInView.m */,
+				7C99BE691E11D640009358AA /* TFSFadeOutView.xib */,
+				7C99BE6A1E11D640009358AA /* TFSFadeOutView.h */,
+				7C99BE6B1E11D640009358AA /* TFSFadeOutView.m */,
+				7C99BE6C1E11D640009358AA /* TFSThresholdView.xib */,
+				7C99BE6D1E11D640009358AA /* TFSThresholdView.h */,
+				7C99BE6E1E11D640009358AA /* TFSThresholdView.m */,
+				7C99BE6F1E11D640009358AA /* TFSTimeStampBarButton.h */,
+				7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */,
+			);
+			name = CustomUIElements;
 			sourceTree = "<group>";
 		};
 		7CD376FA1D3D063A00BBFEA7 = {
@@ -330,6 +367,7 @@
 			files = (
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
 				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
+				7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */,
 				7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */,
 				7C89D6A91D4E6C71000B5247 /* TFSStampViewController.xib in Resources */,
 				7C89D69F1D4E5E02000B5247 /* countNonBlack.cikernel in Resources */,
@@ -337,6 +375,8 @@
 				7CD3770D1D3D063A00BBFEA7 /* Assets.xcassets in Resources */,
 				7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */,
 				7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */,
+				7C99BE751E11D640009358AA /* TFSThresholdView.xib in Resources */,
+				7C99BE711E11D640009358AA /* TFSFadeInView.xib in Resources */,
 				7C89D69D1D4E5E02000B5247 /* multiplyImages.cikernel in Resources */,
 				7C89D6A31D4E5E02000B5247 /* addImages.cikernel in Resources */,
 				7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */,
@@ -369,7 +409,9 @@
 			files = (
 				7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */,
 				7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */,
+				7C99BE761E11D640009358AA /* TFSThresholdView.m in Sources */,
 				7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */,
+				7C99BE721E11D640009358AA /* TFSFadeInView.m in Sources */,
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
 				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
 				7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */,
@@ -383,7 +425,9 @@
 				7C89D6951D4E5E02000B5247 /* CVWrapper.mm in Sources */,
 				7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */,
 				7CF408631DF4EE900054D326 /* TFSDisplayViewController.m in Sources */,
+				7C99BE771E11D640009358AA /* TFSTimeStampBarButton.m in Sources */,
 				7C89D6A81D4E6C71000B5247 /* TFSStampViewController.m in Sources */,
+				7C99BE741E11D640009358AA /* TFSFadeOutView.m in Sources */,
 				7C89D6961D4E5E02000B5247 /* TSUtility.mm in Sources */,
 				7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */,
 				7C89D6991D4E5E02000B5247 /* TSTranslationMatrix.m in Sources */,
