@@ -41,10 +41,10 @@
         photoSourceViewController.title = @"Albums";
         
         // Create an instance of a UINavigationController
-        // It's stack only contains photoSourceViewController
         UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:photoSourceViewController];
-        //TODO: This did not work
-        [navController.navigationBar setTintColor:[UIColor darkTextColor]];
+        
+        // Set the tint color of the navigation bar
+        navController.navigationBar.tintColor = [UIColor darkTextColor];
         
         //Persistance: Give the navigation controller a restoration identifier
         navController.restorationIdentifier = NSStringFromClass([navController class]);
@@ -126,10 +126,8 @@
     NSLog(@"TFSAppDelegate viewControllerWithRestorationIdentifierPath called");
     
     // Create a new navigation controller
-    //TODO: Check and see if this should be a navigation controller
-    UIViewController *vc = [[UINavigationController alloc] init];
-    
-    
+    UINavigationController *vc = [[UINavigationController alloc] init];
+    vc.navigationBar.tintColor = [UIColor darkTextColor];
     // The last object in the path array is the restoration itentifier
     // for this view controller
     vc.restorationIdentifier = [identifierComponents lastObject];
