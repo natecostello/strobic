@@ -195,8 +195,6 @@ static int favoritesRow = 3;
         burstSelectGVC.burstFetchResult = burstFetchResult;
         burstSelectGVC.burstCollection = burstCollection;
         
-        // Set title
-        burstSelectGVC.title = burstCollection.localizedTitle;
         
         [self.navigationController pushViewController:burstSelectGVC animated:YES];
     }
@@ -219,9 +217,6 @@ static int favoritesRow = 3;
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = smartAlbumAssetFetchResult;
         photoSelectGVC.assetCollection = smartAlbumCollection;
-        
-        // Set title
-        photoSelectGVC.title = smartAlbumCollection.localizedTitle;
         
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
 

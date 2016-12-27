@@ -144,6 +144,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [timeStampButton addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
     UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
     toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer];
+    
+    //Set title
+    self.title = self.assetCollection.localizedTitle;
 }
 
 - (void)didReceiveMemoryWarning {

@@ -101,6 +101,9 @@ static CGSize assetGridThumbnailSize;
     toolbar.tintColor = self.navigationController.navigationBar.tintColor;
     toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
     [self.view addSubview:toolbar];
+    
+    // Set title
+    self.title = self.burstCollection.localizedTitle;
 }
 
 - (void)viewDidAppear:(BOOL)animated {
