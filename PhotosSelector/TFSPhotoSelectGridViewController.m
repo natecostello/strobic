@@ -14,6 +14,7 @@
 #import "TFSDisplayViewController.h"
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
+#import "TFSTimeStampBarButton.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation>
 
@@ -50,9 +51,15 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         // Set a title in the navigation bar
         UINavigationItem *navItem = self.navigationItem;
         // Actually, not gonna do this to avoid language dependancy
-        // Create a new bar button item that initiate timeStamping
-        UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
         
+        // Create a new bar button item that initiate timeStamping
+        //UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
+        
+        // Try custom button
+        TFSTimeStampBarButton *timeStampButtonView = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
+        [timeStampButtonView addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
+        
+        UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButtonView];
         navItem.rightBarButtonItem = timeStampButton;
         
         [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];

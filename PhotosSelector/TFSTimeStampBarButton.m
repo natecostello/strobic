@@ -18,6 +18,14 @@
     return self;
 }
 
+-(id)initWithFrame:(CGRect)frame {
+    if (self = [super initWithFrame:frame]) {
+        self.contentMode = UIViewContentModeRedraw;
+    }
+    
+    return self;
+}
+
 - (void)drawRect:(CGRect)rect
 {
     //total hack

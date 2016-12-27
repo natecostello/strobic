@@ -23,6 +23,7 @@
                 <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="5XC-HB-naj">
                     <subviews>
                         <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="YqP-UJ-RHQ">
+                            <color key="tintColor" cocoaTouchSystemColor="darkTextColor"/>
                             <constraints>
                                 <constraint firstAttribute="width" constant="150" id="Kb1-fu-yGI"/>
                                 <constraint firstAttribute="height" constant="2" id="LWE-mU-8z8"/>
@@ -55,6 +56,7 @@
                 </toolbar>
             </subviews>
             <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color key="tintColor" cocoaTouchSystemColor="darkTextColor"/>
             <constraints>
                 <constraint firstItem="TYu-YP-ixp" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="1KP-aO-6b6"/>
                 <constraint firstItem="5XC-HB-naj" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="50G-FN-YFr"/>
