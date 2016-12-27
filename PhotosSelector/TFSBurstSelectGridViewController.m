@@ -96,6 +96,11 @@ static CGSize assetGridThumbnailSize;
         [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
     }
     
+    //Set up tool bar
+    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-44, self.view.bounds.size.width, 44)];
+    toolbar.tintColor = self.navigationController.navigationBar.tintColor;
+    toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    [self.view addSubview:toolbar];
 }
 
 - (void)viewDidAppear:(BOOL)animated {

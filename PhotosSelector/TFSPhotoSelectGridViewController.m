@@ -55,12 +55,11 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         // Create a new bar button item that initiate timeStamping
         //UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
         
-        // Try custom button
-        TFSTimeStampBarButton *timeStampButtonView = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
-        [timeStampButtonView addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
-        
-        UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButtonView];
-        navItem.rightBarButtonItem = timeStampButton;
+        // Try custom button (moved to tool bar)
+        //TFSTimeStampBarButton *timeStampButtonView = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
+        //[timeStampButtonView addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
+        //UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButtonView];
+        //navItem.rightBarButtonItem = timeStampButton;
         
         [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
     }
@@ -133,6 +132,18 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     }
     NSLog(@"Top Visible Index Path is %@", topPath);
     
+    //Set up tool bar
+    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-44, self.view.bounds.size.width, 44)];
+    toolbar.tintColor = self.navigationController.navigationBar.tintColor;
+    toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    [self.view addSubview:toolbar];
+    
+    // instantiate spacer and button
+    UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+    TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
+    [timeStampButton addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
+    UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
+    toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer];
 }
 
 - (void)didReceiveMemoryWarning {
