@@ -91,9 +91,13 @@ static CGSize assetGridThumbnailSize;
     NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
     if (!topPath)
     {
-        NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
-        NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
-        [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
+        if ([self.collectionView numberOfItemsInSection:0] > 0)
+        {
+            NSLog(@"Number of items in collectionView = %li", [self.collectionView numberOfItemsInSection:0]);
+            NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
+            NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
+            [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
+        }
     }
     
     //Set up tool bar
