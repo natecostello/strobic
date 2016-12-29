@@ -32,9 +32,6 @@ static NSString * const cellReuseIdentifier = @"UITableViewCell";
 static int smartAlbumIndex = 0;
 static int userAlbumIndex = 1;
 static int burstRow = 0;
-static int cameraRollRow = 1;
-static int recentlyAddedRow = 2;
-static int favoritesRow = 3;
 
 #pragma mark - ViewController
 
@@ -158,7 +155,6 @@ static int favoritesRow = 3;
         NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
         
     } else {
-        //TODO: Clean this up when working on user albums
         PHFetchResult *userAlbumFetchResult = self.sectionFetchResults[indexPath.section];
         collection = userAlbumFetchResult[indexPath.row];
         NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
@@ -183,10 +179,6 @@ static int favoritesRow = 3;
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    
-    //TODO: Set the title of the GridViewController
-    //TODO: List in decending order by date
-    //TODO: I'm thinking that I should break out bursts from the other sections since that results in different behavior than all other smart albums
     // If smart album is bursts
     if (indexPath.section == smartAlbumIndex && indexPath.row == burstRow)
     {

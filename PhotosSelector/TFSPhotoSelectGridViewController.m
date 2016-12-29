@@ -48,19 +48,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         self.imageManager = [[PHCachingImageManager alloc] init];
         self.selectedPHAssets = [[NSMutableArray alloc] init];
         
-        // Set a title in the navigation bar
-        UINavigationItem *navItem = self.navigationItem;
-        // Actually, not gonna do this to avoid language dependancy
-        
-        // Create a new bar button item that initiate timeStamping
-        //UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(pushStampViewController)];
-        
-        // Try custom button (moved to tool bar)
-        //TFSTimeStampBarButton *timeStampButtonView = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
-        //[timeStampButtonView addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
-        //UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButtonView];
-        //navItem.rightBarButtonItem = timeStampButton;
-        
         [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
     }
     
@@ -120,7 +107,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
 //    NSLog(@"In view will appear (TFSPhotoSelectGVC)");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
-    NSLog(@"Number of selected items is %ld", self.selectedPHAssets.count);
+    NSLog(@"Number of selected items is %ld", (unsigned long)self.selectedPHAssets.count);
     
     //Check to see if there is a visible index Path, if not, then go to the bottom
     NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
@@ -144,7 +131,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
-    [timeStampButton addTarget:self action:@selector(pushStampViewController) forControlEvents:UIControlEventTouchUpInside];
+    [timeStampButton addTarget:self action:@selector(pushDisplayViewController) forControlEvents:UIControlEventTouchUpInside];
     UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
     toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer];
     
@@ -165,26 +152,20 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 }
 
 #pragma mark - Navigation
-- (void)pushStampViewController
+- (void)pushDisplayViewController
 {
-    NSLog(@"TFSPhotoSelectGVC pushStampViewController called");
-    //TODO: Rename this function (since it pushes a displayVC)
-    // ensure that thier are a sufficient number of photos selected
+    NSLog(@"TFSPhotoSelectGVC pushDisplayViewController called");
+    
+    // Ensure that thier are a sufficient number of photos selected
     if (self.selectedPHAssets.count < [[TFSUtility utility].minimumPhotoNumber integerValue])
     {
         [self insufficientImagesSelected];
         return;
     }
-    // setup photoStore
+    
+    // setAssets in photoStore
     TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
     [photoStore setPHAssets:self.selectedPHAssets];
-    
-    // setup and push the stampVC
-//    TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
-//    stampVC.title = @"TS";
-    
-//    stampVC.stampImages = sortedSelectedUIImages;
-//    [self.navigationController pushViewController:stampVC animated:YES];
     
     // setup and push the displayVC
     TFSDisplayViewController *displayVC = [[TFSDisplayViewController alloc] init];
@@ -266,7 +247,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return modelIdentifier;
 }
 
-//TODO: Check to see if its still there and if not remove it (may want to check it against self.assets fetch result
 - (NSIndexPath *)indexPathForElementWithModelIdentifier:(NSString *)identifier inView:(UIView *)view
 {
     NSLog(@"TFSPhotoSelectGVC indexPathForElementWithModelIdentifier called");
@@ -459,7 +439,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 */
 
 #pragma mark - PHPhotoLibraryChangeObserver
-//TODO:Include checking for selected Assets and popping back VC if found
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
     
@@ -553,7 +532,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             } completion:NULL];
         }
         
-        //[self resetCachedAssets];
         //TODO: I think call to purgeInvalidSelectedAssets can be deleted.
         [self purgeInvalidSelectedAssets];
         [collectionView reloadData];
@@ -644,11 +622,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     // encode gridThumbnailSize
     [coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
     
-    
-    //TODO: Delete not used
-    //NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.assetsFetchResults];
-    //[coder encodeObject:localIdentifierStrings forKey:@"assetsFetchResultStrings"];
-    
     // encode selected PHAssets
     NSArray *selectedLocalIdentifierStrings = [self convertArrayOfAssetsToArrayOfIdentifierStrings:self.selectedPHAssets];
     
@@ -738,10 +711,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     // decode gridThumbnailSize
     self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
     
-    //TODO: Delete no longer used
-    //NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"assetsFetchResultStrings"];
-    //self.assetsFetchResults = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
-    
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
     
     self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
@@ -765,12 +734,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     }
     
     NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
-    
-    //NOTE: This workaround did not solve the problem of not restoring the position in UICollectionView
-    //[self.collectionView reloadData];
-    
-    //[self purgeInvalidSelectedAssets];
-    
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets
@@ -810,27 +773,4 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return [assets copy];
 }
 
-//TODO: Delete no longer used
-//- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
-//{
-//    // Create an NSArray of PHAsset localIdentifier strings
-//    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
-//    for (PHAsset *asset in fetchResult)
-//    {
-//        [assetIdentifiers addObject:asset.localIdentifier];
-//    }
-//    
-//    return [assetIdentifiers copy];
-//}
-
-//TODO: Delete function convertArrayOfStringsToAssetFetchResult
-//- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
-//{
-//    // If these are burst assets, we must ensure we get all of them
-//    PHFetchOptions *options = [[PHFetchOptions alloc] init];
-//    options.includeAllBurstAssets = YES;
-//    // We also need them in the right order.
-//    options.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
-//    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:options];
-//}
 @end
