@@ -337,7 +337,20 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     [self.navigationController popViewControllerAnimated:YES];
 }
 
+- (IBAction)endTransSliderChange:(id)sender {
+    self.doneButton.enabled = NO;
+    [self showInvertedImage];
+}
 
+- (IBAction)startTransSliderChange:(id)sender {
+    self.doneButton.enabled = NO;
+    [self showInvertedImage];
+}
+
+- (IBAction)thresholdSliderChange:(id)sender {
+    self.doneButton.enabled = NO;
+    [self showInvertedImage];
+}
 
 #pragma mark - TFSUtilityProgressUser
 - (void)progressAt: (float)percentComplete

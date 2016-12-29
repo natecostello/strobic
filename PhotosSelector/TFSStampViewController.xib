@@ -58,16 +58,25 @@
                     <constraints>
                         <constraint firstAttribute="height" constant="31" id="e8y-Yo-L7f"/>
                     </constraints>
+                    <connections>
+                        <action selector="endTransSliderChange:" destination="-1" eventType="valueChanged" id="YmQ-Qv-wC1"/>
+                    </connections>
                 </slider>
                 <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="7Rs-KF-6gK">
                     <constraints>
                         <constraint firstAttribute="height" constant="31" id="eWf-Ao-Zrf"/>
                     </constraints>
+                    <connections>
+                        <action selector="startTransSliderChange:" destination="-1" eventType="valueChanged" id="JPA-Ht-sdO"/>
+                    </connections>
                 </slider>
                 <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="DOb-uR-nvi">
                     <constraints>
                         <constraint firstAttribute="height" constant="31" id="dWD-Pn-Ebp"/>
                     </constraints>
+                    <connections>
+                        <action selector="thresholdSliderChange:" destination="-1" eventType="valueChanged" id="Emz-0g-0Mn"/>
+                    </connections>
                 </slider>
                 <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="O8R-cA-kC0">
                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
