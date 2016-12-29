@@ -16,7 +16,7 @@
 #import "TFSUtility.h"
 #import "TFSTimeStampBarButton.h"
 
-@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation>
+@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
@@ -150,11 +150,18 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     //Set title
     self.title = self.assetCollection.localizedTitle;
+    
+    self.navigationController.delegate = self;
 }
 
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskPortrait;
 }
 
 #pragma mark - Navigation
@@ -602,6 +609,14 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     }
     
 }
+
+#pragma mark - UINavigationControllerDelegate
+
+- (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
+{
+    return [self supportedInterfaceOrientations];
+}
+
 
 #pragma mark - UIViewControllerRestoration
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder

@@ -16,7 +16,7 @@
 
 @import Photos;
 
-@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver>
+@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver, UINavigationControllerDelegate>
 
 //@property (nonatomic, strong) PHFetchResult *burstsFetch;
 //@property (nonatomic, strong) PHFetchResult *cameraRollFetch;
@@ -113,11 +113,21 @@ static int favoritesRow = 3;
     // self.navigationItem.rightBarButtonItem = self.editButtonItem;
 }
 
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
+    self.navigationController.delegate = self;
+}
+
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.
 }
 
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskPortrait;
+}
 
 #pragma mark - Table view data source
 
@@ -329,6 +339,13 @@ static int favoritesRow = 3;
         }
         
     });
+}
+
+#pragma mark - UINavigationControllerDelegate
+
+- (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
+{
+    return [self supportedInterfaceOrientations];
 }
 
 #pragma mark - ViewControllerRestoration methods

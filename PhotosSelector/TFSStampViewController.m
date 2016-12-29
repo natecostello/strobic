@@ -13,7 +13,7 @@
 #import "TFSPhotoSelectCollectionViewCell.h"
 #import "TFSPhotoStore.h"
 
-@interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource>
+@interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource, UINavigationControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 
@@ -116,7 +116,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    //TODO: should call super
+    [super viewWillAppear:animated];
     NSLog(@"TFSStampViewController viewWillAppear called");
     
     //set self as progressUser to TFSUtility
@@ -154,6 +154,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.doneButton.enabled = NO;
     
     self.navigationController.navigationBar.hidden = YES;
+    
+    self.navigationController.delegate = self;
 }
 
 - (void)didReceiveMemoryWarning {
@@ -164,14 +166,21 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // TODO: Figure out if this is the correct place for the call to stamp
 - (void)viewDidAppear:(BOOL)animated
 {
+    [super viewDidAppear:animated];
     NSLog(@"TFSStampViewController viewDidAppear called");
 }
 
 // TODO: Figure out if this is the correct place to get rid of references to images
 - (void)viewWillDisappear:(BOOL)animated
 {
+    [super viewWillDisappear:animated];
     NSLog(@"TFSStampViewController viewWillDisappear called");
     self.stampImageView.image = nil;
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskPortrait;
 }
 
 /*
@@ -475,6 +484,14 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     cell.representedAssetIdentifier = [NSString stringWithFormat:@"%ld", (long)index];
     
     return cell;
+}
+
+
+#pragma mark - UINavigationControllerDelegate
+
+- (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
+{
+    return [self supportedInterfaceOrientations];
 }
 
 @end

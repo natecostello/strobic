@@ -11,7 +11,7 @@
 #import "TFSUtilityProgressUser.h"
 #import "TFSStampViewController.h"
 
-@interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser>
+@interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
@@ -77,10 +77,13 @@
     tapRecognizer.numberOfTapsRequired = 1;
     
     [self.view addGestureRecognizer:tapRecognizer];
+    
+    
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    [super viewWillAppear:animated];
     NSLog(@"TFSDisplayViewController viewWillAppear called");
     
     //set self as progressUser to TFSUtility
@@ -109,6 +112,8 @@
     // Start with nav and toolbar visible
     self.navigationController.navigationBar.hidden = NO;
     self.toolBar.hidden = NO;
+    
+    self.navigationController.delegate = self;
 }
 
 - (void)didReceiveMemoryWarning {
@@ -118,8 +123,14 @@
 
 - (void)viewWillDisappear:(BOOL)animated
 {
+    [super viewWillDisappear:animated];
     NSLog(@"TFSDisplayViewController viewWillDisappear called");
     self.stampImageView.image = nil;
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskAllButUpsideDown;
 }
 
 /*
@@ -272,7 +283,12 @@
     self.toolBar.hidden = !self.toolBar.hidden;
 }
 
-#pragma mark - Temp Holding Stubs
+#pragma mark - UINavigationControllerDelegate
+
+- (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
+{
+    return [self supportedInterfaceOrientations];
+}
 
 
 

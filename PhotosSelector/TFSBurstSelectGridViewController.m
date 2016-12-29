@@ -15,7 +15,7 @@
 
 @import Photos;
 
-@interface TFSBurstSelectGridViewController () <PHPhotoLibraryChangeObserver>
+@interface TFSBurstSelectGridViewController () <PHPhotoLibraryChangeObserver, UINavigationControllerDelegate>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
@@ -108,6 +108,8 @@ static CGSize assetGridThumbnailSize;
     
     // Set title
     self.title = self.burstCollection.localizedTitle;
+    
+    self.navigationController.delegate = self;
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -185,6 +187,11 @@ static CGSize assetGridThumbnailSize;
     
     [self.navigationController pushViewController:photoSelectGVC animated:YES];
     
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return UIInterfaceOrientationMaskPortrait;
 }
 
 #pragma mark <UICollectionViewDelegate>
@@ -376,6 +383,14 @@ static CGSize assetGridThumbnailSize;
         [collectionView reloadData];
     });
 }
+
+#pragma mark - UINavigationControllerDelegate
+
+- (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
+{
+    return [self supportedInterfaceOrientations];
+}
+
 
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
