@@ -38,7 +38,7 @@
                         <barButtonItem style="plain" systemItem="flexibleSpace" id="5EX-Ez-8AF"/>
                         <barButtonItem style="plain" id="4FX-0A-ZVb">
                             <view key="customView" contentMode="scaleToFill" id="eKD-wd-oLo" customClass="TFSTimeStampBarButton">
-                                <rect key="frame" x="185" y="0.0" width="44" height="44"/>
+                                <rect key="frame" x="165" y="0.0" width="44" height="44"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
                                 <connections>

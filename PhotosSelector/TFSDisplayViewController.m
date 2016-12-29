@@ -89,11 +89,19 @@
     //set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
     
+    // Create a new bar button item for editing
+    //Previously had this in init (see TFSPSGCB).  Trying it here
+    UINavigationItem *navItem = self.navigationItem;
+    UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:self action:@selector(pushStampViewController)];
+    navItem.rightBarButtonItem = timeStampButton;
+    navItem.rightBarButtonItem.enabled = NO;
+    
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
         [self showImage];
         self.actionButton.enabled = YES;
+        self.navigationItem.rightBarButtonItem.enabled = YES;
     } else {
         NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
         
@@ -102,12 +110,6 @@
     
     //self.extendedLayoutIncludesOpaqueBars = YES;
     self.automaticallyAdjustsScrollViewInsets = NO;
-    
-    // Create a new bar button item for editing
-    //Previously had this in init (see TFSPSGCB).  Trying it here
-    UINavigationItem *navItem = self.navigationItem;
-    UIBarButtonItem *timeStampButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemEdit target:self action:@selector(pushStampViewController)];
-    navItem.rightBarButtonItem = timeStampButton;
     
     // Start with nav and toolbar visible
     self.navigationController.navigationBar.hidden = NO;
@@ -240,6 +242,7 @@
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
         self.actionButton.enabled = YES;
+        self.navigationItem.rightBarButtonItem.enabled = YES;
     });
     //TODO: Pass on call to self.progressUser.
 }
