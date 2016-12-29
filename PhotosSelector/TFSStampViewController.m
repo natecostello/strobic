@@ -183,15 +183,23 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     return UIInterfaceOrientationMaskPortrait;
 }
 
-/*
-#pragma mark - Navigation
 
-// In a storyboard-based application, you will often want to do a little preparation before navigation
-- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
-    // Get the new view controller using [segue destinationViewController].
-    // Pass the selected object to the new view controller.
+#pragma mark - Navigation
+- (void)insufficientImagesSelected
+{
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Select Additional Image"
+                                                                   message:@"At least four images must be selected to proceed."
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    
+    UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                            style:UIAlertActionStyleDefault
+                                                          handler:^(UIAlertAction * action) {}];
+    
+    [alert addAction:defaultAction];
+    
+    [self presentViewController:alert animated:YES completion:nil];
 }
-*/
+ 
 
 #pragma mark - Save and Restore TFSUtility Parameters
 - (void)saveUtilityParameters
@@ -314,6 +322,11 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (IBAction)refreshButtonPress:(id)sender
 {
+    if ([TFSUtility utility].selectedImageIndexes.count < [[TFSUtility utility].minimumPhotoNumber integerValue])
+    {
+        [self insufficientImagesSelected];
+        return;
+    }
     self.cancelButton.enabled = NO;
     self.doneButton.enabled = NO;
     [self timeStamp];
