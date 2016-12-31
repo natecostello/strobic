@@ -170,6 +170,7 @@
 - (BOOL)saveAssets
 {
     NSLog(@"TFSPhotoStore saveAssets called");
+    NSLog(@"saveAssets assets = %@", self.assets);
     NSArray *arrayOfAssetStrings = [self convertAssetsToArrayOfStrings];
     
     NSString *path = [self photoStoreAssetsArchivePath];
@@ -194,7 +195,14 @@
     {
         NSArray *assets = [self convertArrayOfStringsToAssets:arrayOfAssetStrings];
         
-        return assets;
+        // sort the selectedAssets by date;
+        NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
+        NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
+        
+        NSLog(@"restoreAssets assets = %@", self.assets);
+        
+        
+        return sortedAssets;
     }
 }
 
