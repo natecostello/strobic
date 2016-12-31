@@ -1341,9 +1341,21 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
         
         // TODO: use ci to invert displayResolutionImage
-        CIFilter *invertFilter = [CIFilter filterWithName:@"CIColorInvert"];
-        [invertFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
-        self.displayResolutionImageInverted = [invertFilter valueForKey:kCIOutputImageKey];
+        //CIFilter *monoFilter = [CIFilter filterWithName:@"CIPhotoEffectMono"];
+        //[monoFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        
+        CIFilter *lineScreenFilter = [CIFilter filterWithName:@"CILineScreen"];
+        //[lineScreenFilter setValue:[monoFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+        [lineScreenFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        [lineScreenFilter setValue:[CIVector vectorWithX:150.0 Y:150.0] forKey:@"inputCenter"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:0.0] forKey:@"inputAngle"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:6.0] forKey:@"inputWidth"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:0.5] forKey:@"inputSharpness"];
+        
+        //CIFilter *invertFilter = [CIFilter filterWithName:@"CIColorInvert"];
+        //[invertFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        //self.displayResolutionImageInverted = [invertFilter valueForKey:kCIOutputImageKey];
+        self.displayResolutionImageInverted = [lineScreenFilter valueForKey:kCIOutputImageKey];
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
