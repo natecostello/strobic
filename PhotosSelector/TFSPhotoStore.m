@@ -212,11 +212,14 @@
 
 - (NSArray *)convertArrayOfStringsToAssets:(NSArray *)arrayOfStrings
 {
-    //TODO: Account for bursts via fetchOptions
     NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets called");
     
+    // If these are burst assets, we must ensure we get all of them
+    PHFetchOptions *options = [[PHFetchOptions alloc] init];
+    options.includeAllBurstAssets = YES;
+    
     PHFetchResult *assetsFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings
-                                                                        options:nil];
+                                                                        options:options];
     NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets: assetsFetchResult = %@", assetsFetchResult);
     
     NSMutableArray *assets = [[NSMutableArray alloc] init];

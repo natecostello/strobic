@@ -156,6 +156,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.navigationController.navigationBar.hidden = YES;
     
     self.navigationController.delegate = self;
+    
+    //trying to solve problem of calls to cell for item prior to view will appear
 }
 
 - (void)didReceiveMemoryWarning {
@@ -495,6 +497,14 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     NSLog(@"TFSStampVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
+    
+    if (self.gridThumbnailSize.height == 0 || self.gridThumbnailSize.width == 0)
+    {
+        // Determine the size of the thumbnails to request from TFSPhotoStore
+        CGFloat scale = [UIScreen mainScreen].scale;
+        CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout).itemSize;
+        self.gridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    }
     
     TFSPhotoSelectCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:reuseIdentifier forIndexPath:indexPath];
     
