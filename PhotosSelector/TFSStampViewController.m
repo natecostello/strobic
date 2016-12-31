@@ -437,6 +437,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     NSInteger index = indexPath.item;
     [[TFSUtility utility] selectImageIndex:index];
     [self showInvertedImage];
+    self.doneButton.enabled = NO;
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
@@ -445,6 +446,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     NSInteger index = indexPath.item;
     [[TFSUtility utility] deselectImageIndex:index];
     [self showInvertedImage];
+    self.doneButton.enabled = NO;
 }
 
 
