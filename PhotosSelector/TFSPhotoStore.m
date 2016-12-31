@@ -57,6 +57,7 @@
             //TODO: Consider calling/unarchiving TFSUtility here
             NSLog(@"initializing TFSPhotoStore from archive");
             NSLog(@"self.assets = %@", self.assets);
+            _count = _assets.count;
         }
         
         if (!_assets)
