@@ -505,6 +505,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 corners = [TSImageCorners unscaleCorners:corners
                                              scaleFactor:self.alignmentScaleFactor];
                 
+                // no need to scale keyImageCorners since already full scale
+                TSImageCorners *keyImageCorners = self.warpedCorners[self.keyImageIndex];
+                
                 //  convert to Mat
                 //  preprocess
                 cv::Mat ppImageMat;
@@ -561,7 +564,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 //  get WarpedCorners
                 CVQuad cvCorners = [TSImageCorners corners2Struct:corners];
-                cvCorners = warpCorners(cvCorners, full_homography); //TODO: Fix this to use the new warpedCorners function
+                CVQuad cvKeyImageCorners = [TSImageCorners corners2Struct:keyImageCorners];
+                
+                //NOTE: Fixed this to use the new warpedCorners function
+                //cvCorners = warpCorners(cvCorners, full_homography);
+                cvCorners = warpCorners(cvCorners, cvKeyImageCorners, full_homography);
+                
                 corners = [TSImageCorners struct2Corners:cvCorners];
                 
                 if (!self.warpedCorners){
