@@ -150,37 +150,69 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		7C89D66A1D4D94C3000B5247 /* BackEnd */ = {
+		7C6154C41E19F0B700FA3149 /* CIFilters */ = {
 			isa = PBXGroup;
 			children = (
-				7CCBE4CA1D73149C004040C3 /* TFSUtility.h */,
-				7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */,
-				7C89D67C1D4E5E02000B5247 /* TSImageCorners.h */,
-				7C89D67D1D4E5E02000B5247 /* TSImageCorners.mm */,
-				7C89D67E1D4E5E02000B5247 /* TSHomography.h */,
-				7C89D67F1D4E5E02000B5247 /* TSHomography.m */,
-				7C89D6801D4E5E02000B5247 /* TSTranslationMatrix.h */,
-				7C89D6811D4E5E02000B5247 /* TSTranslationMatrix.m */,
-				7C89D6821D4E5E02000B5247 /* TSSize.h */,
-				7C89D6831D4E5E02000B5247 /* TSSize.m */,
-				7C89D6841D4E5E02000B5247 /* stamping.cpp */,
-				7C89D6851D4E5E02000B5247 /* stamping.hpp */,
 				7C89D6881D4E5E02000B5247 /* multiplyImages.cikernel */,
 				7C89D6891D4E5E02000B5247 /* TSMultiplyImagesFilter.h */,
 				7C89D68A1D4E5E02000B5247 /* TSMultiplyImagesFilter.m */,
 				7C89D68B1D4E5E02000B5247 /* countNonBlack.cikernel */,
 				7C89D68C1D4E5E02000B5247 /* TSCountNonBlackFilter.h */,
+				7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */,
 				7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */,
 				7C4A9E9F1D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.h */,
 				7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */,
-				7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */,
 				7C89D68E1D4E5E02000B5247 /* maxDifference.cikernel */,
 				7C89D68F1D4E5E02000B5247 /* TSMaxDifferenceFilter.h */,
 				7C89D6901D4E5E02000B5247 /* TSMaxDifferenceFilter.m */,
 				7C89D6911D4E5E02000B5247 /* addImages.cikernel */,
 				7C89D6921D4E5E02000B5247 /* TSAddImagesFilter.h */,
 				7C89D6931D4E5E02000B5247 /* TSAddImagesFilter.m */,
-				7C89D66E1D4E5DA9000B5247 /* Convienence */,
+			);
+			name = CIFilters;
+			sourceTree = "<group>";
+		};
+		7C6154C51E19F19300FA3149 /* DataTypesUsed */ = {
+			isa = PBXGroup;
+			children = (
+				7C89D67C1D4E5E02000B5247 /* TSImageCorners.h */,
+				7C89D67D1D4E5E02000B5247 /* TSImageCorners.mm */,
+			);
+			name = DataTypesUsed;
+			sourceTree = "<group>";
+		};
+		7C6154C61E19F1A800FA3149 /* DataTypesUnused */ = {
+			isa = PBXGroup;
+			children = (
+				7C89D6801D4E5E02000B5247 /* TSTranslationMatrix.h */,
+				7C89D6811D4E5E02000B5247 /* TSTranslationMatrix.m */,
+				7C89D6821D4E5E02000B5247 /* TSSize.h */,
+				7C89D6831D4E5E02000B5247 /* TSSize.m */,
+				7C89D67E1D4E5E02000B5247 /* TSHomography.h */,
+				7C89D67F1D4E5E02000B5247 /* TSHomography.m */,
+			);
+			name = DataTypesUnused;
+			sourceTree = "<group>";
+		};
+		7C6154C71E19F66300FA3149 /* New Group */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "New Group";
+			sourceTree = "<group>";
+		};
+		7C89D66A1D4D94C3000B5247 /* BackEnd */ = {
+			isa = PBXGroup;
+			children = (
+				7CCBE4CA1D73149C004040C3 /* TFSUtility.h */,
+				7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */,
+				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
+				7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */,
+				7C89D6851D4E5E02000B5247 /* stamping.hpp */,
+				7C89D6841D4E5E02000B5247 /* stamping.cpp */,
+				7C6154C61E19F1A800FA3149 /* DataTypesUnused */,
+				7C6154C51E19F19300FA3149 /* DataTypesUsed */,
+				7C6154C41E19F0B700FA3149 /* CIFilters */,
 			);
 			name = BackEnd;
 			sourceTree = "<group>";
@@ -188,7 +220,7 @@
 		7C89D66B1D4D94E3000B5247 /* FrontEnd */ = {
 			isa = PBXGroup;
 			children = (
-				7C99BE651E11D619009358AA /* CustomUIElements */,
+				7C6154C71E19F66300FA3149 /* New Group */,
 				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
 				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
 				7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */,
@@ -205,10 +237,6 @@
 				7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */,
 				7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */,
 				7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */,
-				7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */,
-				7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */,
-				7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */,
-				7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */,
 				7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */,
 				7C89D6A51D4E6C71000B5247 /* TFSStampViewController.h */,
 				7C89D6A61D4E6C71000B5247 /* TFSStampViewController.m */,
@@ -216,8 +244,8 @@
 				7CF408601DF4EE900054D326 /* TFSDisplayViewController.h */,
 				7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */,
 				7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */,
-				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
-				7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */,
+				7C99BE651E11D619009358AA /* CustomUIElements */,
+				7C89D66E1D4E5DA9000B5247 /* Convienence */,
 			);
 			name = FrontEnd;
 			sourceTree = "<group>";
@@ -225,6 +253,10 @@
 		7C89D66E1D4E5DA9000B5247 /* Convienence */ = {
 			isa = PBXGroup;
 			children = (
+				7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */,
+				7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */,
+				7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */,
+				7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */,
 				7C89D66F1D4E5DC4000B5247 /* UIImage+Rotate.h */,
 				7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */,
 				7C89D6711D4E5DC4000B5247 /* UIImage+OpenCV.h */,

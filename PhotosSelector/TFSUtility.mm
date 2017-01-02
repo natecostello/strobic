@@ -11,9 +11,6 @@
 #import "UIImage+Rotate.h"
 #import <opencv2/opencv.hpp>
 #import "stamping.hpp"
-#import "TSHomography.h"
-#import "TSSize.h"
-#import "TSTranslationMatrix.h"
 #import "CIImage+OpenCV.h"
 #import "TSCountNonBlackFilter.h"
 #import "TSMultiplyImagesFilter.h"
