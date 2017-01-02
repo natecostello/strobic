@@ -7,7 +7,6 @@
 //
 
 #import "TFSStampViewController.h"
-#import "CVWrapper.h"
 #import "TFSUtility.h"
 #import "TFSUtilityProgressUser.h"
 #import "TFSPhotoSelectCollectionViewCell.h"
