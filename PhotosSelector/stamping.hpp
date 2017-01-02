@@ -91,8 +91,8 @@ cv::Mat translateKeyImage(cv::Mat key_image, cv::Size canvas_size, cv::Mat trans
 cv::Mat warpAndTranslateImage(cv::Mat image, cv::Size canvas_size, cv::Mat homography, cv::Mat translation_matrix);
 
 std::vector<cv::Point2d> warpCorners(std::vector<cv::Point2d> corners, cv::Mat homography);
-CVQuad warpCorners(CVQuad corners, cv::Mat homography); //used
-CVQuad warpCorners(CVQuad corners, CVQuad keyImageCorners, cv::Mat homography);
+CVQuad warpCorners(CVQuad corners, cv::Mat homography);
+CVQuad warpCorners(CVQuad corners, CVQuad keyImageCorners, cv::Mat homography); //used
 std::vector<cv::Point2d> convertPointsToLowerLeftOrigin(std::vector<cv::Point2d> corners, double height);
 std::vector<cv::Point2d> convertPointsToUpperLeftOrigin(std::vector<cv::Point2d> corners, double  height);
 

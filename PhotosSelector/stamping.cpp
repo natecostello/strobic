@@ -25,8 +25,6 @@ using namespace cv;
 
 cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image)
 {
-    //TODO: Proper error handling
-    
     std::vector<DMatch> matches;
     double lowe_ratio = 0.5;
     int norm_type = NORM_L2;
@@ -36,7 +34,7 @@ cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> k
     std::vector<Point2f> points_unal_image;
     correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
     
-    double RANSAC_threshold = 1; // this is what I used previously. TODO: should play with it
+    double RANSAC_threshold = 1; // this is what I used previously.
     //double RANSAC_threshold = 10.0; //
     
     //This call is tricky.  It was done backwards for part of the python implementation.
@@ -48,8 +46,6 @@ cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> k
 
 void getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image, cv::Mat& homography, double reprojectionThreshold)
 {
-    //TODO: Proper error handling
-    
     std::vector<DMatch> matches;
     double lowe_ratio = 0.6;
     int norm_type = NORM_L2;
@@ -439,9 +435,7 @@ std::vector<cv::Mat> computeBorderMasks(std::vector<cv::Mat> images){
 }
 
 void matchFeatures(cv::Mat descriptors_key_image, cv::Mat descriptors_unaligned_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType)
-{
-    //TODO: Proper error handling
-    
+{    
     // BF Matching using ratio test:
     BFMatcher matcher(normType);
     std::vector<std::vector<DMatch>> matches_vec;

@@ -58,12 +58,6 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
         //Set up ciContext
         NSDictionary *options = @{};
         self.ciContext = [CIContext contextWithOptions:options];
-        
-        //Expirement with EAGL
-        //EAGLContext *myEAGLContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
-        //NSDictionary *options = @{ kCIContextWorkingColorSpace : [NSNull null] };
-        //NSDictionary *options = @{};
-        //self.ciContext = [CIContext contextWithEAGLContext:myEAGLContext options:options];
     }
     
     return self;
@@ -85,20 +79,12 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.stampScrollView.maximumZoomScale = 10.0;
     self.stampScrollView.minimumZoomScale = 1.0;
     
-    //inactivate the action button initially
-    //self.actionButton.enabled = NO;
-    
-    //TODO: Delete if works in viewWillAppear
-    //set self as progressUser to TFSUtility
-    //[TFSUtility utility].progressUser = self;
-    
     //set slider values
     self.startTransSlider.value = [[TFSUtility utility].startOpacity floatValue];
     self.endTransSlider.value = [[TFSUtility utility].endOpacity floatValue];
     self.thresholdSlider.value = [[TFSUtility utility].threshold floatValue];
     
     // Set up the collection view
-    //TODO: Make sure this is not a strong cycle (should not be since collection view is weak)
     self.collectionView.delegate = self;
     self.collectionView.dataSource = self;
     
@@ -146,7 +132,6 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
         [self showImage];
     } else {
         // This branch should never happen
-        // TODO: Consider popping back to previous VC
         [self timeStamp];
     }
     
@@ -164,14 +149,12 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     // Dispose of any resources that can be recreated.
 }
 
-// TODO: Figure out if this is the correct place for the call to stamp
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
     NSLog(@"TFSStampViewController viewDidAppear called");
 }
 
-// TODO: Figure out if this is the correct place to get rid of references to images
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
@@ -312,7 +295,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (IBAction)cancelButtonPress:(id)sender
 {
     // Restore TFSUtility Parameters to those saved upon VC Launch if changed
-    // TODO: Doesn't work if image is selected and deselected because TFSUTility has already invalidated its image.
+    // NOTE: Doesn't work if image is selected and deselected because TFSUTility has already invalidated its image.
     if (![self unchangedUtilityParameters])
     {
         [self restoreUtilityParameters];
@@ -364,13 +347,13 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 }
 
 
-//TODO: Move/Eliminate unused code
+//UNUSED
 - (void)displayResolutionImageComplete
 {
     NSLog(@"TFSStampViewController displayResolutionImageComplete called");
 }
 
-//TODO: Move unused code
+//UNUSED
 - (void)fullResolutionImageComplete
 {
     NSLog(@"TFSStampViewController fullResolutionImageComplete called");
@@ -509,12 +492,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     
     // Configure the cell
     NSInteger index = indexPath.item;
-    //TODO: Delete after testing
-    TFSPhotoStore *store = [TFSPhotoStore photoStore];
-    UIImage *thumbnail = [store thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
-    //TODO: Uncomment after testing (and above is deleted)
-    //UIImage *thumbnail = [[TFSPhotoStore photoStore] thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
-    
+    //NOTE:  This is one instance were a photo is requested synchronously from the main thread and could hang if photo is remote.
+    UIImage *thumbnail = [[TFSPhotoStore photoStore] thumbnailAtIndex:index thumbnailSize:self.gridThumbnailSize];
     cell.thumbnailImage.image = thumbnail;
     
     // May not be used but in case
