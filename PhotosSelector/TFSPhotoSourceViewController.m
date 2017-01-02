@@ -114,6 +114,7 @@ static int burstRow = 0;
 {
     [super viewWillAppear:animated];
     self.navigationController.delegate = self;
+    self.title = @"cqwnc";
 }
 
 - (void)didReceiveMemoryWarning {
