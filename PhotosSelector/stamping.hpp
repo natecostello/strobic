@@ -17,7 +17,7 @@ typedef struct {
     cv::Point2d bottomRight;
     cv::Point2d topLeft;
     cv::Point2d topRight;
-} CVQuad;
+} CVQuad; //used
 
 cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image);
 
@@ -27,7 +27,7 @@ std::vector<double> getTransformedDimensions(cv::Mat unaligned_image, cv::Mat ho
 
 void computeKeyPointsAndDescriptors_ORB(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors);
 
-void computeKeyPointsAndDescriptors_AKAZE(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors);
+void computeKeyPointsAndDescriptors_AKAZE(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors); // used
 
 cv::Mat alignImageToKeyImage(cv::Mat key_image, cv::Mat unaligned_image, cv::Mat homography);
 
@@ -41,11 +41,11 @@ cv::Mat computeBorderMask(cv::Mat image);
 
 std::vector<cv::Mat> computeBorderMasks(std::vector<cv::Mat> images);
 
-void matchFeatures(cv::Mat descriptors_key_image, cv::Mat descriptors_unal_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType);
+void matchFeatures(cv::Mat descriptors_key_image, cv::Mat descriptors_unal_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType); //used
 
 void matchFeaturesLSH(cv::Mat descriptors_key_image, cv::Mat descriptors_unaligned_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType);
 
-void correspondPoints(std::vector<cv::KeyPoint> keypoints_key_image, std::vector<cv::KeyPoint> keypoints_unaligned_image, std::vector<cv::DMatch> matches, std::vector<cv::Point2f>& key_image_points, std::vector<cv::Point2f>& unaligned_image_points);
+void correspondPoints(std::vector<cv::KeyPoint> keypoints_key_image, std::vector<cv::KeyPoint> keypoints_unaligned_image, std::vector<cv::DMatch> matches, std::vector<cv::Point2f>& key_image_points, std::vector<cv::Point2f>& unaligned_image_points); //used
 
 void resizeImage(cv::Mat image, cv::Mat& image_scaled, double& factor, int working_resolution);
 
@@ -62,13 +62,13 @@ void computeTransformedMaxDimensions(cv::Size image_size, cv::Mat homography, do
 
 void computeTranslationMatrix(double x_offset, double y_offset, cv::Mat& translation_matrix);
 
-void computeScalingUpMatrix(double factor, cv::Mat& scaleUpMatrix);
+void computeScalingUpMatrix(double factor, cv::Mat& scaleUpMatrix);     //used
 
-void computeScalingDownMatrix(double factor, cv::Mat& scaleDownMatrix);
+void computeScalingDownMatrix(double factor, cv::Mat& scaleDownMatrix); //used
 
 void computeFullSizeHomography(double factor, cv::Mat scaled_homography, cv::Mat& full_homography);
 
-void computeFullSizeHomography(cv::Mat scale_up_matrix, cv::Mat scale_down_matrix, cv::Mat scaled_homography, cv::Mat& full_homography);
+void computeFullSizeHomography(cv::Mat scale_up_matrix, cv::Mat scale_down_matrix, cv::Mat scaled_homography, cv::Mat& full_homography);  //used
 
 void translateKeyImage(cv::Mat key_image, cv::Mat& dst, cv::Size canvas_size, cv::Mat translation_matrix);
 
@@ -78,11 +78,11 @@ cv::Mat timeStamp(cv::Mat key_image, std::vector<cv::Mat> images);
 
 // New Stuff!
 
-double calcResizeFactor(int image_resolution, int working_resolution);
+double calcResizeFactor(int image_resolution, int working_resolution); //used
 cv::Mat resizeImage(cv::Mat image, double factor);
 cv::Mat preprocessImage(cv::Mat image);
-cv::Mat preprocessImageGrayScale(cv::Mat image);
-cv::Mat preprocessImageCLAHE(cv::Mat image);
+cv::Mat preprocessImageGrayScale(cv::Mat image);    //used
+cv::Mat preprocessImageCLAHE(cv::Mat image);        //used
 
 std::vector<cv::Mat> getHomographies(cv::Mat keyImage, std::vector<cv::Mat> images, float factor);
 std::vector<int> calcCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> images_size, std::vector<cv::Mat> images_homographies);
@@ -91,7 +91,7 @@ cv::Mat translateKeyImage(cv::Mat key_image, cv::Size canvas_size, cv::Mat trans
 cv::Mat warpAndTranslateImage(cv::Mat image, cv::Size canvas_size, cv::Mat homography, cv::Mat translation_matrix);
 
 std::vector<cv::Point2d> warpCorners(std::vector<cv::Point2d> corners, cv::Mat homography);
-CVQuad warpCorners(CVQuad corners, cv::Mat homography);
+CVQuad warpCorners(CVQuad corners, cv::Mat homography); //used
 CVQuad warpCorners(CVQuad corners, CVQuad keyImageCorners, cv::Mat homography);
 std::vector<cv::Point2d> convertPointsToLowerLeftOrigin(std::vector<cv::Point2d> corners, double height);
 std::vector<cv::Point2d> convertPointsToUpperLeftOrigin(std::vector<cv::Point2d> corners, double  height);
