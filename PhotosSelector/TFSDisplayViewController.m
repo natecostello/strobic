@@ -31,7 +31,7 @@
 // This is the designated initializer
 - (instancetype)init
 {
-    NSLog(@"TFSDisplayViewController init called");
+    //NSLog(@"TFSDisplayViewController init called");
     self = [super initWithNibName:@"TFSDisplayViewController" bundle:nil];
     
     if (self)
@@ -58,7 +58,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     
-    NSLog(@"TFSDisplayViewController viewDidLoad called");
+    //NSLog(@"TFSDisplayViewController viewDidLoad called");
     // Do any additional setup after loading the view from its nib.
     // Note: The assignments below had to happend in viewDidLoad to work
     self.progressBar.hidden = YES;
@@ -78,7 +78,7 @@
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    NSLog(@"TFSDisplayViewController viewWillAppear called");
+    //NSLog(@"TFSDisplayViewController viewWillAppear called");
     
     // set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
@@ -92,12 +92,12 @@
     
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
-        NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
+        //NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
         [self showImage];
         self.actionButton.enabled = YES;
         self.navigationItem.rightBarButtonItem.enabled = YES;
     } else {
-        NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
+        //NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
         
         [self timeStamp];
     }
@@ -119,7 +119,7 @@
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
-    NSLog(@"TFSDisplayViewController viewWillDisappear called");
+    //NSLog(@"TFSDisplayViewController viewWillDisappear called");
     self.stampImageView.image = nil;
 }
 
@@ -147,7 +147,7 @@
 #pragma mark - Stamping
 - (void)timeStamp
 {
-    NSLog(@"TFSDisplayViewController timeStamp called");
+    //NSLog(@"TFSDisplayViewController timeStamp called");
     // Clear images
     self.stampImageView.image = nil;
     
@@ -164,7 +164,7 @@
 
 - (void)showImage
 {
-    NSLog(@"TFSDisplayViewController showImage called");
+    //NSLog(@"TFSDisplayViewController showImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
@@ -198,7 +198,7 @@
 
 - (void)pushStampViewController
 {
-    NSLog(@"TFSDisplayViewController pushStampViewController called");
+    //NSLog(@"TFSDisplayViewController pushStampViewController called");
     // Push the (edit) stampViewController
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
     [self.navigationController pushViewController:stampVC animated:YES];
@@ -211,23 +211,23 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.progressBar setProgress:progress];
-        NSLog(@"Percent Complete: %f", progress);
+        //NSLog(@"Percent Complete: %f", progress);
     });
 }
 
 - (void)displayResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController displayResolutionImageComplete called");
+    //NSLog(@"TFSDisplayViewController displayResolutionImageComplete called");
 }
 
 - (void)fullResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController fullResolutionImageComplete called");
+    //NSLog(@"TFSDisplayViewController fullResolutionImageComplete called");
 }
 
 - (void)outputResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController outputResolutionImageComplete called");
+    //NSLog(@"TFSDisplayViewController outputResolutionImageComplete called");
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
         self.actionButton.enabled = YES;
@@ -239,7 +239,7 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+        //NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
                                                                        message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
@@ -260,14 +260,14 @@
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
-    NSLog(@"TFSDisplayViewController viewControllerWithRestorationIdentifierPath called");
+    //NSLog(@"TFSDisplayViewController viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
 #pragma mark - GestureResponses
 - (void)respondToTapGesture
 {
-    NSLog(@"Tap Registered");
+    //NSLog(@"Tap Registered");
     self.navigationController.navigationBar.hidden = !self.navigationController.navigationBar.hidden;
     self.toolBar.hidden = !self.toolBar.hidden;
 }

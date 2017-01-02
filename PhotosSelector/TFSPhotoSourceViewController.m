@@ -71,7 +71,7 @@ static int burstRow = 0;
         NSArray *smartAlbums = @[bursts, cameraRoll, recentlyAdded, favorites];
         
         // debug
-        NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
+        //NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
         
         PHFetchResult *topLevelUserCollections = [PHCollectionList fetchTopLevelUserCollectionsWithOptions:nil];
         
@@ -153,12 +153,12 @@ static int burstRow = 0;
         NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
         PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
         collection = [smartAlbumFetchResult firstObject];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+        //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
         
     } else {
         PHFetchResult *userAlbumFetchResult = self.sectionFetchResults[indexPath.section];
         collection = userAlbumFetchResult[indexPath.row];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+        //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
     }
     cell.textLabel.text = collection.localizedTitle;
     cell.textLabel.textAlignment = NSTextAlignmentCenter;
@@ -292,7 +292,7 @@ static int burstRow = 0;
 #pragma mark - PHPhotoLibraryChangeObserver
 
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
-    NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
+    //NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
      main queue before acting on the change as we'll be updating the UI.

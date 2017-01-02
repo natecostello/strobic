@@ -88,9 +88,9 @@ std::vector<double> getTransformedDimensions(cv::Mat unaligned_image, cv::Mat ho
     //process the first point to initialize the maximums and minimums
     //this is accomplished by transforming the point and normalizing it
     //see math behind findHomography in opencv documentation
-    std::cout << "corner_vector=\n" << base_p1 << "\n";
+    //std::cout << "corner_vector=\n" << base_p1 << "\n";
     Mat homo_point = homography * base_p1;
-    std::cout << "Homograph * corner_vector=\n" << homo_point << "\n";
+    //std::cout << "Homograph * corner_vector=\n" << homo_point << "\n";
     double normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
     double normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
     
@@ -124,7 +124,7 @@ void computeKeyPointsAndDescriptors_ORB(cv::Mat image, std::vector<cv::KeyPoint>
 {
     Ptr<ORB> detector = ORB::create();
     detector->detectAndCompute(image, Mat(), keypoints, descriptors);
-    std::cout << " ORB complete\n";
+    //std::cout << " ORB complete\n";
 }
 
 void computeKeyPointsAndDescriptors_AKAZE(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
@@ -184,7 +184,7 @@ cv::Mat computeAverageImage(std::vector<cv::Mat> images)
         else
             p[i] = 1;
     }
-    //    std::cout << "lookup table created\n";
+    //    //std::cout << "lookup table created\n";
     // split channels
     Mat non_black_count = Mat::zeros(images[0].rows, images[0].cols, CV_32FC1);
     
@@ -196,19 +196,19 @@ cv::Mat computeAverageImage(std::vector<cv::Mat> images)
         std::vector<Mat> bgr_channels_non_zero;
         split(image_non_zero, bgr_channels_non_zero);
         
-        //        std::cout << "About to add non_zero_channels\n";
+        //        //std::cout << "About to add non_zero_channels\n";
         
         Mat composite_non_zero = bgr_channels_non_zero[0] + bgr_channels_non_zero[1] + bgr_channels_non_zero[2];
         
-        //        std::cout << "Adding non_zero_channels successful\n";
+        //        //std::cout << "Adding non_zero_channels successful\n";
         
         LUT(composite_non_zero, lookUpTable, composite_non_zero);
-        //        std::cout << "LUT on composit_non_zero successful\n";
+        //        //std::cout << "LUT on composit_non_zero successful\n";
         //        imwrite("composite_non_zero.png", composite_non_zero * 255);
         
         add(non_black_count, composite_non_zero, non_black_count, noArray(), CV_32FC1);
         // I don't think this is necessary to do on separate channels consider optimizing
-        //        std::cout << "one image processed for non_black_count\n";
+        //        //std::cout << "one image processed for non_black_count\n";
     }
     
     Mat non_black_count_c3;
@@ -240,7 +240,7 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
     Mat average_image = computeAverageImage(images);
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to average image: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to average image: " << t << " milliseconds." << '\n';
     
     Mat max_diff_image = average_image.clone();
     
@@ -263,7 +263,7 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         bitwise_not(black_mask, black_mask_inv);
         //        imwrite("border_mask" + std::to_string(i) + ".png", black_mask);
         
-        //        std::cout << "computed border mask\n";
+        //        //std::cout << "computed border mask\n";
         
         // calcuate image difference from average
         //        Mat image = images[i];
@@ -273,7 +273,7 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         image_diff_C3 = abs(image_diff_C3);
         //        imwrite("image_diff_C3_" + std::to_string(i) + ".png", image_diff_C3);
         
-        //        std::cout << "calculated absolute value of average image minus image\n";
+        //        //std::cout << "calculated absolute value of average image minus image\n";
         
         // now have to sum the three channels at each pixel
         // the best way is probably to split and add
@@ -292,13 +292,13 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         
         //Threshold Expirement:
         Mat diff_threshold_mat = Mat::ones(image_diff_C1.rows, image_diff_C1.cols, CV_16UC1)*diff_threshold;
-        //        std::cout << "Completed diff threshold mat construction\n";
+        //        //std::cout << "Completed diff threshold mat construction\n";
         Mat image_diff_threshold;
         compare(image_diff_C1, diff_threshold_mat, image_diff_threshold, CMP_GE);
         
         //        imwrite("image_diff_threshold" + std::to_string(i) + ".png", image_diff_threshold * 255);
         
-        //        std::cout << "Completed diff threshold comparison\n";
+        //        //std::cout << "Completed diff threshold comparison\n";
         
         //Modify image diff by eliminating values below threshold
         Mat image_diff_threshold_inv;
@@ -315,13 +315,13 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         
         //image_diff_mask is a matrix that consists of '1s' at pixel locations where image_diff is greater than max_diff and zero's otherwise.  It is also masked with zeros in areas not covered by image of this iteration
         //        imwrite("image_diff_mask" + std::to_string(i) + ".png", image_diff_mask * 1024);
-        //        std::cout << "created image difference mask\n";
+        //        //std::cout << "created image difference mask\n";
         
         Mat max_diff_mask;
         bitwise_not(image_diff_mask, max_diff_mask);
         
         //max_diff_max is the inverse of image_diff_mask
-        //        std::cout << "created max difference mask\n";
+        //        //std::cout << "created max difference mask\n";
         
         Mat image_keep;
         //        bitwise_and(images[i], images[i], image_keep, image_diff_mask);
@@ -329,14 +329,14 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         //        imwrite("image_keep" + std::to_string(i) + ".png", image_keep);
         // image_keep is the collection of pixels from the image of this iteration that will be carried over going forward.  The correspond to the locations of '1's in image diff mask.
         
-        //        std::cout << "extracted image portion to keep\n";
+        //        //std::cout << "extracted image portion to keep\n";
         
         Mat image_diff_keep;
         //        bitwise_and(image_diff, image_diff, image_diff_keep, image_diff_mask);
         bitwise_or(image_diff_C1, zero_mat_U16, image_diff_keep, image_diff_mask); //seems faster than above by about 80 milliseconds
         //        imwrite("image_diff_keep" + std::to_string(i) + ".png", image_diff_keep);
         
-        //        std::cout << "extracted image difference portion to keep\n";
+        //        //std::cout << "extracted image difference portion to keep\n";
         
         Mat max_diff_keep;
         //        bitwise_and(max_diff, max_diff, max_diff_keep, max_diff_mask);
@@ -344,12 +344,12 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         //        imwrite("max_diff_keep.png", max_diff_keep);
         //        imwrite("max_diff_keep" + std::to_string(i) + ".png", max_diff_keep*1024);
         
-        //        std::cout << "extracted max portion to keep\n";
+        //        //std::cout << "extracted max portion to keep\n";
         
         max_diff = image_diff_keep + max_diff_keep;
         //        imwrite("max_diff" + std::to_string(i) + ".png", max_diff * 1024);
         
-        //        std::cout << "updated max difference\n";
+        //        //std::cout << "updated max difference\n";
         
         Mat max_diff_image_keep;
         //        bitwise_and(max_diff_image, max_diff_image, max_diff_image_keep, max_diff_mask);
@@ -359,56 +359,56 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
         //        imwrite("max_diff_image" + std::to_string(i) + ".png", max_diff_image);
         
         //get rid of trash
-        std::cout << "black_mask rc:" << black_mask.u->refcount << "\n";
+        //std::cout << "black_mask rc:" << black_mask.u->refcount << "\n";
         black_mask.release();
         
-        std::cout << "black_mask_inv rc:" << black_mask_inv.u->refcount << "\n";
+        //std::cout << "black_mask_inv rc:" << black_mask_inv.u->refcount << "\n";
         black_mask_inv.release();
         
-        std::cout << "image_diff_C3 rc:" << image_diff_C3.u->refcount << "\n";
+        //std::cout << "image_diff_C3 rc:" << image_diff_C3.u->refcount << "\n";
         image_diff_C3.release();
         
-        std::cout << "image_diff_bgr_vec[0] rc:" << image_diff_bgr_vec[0].u->refcount << "\n";
+        //std::cout << "image_diff_bgr_vec[0] rc:" << image_diff_bgr_vec[0].u->refcount << "\n";
         image_diff_bgr_vec[0].release();
         
-        std::cout << "image_diff_bgr_vec[1] rc:" << image_diff_bgr_vec[1].u->refcount << "\n";
+        //std::cout << "image_diff_bgr_vec[1] rc:" << image_diff_bgr_vec[1].u->refcount << "\n";
         image_diff_bgr_vec[1].release();
         
-        std::cout << "image_diff_bgr_vec[2] rc:" << image_diff_bgr_vec[2].u->refcount << "\n";
+        //std::cout << "image_diff_bgr_vec[2] rc:" << image_diff_bgr_vec[2].u->refcount << "\n";
         image_diff_bgr_vec[2].release();
         
-        std::cout << "diff_threshold_mat rc:" << diff_threshold_mat.u->refcount << "\n";
+        //std::cout << "diff_threshold_mat rc:" << diff_threshold_mat.u->refcount << "\n";
         diff_threshold_mat.release();
         
-        std::cout << "image_diff_threshold rc:" << image_diff_threshold.u->refcount << "\n";
+        //std::cout << "image_diff_threshold rc:" << image_diff_threshold.u->refcount << "\n";
         image_diff_threshold.release();
         
-        std::cout << "image_diff_threshold_inv rc:" << image_diff_threshold_inv.u->refcount << "\n";
+        //std::cout << "image_diff_threshold_inv rc:" << image_diff_threshold_inv.u->refcount << "\n";
         image_diff_threshold_inv.release();
         
-        std::cout << "image_diff_mask rc:" << image_diff_mask.u->refcount << "\n";
+        //std::cout << "image_diff_mask rc:" << image_diff_mask.u->refcount << "\n";
         image_diff_mask.release();
         
-        std::cout << "max_diff_mask rc:" << max_diff_mask.u->refcount << "\n";
+        //std::cout << "max_diff_mask rc:" << max_diff_mask.u->refcount << "\n";
         max_diff_mask.release();
         
-        std::cout << "image_keep rc:" << image_keep.u->refcount << "\n";
+        //std::cout << "image_keep rc:" << image_keep.u->refcount << "\n";
         image_keep.release();
         
-        std::cout << "image_diff_keep rc:" << image_diff_keep.u->refcount << "\n";
+        //std::cout << "image_diff_keep rc:" << image_diff_keep.u->refcount << "\n";
         image_diff_keep.release();
         
-        std::cout << "max_diff_keep rc:" << max_diff_keep.u->refcount << "\n";
+        //std::cout << "max_diff_keep rc:" << max_diff_keep.u->refcount << "\n";
         max_diff_keep.release();
         
-        std::cout << "max_diff_image_keep rc:" << max_diff_image_keep.u->refcount << "\n";
+        //std::cout << "max_diff_image_keep rc:" << max_diff_image_keep.u->refcount << "\n";
         max_diff_image_keep.release();
         
         //analyze not trash:
 
-        std::cout << "size of average_image :" << sizeof(average_image) << "\n";
-        std::cout << "size of max_diff_image :" << sizeof(max_diff_image) << "\n";
-        std::cout << "size of max_diff :" << sizeof(max_diff) << "\n";
+        //std::cout << "size of average_image :" << sizeof(average_image) << "\n";
+        //std::cout << "size of max_diff_image :" << sizeof(max_diff_image) << "\n";
+        //std::cout << "size of max_diff :" << sizeof(max_diff) << "\n";
     }
     
     return max_diff_image;
@@ -607,7 +607,7 @@ void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> i
     int y_total = margin + std::abs(min_y) + max_y + margin;
     
     canvas_size = Size(x_total, y_total);
-    std::cout << "canvas_size: " << canvas_size << "\n";
+    //std::cout << "canvas_size: " << canvas_size << "\n";
     
     // Calculate offset
     x_offset = std::abs(min_x) + margin;
@@ -679,9 +679,9 @@ void computeTranslationMatrix(double x_offset, double y_offset, cv::Mat& transla
     
     translation_matrix = getPerspectiveTransform(inputQuad, outputQuad);
     
-    std::cout << "x_offset: " << x_offset << "\n";
-    std::cout << "y_offset: " << y_offset << "\n";
-    std::cout << "translation matrix:\n" << translation_matrix << "\n";
+    //std::cout << "x_offset: " << x_offset << "\n";
+    //std::cout << "y_offset: " << y_offset << "\n";
+    //std::cout << "translation matrix:\n" << translation_matrix << "\n";
 }
 
 void computeScalingUpMatrix(double factor, cv::Mat& scale_up_matrix)
@@ -785,10 +785,10 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     resizeImage(key_image, key_image_scaled, factor, working_resolution);
     resizeImages(images, images_scaled, factor);
     
-    std::cout << "scaling factor: " << factor << "\n";
+    //std::cout << "scaling factor: " << factor << "\n";
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to resize all images: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to resize all images: " << t << " milliseconds." << '\n';
     
     // preprocess all scaled images
     t = (double)getTickCount();
@@ -798,7 +798,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
         preprocessImage(img_scaled, img_scaled);  //TODO VERIFY THIS WORKS
     }
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to preproc all images: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to preproc all images: " << t << " milliseconds." << '\n';
     
     // detect and compute features for all scaled images
     t = (double)getTickCount();
@@ -809,7 +809,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     computeKeyPointsAndDescriptors_AKAZE(key_image_scaled, key_image_keypoints, key_image_descriptors);
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to d&c key image features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to d&c key image features: " << t << " milliseconds." << '\n';
     
     t = (double)getTickCount();
     
@@ -824,7 +824,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
         images_descriptors.push_back(img_scaled_descriptors);
     }
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
     
     // compute matching points for all scaled images to scaled key image
     t = (double)getTickCount();
@@ -839,7 +839,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     }
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to match all features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to match all features: " << t << " milliseconds." << '\n';
     
     t = (double)getTickCount();
     
@@ -875,7 +875,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     for (int i = 0; i < num_images; i++){
         Mat full_homography;
         computeFullSizeHomography(up_matrix, down_matrix, images_scaled_homographies[i], full_homography);
-        std::cout << "Homography: \n" << full_homography << "\n";
+        //std::cout << "Homography: \n" << full_homography << "\n";
         images_homographies.push_back(full_homography);
     }
     
@@ -915,14 +915,14 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     images_canvas.push_back(key_image_canvas);
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time for remainder before computeMaxDiff: " << t << " milliseconds." << '\n';
+    //std::cout << "Time for remainder before computeMaxDiff: " << t << " milliseconds." << '\n';
     
     
     t = (double)getTickCount();
     
     Mat final_image = computeMaxDiffImageOP(images_canvas, 30);
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to computeMaxDiff: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to computeMaxDiff: " << t << " milliseconds." << '\n';
     
     return final_image;
 }
@@ -946,7 +946,7 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
     computeKeyPointsAndDescriptors_AKAZE(key_image_scaled, key_image_keypoints, key_image_descriptors);
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to d&c key image features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to d&c key image features: " << t << " milliseconds." << '\n';
     
     t = (double)getTickCount();
     
@@ -961,7 +961,7 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
         images_descriptors.push_back(img_scaled_descriptors);
     }
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
     
     // compute matching points for all scaled images to scaled key image
     t = (double)getTickCount();
@@ -976,7 +976,7 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
     }
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
-    std::cout << "Time to match all features: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to match all features: " << t << " milliseconds." << '\n';
     
     t = (double)getTickCount();
     

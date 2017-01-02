@@ -142,7 +142,7 @@
 
 - (void)setSelectedImageIndexes:(NSArray *)selectedImageIndexes
 {
-    NSLog(@"TFSUtility setSelectedImageIndexes (synthesized setter) called");
+    //NSLog(@"TFSUtility setSelectedImageIndexes (synthesized setter) called");
     _validDisplayResolutionAverageImage = NO;
     _validFullResolutionAverageImage = NO;
     _validOutputResolutionAverageImage = NO;
@@ -190,19 +190,19 @@
 
 - (void)selectImageIndex:(NSInteger)index
 {
-    NSLog(@"TFSUtility selectImageIndex called");
+    //NSLog(@"TFSUtility selectImageIndex called");
     
     NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
     
     // Test for membership
     if (![self.imageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was not found in imageIndexes");
+        //NSLog(@"Index was not found in imageIndexes");
         return;
     }
     if ([self.selectedImageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was already found in selectedImageIndexes");
+        //NSLog(@"Index was already found in selectedImageIndexes");
         return;
     }
     
@@ -215,19 +215,19 @@
 
 - (void)deselectImageIndex:(NSInteger)index
 {
-    NSLog(@"TFSUtility deselectImageIndex called");
+    //NSLog(@"TFSUtility deselectImageIndex called");
     
     NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
     
     // Test for membership
     if (![self.imageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was not found in imageIndexes");
+        //NSLog(@"Index was not found in imageIndexes");
         return;
     }
     if (![self.selectedImageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was already not found in selectedImageIndexes");
+        //NSLog(@"Index was already not found in selectedImageIndexes");
         return;
     }
     
@@ -279,7 +279,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (instancetype)initPrivate
 {
-    NSLog(@"TFSUtility initPrivate called");
+    //NSLog(@"TFSUtility initPrivate called");
     self = [super init];
     
     if (self)
@@ -289,7 +289,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (archive)
         {
-            NSLog(@"initializing TFSUtility from archive");
+            //NSLog(@"initializing TFSUtility from archive");
             _warpedCornersComplete = archive.warpedCornersComplete;
             _startOpacity = archive.startOpacity;
             _endOpacity = archive.endOpacity;
@@ -335,7 +335,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         }
         else
         {
-            NSLog(@"initializing TFSUtility fresh");
+            //NSLog(@"initializing TFSUtility fresh");
             
             // Set minimum number of photos that can be stamped
             _minimumPhotoNumber = [NSNumber numberWithInt:4];
@@ -790,7 +790,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
                 
                 //TSImageCorners *corners = self.warpedCorners[i];
                 TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
@@ -803,53 +803,53 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 
                 // Feed warp filter into the diff filter
                 [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
                 [maxDiffFilter setValue:self.outputResolutionAverageImage forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // set diff image in diff filter
                 [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set threshold in diff filter
                 [maxDiffFilter setValue:self.threshold forKey:@"inputThreshold"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set opacity in diff filter
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 // Update opacity
-                NSLog(@"Opacity for this iteration is %f", opacity);
+                //NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 t1 = (double)cv::getTickCount();
                 // Feed the output of the diff filter back into the image accumulator
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
                 
                 
                 // Repeat
                 t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
-                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                //std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
                 
                 self.progress += progressIncrement;
                 if (self.progressUser)
@@ -888,7 +888,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
     
     self.validOutputResolutionImage = YES;
     self.validDisplayResolutionImage = YES;
@@ -934,7 +934,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete output resolution image: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to complete output resolution image: " << t << " milliseconds." << '\n';
 }
 
 #pragma mark - Archiving functions
@@ -1044,7 +1044,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete display resolution image: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to complete display resolution image: " << t << " milliseconds." << '\n';
 }
 
 - (void)createFullResolutionImage
@@ -1083,7 +1083,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
 }
 
 - (void)averageAllImagesForDisplayResolution
@@ -1444,7 +1444,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
                 
                 //TSImageCorners *corners = self.warpedCorners[i];
                 TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
@@ -1457,53 +1457,53 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 
                 // Feed warp filter into the diff filter
                 [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
                 [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // set diff image in diff filter
                 [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set threshold in diff filter
                 [maxDiffFilter setValue:self.threshold forKey:@"inputThreshold"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set opacity in diff filter
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 // Update opacity
-                //NSLog(@"Opacity for this iteration is %f", opacity);
+                ////NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 t1 = (double)cv::getTickCount();
                 // Feed the output of the diff filter back into the image accumulator
                 [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                //std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
                 
                 
                 // Repeat
                 t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
-                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                //std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
                 
                 self.progress += progressIncrement;
                 if (self.progressUser)
@@ -1548,7 +1548,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    //std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
     
     self.validDisplayResolutionImage = YES;
     [self.progressUser displayResolutionImageComplete];
@@ -1634,7 +1634,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 
                 // Update opacity
-                NSLog(@"Opacity for this iteration is %f", opacity);
+                //NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 // Feed the output of the diff filter back into the image accumulator
@@ -1664,7 +1664,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // TODO: create inverted displayResolutionImage
         
-        NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
+        //NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
         // TODO: See if this improves VM Memory Usage: (did not)
         //CIContext *altCIContext = [CIContext contextWithOptions:@{}];
         
@@ -1684,7 +1684,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Check the retain count of cgImage (show 2)
         //CFIndex count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage= %ld", count);
+        ////NSLog(@"retain count on cgImage= %ld", count);
         
         //cgImage = nil; //TODO: See if this works
         //CGImageRelease(cgImage);
@@ -1693,7 +1693,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         
         t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-        std::cout << "Time to extract from accumulator and convert to UIImage: " << t << " milliseconds." << '\n';
+        //std::cout << "Time to extract from accumulator and convert to UIImage: " << t << " milliseconds." << '\n';
         
         //self.diffImage = [imageAccumulator image];
         
