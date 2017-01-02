@@ -351,7 +351,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 7CD376FE1D3D063A00BBFEA7 /* Build configuration list for PBXProject "PhotosSelector" */;
+			buildConfigurationList = 7CD376FE1D3D063A00BBFEA7 /* Build configuration list for PBXProject "cqwnc" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = English;
 			hasScannedForEncodings = 0;
@@ -592,7 +592,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		7CD376FE1D3D063A00BBFEA7 /* Build configuration list for PBXProject "PhotosSelector" */ = {
+		7CD376FE1D3D063A00BBFEA7 /* Build configuration list for PBXProject "cqwnc" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7CD377121D3D063A00BBFEA7 /* Debug */,
