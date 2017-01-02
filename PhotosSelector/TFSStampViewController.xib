@@ -76,7 +76,7 @@
                         <action selector="startTransSliderChange:" destination="-1" eventType="valueChanged" id="JPA-Ht-sdO"/>
                     </connections>
                 </slider>
-                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.050000000000000003" minValue="0.0" maxValue="0.10000000000000001" translatesAutoresizingMaskIntoConstraints="NO" id="DOb-uR-nvi">
+                <slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.025000000000000001" minValue="0.0" maxValue="0.10000000000000001" translatesAutoresizingMaskIntoConstraints="NO" id="DOb-uR-nvi">
                     <rect key="frame" x="104" y="584" width="257" height="32"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="31" id="dWD-Pn-Ebp"/>

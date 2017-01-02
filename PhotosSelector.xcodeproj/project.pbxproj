@@ -194,13 +194,6 @@
 			name = DataTypesUnused;
 			sourceTree = "<group>";
 		};
-		7C6154C71E19F66300FA3149 /* New Group */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = "New Group";
-			sourceTree = "<group>";
-		};
 		7C89D66A1D4D94C3000B5247 /* BackEnd */ = {
 			isa = PBXGroup;
 			children = (
@@ -220,7 +213,6 @@
 		7C89D66B1D4D94E3000B5247 /* FrontEnd */ = {
 			isa = PBXGroup;
 			children = (
-				7C6154C71E19F66300FA3149 /* New Group */,
 				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
 				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
 				7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */,
