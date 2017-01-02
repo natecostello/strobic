@@ -409,10 +409,6 @@ static CGSize assetGridThumbnailSize;
     NSString *assetCollectionLocalID = [self.burstCollection localIdentifier];
     [coder encodeObject:assetCollectionLocalID forKey:@"assetCollectionLocalID"];
     
-    //TODO: Delete because no longer used
-    //NSArray *localIdentifierStrings = [self convertAssetFetchResultToArrayOfStrings:self.burstFetchResult];
-    //[coder encodeObject:localIdentifierStrings forKey:@"burstFetchResultStrings"];
-    
     NSLog(@"restorabe state of TFSBurstSelectGVC encoded");
 }
 
@@ -441,30 +437,7 @@ static CGSize assetGridThumbnailSize;
     
     self.burstFetchResult = [PHAsset fetchAssetsInAssetCollection:self.burstCollection options:fetchOptions];
     
-    //TODO: Delete no longer used
-    //NSArray *localIdentifierStrings = [coder decodeObjectForKey:@"burstFetchResultStrings"];
-    //self.burstFetchResult = [self convertArrayOfStringsToAssetFetchResult:localIdentifierStrings];
-    
-    
     NSLog(@"restorabe state of TFSBurstSelectGVC decoded");
 }
-
-//TODO: Delete no longer used
-//- (NSArray *)convertAssetFetchResultToArrayOfStrings:(PHFetchResult *)fetchResult
-//{
-//    // Create an NSArray of PHAsset localIdentifier strings
-//    NSMutableArray *assetIdentifiers = [[NSMutableArray alloc] init];
-//    for (PHAsset *asset in fetchResult)
-//    {
-//        [assetIdentifiers addObject:asset.localIdentifier];
-//    }
-//    
-//    return [assetIdentifiers copy];
-//}
-//
-//- (PHFetchResult *)convertArrayOfStringsToAssetFetchResult:(NSArray *)arrayOfStrings
-//{
-//    return [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings options:nil];
-//}
 
 @end
