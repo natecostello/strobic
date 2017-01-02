@@ -285,6 +285,7 @@
 				7CD377041D3D063A00BBFEA7 /* Products */,
 			);
 			sourceTree = "<group>";
+			usesTabs = 0;
 		};
 		7CD377041D3D063A00BBFEA7 /* Products */ = {
 			isa = PBXGroup;
