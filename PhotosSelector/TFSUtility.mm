@@ -431,14 +431,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
 }
 
-
-
-//TODO: Implement detection of bad homographies
-//TODO: Implement handling of bad homographies
-//TODO: Figure out that mess at the end of maxDif
-//TODO: Add progressing to the full resolution functions
-
-
 - (void)computeWarpedCorners
 {
     
@@ -584,7 +576,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                     [self.progressUser progressAt:self.progress];
                 }
                 
-                //TODO: Look into purging and releasing some stuff
                 workingCIImage = nil;
                 ppImageMat.release();
             }
@@ -594,151 +585,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     self.validWarpedCorners = YES;
 }
 
-- (void)averageAllImagesForDisplayResolution
-{
-    @autoreleasepool {
-        
-        
-        //TODO: Implement bounding extent behavior
-        
-        // Set up progress
-        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
-        
-        if (self.progressUser)
-        {
-            [self.progressUser progressAt:self.progress];
-        }
-        
-        // Set up filters
-        
-        // The warp filter will be used to warp each image to register with the key image
-        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
-        
-        // The countNonBlackFilter produces an image with a scaling factor related to the number
-        // of non black pixels across all post-registered images at each post-registered pixel location
-        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
-        
-        // The multFilter takes in an ith image, a non_black_count image,
-        // and produces an image that reflects the input image pixes scaled by the number
-        // of non_black images for each pixel location within the input filter
-        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
-        
-        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
-        // average image
-        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
-        
-        
-        // Create a black core image
-        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
-        CIImage *blackImage = [CIImage imageWithColor:black];
-        
-        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.displayScaleFactor]];
-        
-        // Allocate a pointer to the multiplier CI
-        CIImage *averageImageMuliplierCI;
-        
-        @autoreleasepool {
-            // Create an imageAccumulator
-            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                           format:kCIFormatRGBAh
-                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
-            
-            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
-            
-            for (NSNumber *index in self.selectedImageIndexes){
-                int i = (int)[index integerValue];
-                
-                // See if this helps memory: (it did)
-                @autoreleasepool {
-                    // Warp the images to start with
-                    [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
-                    TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
-                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
-                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
-                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
-                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
-                    
-                    // Feed warp output into the count non black filter
-                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                    [countNonBlackFilter setValue:[imageAccumulator image]
-                                           forKey:@"inputAccumulatedMultipliers"];
-                    
-                    // Accumulate the non black black count using the image accumulator
-                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
-                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
-                    
-                    // Repeat
-                }
-                
-                self.progress += progressIncrement;
-                if (self.progressUser)
-                {
-                    [self.progressUser progressAt:self.progress];
-                }
-                
-            }
-            
-            // Save a pointer to the final image accumulator output
-            averageImageMuliplierCI = [imageAccumulator image];
-            
-            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
-            imageAccumulator = nil;
-        }
-        
-        
-        // create a new image accumulator
-        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                          format:kCIFormatRGBAh
-                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
-        
-        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
-        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
-        
-        for (NSNumber *index in self.selectedImageIndexes){
-            int i = (int)[index integerValue];
-            
-            // See if this helps (it helped in the previous loop)
-            @autoreleasepool {
-                // Warp the images to start with
-                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
-                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
-                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
-                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
-                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
-                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
-                
-                // Feed warp output into the mult filter
-                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                
-                // Feed the multiplier image into the mult filter
-                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
-                
-                // Feed the mult output into the add filter
-                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                
-                // Feed the running average image into the add filter
-                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
-                
-                // Feed the output of the add filter back into the image accumulator
-                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
-                
-                //repeat
-                self.progress += progressIncrement;
-                if (self.progressUser)
-                {
-                    [self.progressUser progressAt:self.progress];
-                }
-            }
-        }
-        
-        // save a pointer to the average image
-        self.displayResolutionAverageImage = [imageAccumulatorDos image];
-        imageAccumulatorDos = nil;
-        
-    }
-    
-    self.validDisplayResolutionAverageImage = YES;
-}
 
 - (void)averageAllImagesForOutputResolution
 {
@@ -878,328 +724,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         imageAccumulatorDos = nil;
     }
     self.validOutputResolutionAverageImage = YES;
-}
-
-- (void)averageAllImagesForFullResolution
-{
-    @autoreleasepool {
-        
-        // Set up progress
-        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
-        
-        if (self.progressUser)
-        {
-            [self.progressUser progressAt:self.progress];
-        }
-        
-        //TODO: Implement bounding extent behavior
-        //TODO: Sprinkle some autoreleases
-        
-        
-        // Set up filters
-        
-        // The warp filter will be used to warp each image to register with the key image
-        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
-        
-        // The countNonBlackFilter produces an image with a scaling factor related to the number
-        // of non black pixels across all post-registered images at each post-registered pixel location
-        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
-        
-        // The multFilter takes in an ith image, a non_black_count image,
-        // and produces an image that reflects the input image pixes scaled by the number
-        // of non_black images for each pixel location within the input filter
-        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
-        
-        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
-        // average image
-        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
-        
-        
-        // Create a black core image
-        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
-        CIImage *blackImage = [CIImage imageWithColor:black];
-        
-        CGRect keyImageExtent = [TSImageCorners boundingRect:self.warpedCorners[self.keyImageIndex]];
-        
-        // Allocate a pointer to the multiplier CI
-        CIImage *averageImageMuliplierCI;
-        
-        @autoreleasepool {
-            // Create an imageAccumulator
-            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                           format:kCIFormatRGBAh
-                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
-            
-            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
-            
-            for (NSNumber *index in self.selectedImageIndexes){
-                int i = (int)[index integerValue];
-                
-                @autoreleasepool {
-                    // Warp the images to start with
-                    [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
-                    TSImageCorners *corners = self.warpedCorners[i];
-                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
-                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
-                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
-                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
-                    
-                    // Feed warp output into the count non black filter
-                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                    [countNonBlackFilter setValue:[imageAccumulator image]
-                                           forKey:@"inputAccumulatedMultipliers"];
-                    
-                    // Accumulate the non black black count using the image accumulator
-                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
-                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
-                    
-                    // Repeat
-                }
-                
-                self.progress += progressIncrement;
-                if (self.progressUser)
-                {
-                    [self.progressUser progressAt:self.progress];
-                }
-            }
-            
-            // Save a pointer to the final image accumulator output
-            averageImageMuliplierCI = [imageAccumulator image];
-            
-            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
-            imageAccumulator = nil;
-        }
-        
-        
-        
-        // create a new image accumulator
-        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                          format:kCIFormatRGBAh
-                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
-        
-        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
-        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
-        
-        for (NSNumber *index in self.selectedImageIndexes){
-            int i = (int)[index integerValue];
-            
-            // See if this helps (it helped in the previous loop)
-            @autoreleasepool {
-                // Warp the images to start with
-                [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
-                TSImageCorners *corners = self.warpedCorners[i];
-                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
-                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
-                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
-                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
-                
-                // Feed warp output into the mult filter
-                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                
-                // Feed the multiplier image into the mult filter
-                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
-                
-                // Feed the mult output into the add filter
-                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                
-                // Feed the running average image into the add filter
-                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
-                
-                // Feed the output of the add filter back into the image accumulator
-                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
-                
-                //repeat
-            }
-            
-            self.progress += progressIncrement;
-            if (self.progressUser)
-            {
-                [self.progressUser progressAt:self.progress];
-            }
-        }
-        
-        // save a pointer to the average image
-        self.fullResolutionAverageImage = [imageAccumulatorDos image];
-        imageAccumulatorDos = nil;
-        
-    }
-    
-    self.validFullResolutionAverageImage = YES;
-}
-
-- (void)computeMaxDifferenceForDisplayResolution
-{
-    float t;
-    t = (double)cv::getTickCount();
-    
-    @autoreleasepool {
-        
-        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
-        
-        if (self.progressUser)
-        {
-            [self.progressUser progressAt:self.progress];
-        }
-        
-        //TODO: Implement bounding extent behavior
-        //TODO: Implement arbitrary scaling behavior
-        //TODO: Sprinkle some autoreleases
-        
-        // Set up opacity parameters (consider moving to static)
-        
-        float startingOpacity = [self.startOpacity floatValue];
-        float endingOpacity = [self.endOpacity floatValue];
-        float incrementForOpacity = (endingOpacity - startingOpacity)/((float)self.selectedImageIndexes.count - 1.0);
-        float opacity = startingOpacity;
-        
-        // Set up Filters
-        
-        // The warp filter will be used to warp each image to register with the key image
-        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
-        
-        // The diff filter will be used to extract the diff from the series of images
-        CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
-        
-        // Create an image accumulator
-        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.displayScaleFactor]];
-        
-        
-        
-        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                       format:kCIFormatRGBAh
-                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
-        
-        
-        // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
-        [imageAccumulator setImage:self.displayResolutionAverageImage dirtyRect:keyImageExtent];
-        
-        
-        for (NSNumber *index in self.selectedImageIndexes){
-            int i = (int)[index integerValue];
-            
-            //Lets see if autoreleasepool can tamp down some peaks
-            //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
-            @autoreleasepool {
-                
-                float t0;
-                t0 = (double)cv::getTickCount();
-                
-                float t1;
-                t1 = (double)cv::getTickCount();
-                
-                // Warp the images to start with
-                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
-                
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
-
-                //TSImageCorners *corners = self.warpedCorners[i];
-                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
-                
-                t1 = (double)cv::getTickCount();
-                
-                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
-                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
-                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
-                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
-                
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
-
-                t1 = (double)cv::getTickCount();
-                
-                // Feed warp filter into the diff filter
-                [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
-
-                t1 = (double)cv::getTickCount();
-                // Set average image in diff filter
-                [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
-
-                t1 = (double)cv::getTickCount();
-                // set diff image in diff filter
-                [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
-
-                t1 = (double)cv::getTickCount();
-                // Set threshold in diff filter
-                [maxDiffFilter setValue:self.threshold forKey:@"inputThreshold"];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
-
-                t1 = (double)cv::getTickCount();
-                // Set opacity in diff filter
-                [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
-
-                // Update opacity
-                //NSLog(@"Opacity for this iteration is %f", opacity);
-                opacity += incrementForOpacity;
-                
-                t1 = (double)cv::getTickCount();
-                // Feed the output of the diff filter back into the image accumulator
-                [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
-                
-                
-                // Repeat
-                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
-                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
-                
-                self.progress += progressIncrement;
-                if (self.progressUser)
-                {
-                    [self.progressUser progressAt:self.progress];
-                }
-            }
-        }
-        
-        //self.displayResolutionImage = [imageAccumulator image];
-        //CIImage *ciImage = [imageAccumulator image];
-        //CGRect extent = ciImage.extent;
-        //CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
-        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
-        //CGImageRelease(cgImage); //TODO: See if this works
-        
-        self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
-        
-        
-        
-        //self.diffImage = [imageAccumulator image];
-        
-        //messing around with a blur filter
-        //        CIFilter *gaussianBlurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
-        //        [gaussianBlurFilter setValue:self.diffImage forKey:kCIInputImageKey];
-        //        [gaussianBlurFilter setValue:@1 forKey:@"inputRadius"];
-        //
-        //        self.diffImage = [gaussianBlurFilter valueForKey:kCIOutputImageKey];
-        
-        // not sure about all this mess below
-//        NSDictionary *options = @{ };
-//        CIContext *myContext = [CIContext contextWithOptions:options];
-//        //CGRect extent = self.maxDifferenceCI.extent;
-//        CGRect extent = self.diffImage.extent;
-//        //CGImageRef cgImage = [myContext createCGImage:self.maxDifferenceCI fromRect:extent];
-//        CGImageRef cgImage = [myContext createCGImage:self.diffImage fromRect:extent];
-//        
-//        
-//        //UIImage *finalUIImage = [[UIImage alloc] initWithCIImage:self.maxDifferenceCI];
-//        UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
-//        self.testImage = finalUIImage;
-    }
-    
-    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
-    
-    self.validDisplayResolutionImage = YES;
-    [self.progressUser displayResolutionImageComplete];
-
 }
 
 - (void)computeMaxDifferenceForOutputResolution
@@ -1373,6 +897,665 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 }
 
 
+- (void)createOutputResolutionImage
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    self.progress = 0.0;
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        if (!self.validWarpedCorners)
+        {
+            return;
+        }
+        [self averageAllImagesForOutputResolution];
+        [self computeMaxDifferenceForOutputResolution];
+        
+    }
+    
+    if (!self.validOutputResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        [self averageAllImagesForOutputResolution];
+        [self computeMaxDifferenceForOutputResolution];
+    }
+    
+    if (!self.validOutputResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForOutputResolution];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete output resolution image: " << t << " milliseconds." << '\n';
+}
+
+#pragma mark - Archiving functions
+- (NSString *)utilityParametersArchivePath
+{
+    NSArray *documentDirectories = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    
+    NSString *documentDirectory = [documentDirectories firstObject];
+    
+    return [documentDirectory stringByAppendingPathComponent:@"utilityParameters.archive"];
+}
+
+- (BOOL)saveUtilityParameters
+{
+    __TFSUtilityArchive *archive = [[__TFSUtilityArchive alloc] init];
+    
+    archive.warpedCornersComplete = self.warpedCornersComplete;
+    archive.startOpacity = self.startOpacity;
+    archive.endOpacity = self.endOpacity;
+    archive.threshold = self.threshold;
+    archive.displayResolution = self.displayResolution;
+    archive.outputResolution = self.outputResolution;
+    
+    archive.selectedImageIndexes = self.selectedImageIndexes;
+    archive.highContrastRegistration = self.highContrastRegistration;
+    
+    archive.displayResolutionImage = self.displayResolutionImage;
+    archive.displayResolutionImageInverted = self.displayResolutionImageInverted;
+    archive.fullResolutionImage = self.fullResolutionImage;
+    archive.outputResolutionImage = self.outputResolutionImage;
+    
+    archive.validDisplayResolutionImage = self.validDisplayResolutionImage;
+    archive.validFullResolutionImage = self.validFullResolutionImage;
+    archive.validOutputResolutionImage = self.validOutputResolutionImage;
+    
+    archive.minimumPhotoNumber = self.minimumPhotoNumber;
+    
+    
+    archive.imageIndexes = self.imageIndexes;
+    archive.keyImageIndex = self.keyImageIndex;
+    archive.fullResolutionAverageImage = self.fullResolutionAverageImage;
+    archive.displayResolutionAverageImage = self.displayResolutionAverageImage;
+    archive.outputResolutionAverageImage = self.outputResolutionAverageImage;
+    
+    archive.warpedCorners = self.warpedCorners;
+    
+    archive.alignmentScaleFactor = self.alignmentScaleFactor;
+    archive.displayScaleFactor = self.displayScaleFactor;
+    archive.outputScaleFactor = self.outputScaleFactor;
+    
+    archive.validWarpedCorners = self.validWarpedCorners;
+    archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
+    archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
+    archive.validOutputResolutionAverageImage = self.validOutputResolutionAverageImage;
+    
+    archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
+    archive.averageImageProgressWeight = self.averageImageProgressWeight;
+    archive.maxDiffImageProgressWeight = self.maxDiffImageProgressWeight;
+    archive.progress = self.progress;
+    
+    NSString *path = [self utilityParametersArchivePath];
+    
+    //Returns YES on success
+    return [NSKeyedArchiver archiveRootObject:archive toFile:path];
+}
+
+- (__TFSUtilityArchive *)restoreUtilityParameters
+{
+    NSString *path = [self utilityParametersArchivePath];
+    
+    __TFSUtilityArchive *archive = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
+    
+    return archive;
+}
+
+#pragma mark - Unused Functions
+
+- (void)createDisplayResolutionImage
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    self.progress = 0.0;
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        [self averageAllImagesForDisplayResolution];
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
+    if (!self.validDisplayResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        [self averageAllImagesForDisplayResolution];
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
+    if (!self.validDisplayResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForDisplayResolution];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete display resolution image: " << t << " milliseconds." << '\n';
+}
+
+- (void)createFullResolutionImage
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    self.progress = 0.0;
+    
+    if (!self.validWarpedCorners)
+    {
+        self.warpedCornerProgressWeight = 0.66;
+        self.averageImageProgressWeight = 0.33 * 0.66;
+        self.maxDiffImageProgressWeight = 0.33 * 0.33;
+        [self computeWarpedCorners];
+        if (!self.validWarpedCorners)
+        {
+            return;
+        }
+        [self averageAllImagesForFullResolution];
+        [self computeMaxDifferenceForFullResolution];
+    }
+    
+    if (!self.validFullResolutionAverageImage)
+    {
+        self.averageImageProgressWeight = 0.66;
+        self.maxDiffImageProgressWeight = 0.33;
+        [self averageAllImagesForFullResolution];
+        [self computeMaxDifferenceForFullResolution];
+    }
+    
+    if (!self.validFullResolutionImage)
+    {
+        self.maxDiffImageProgressWeight = 1.0;
+        [self computeMaxDifferenceForFullResolution];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
+}
+
+- (void)averageAllImagesForDisplayResolution
+{
+    @autoreleasepool {
+        
+        
+        //TODO: Implement bounding extent behavior
+        
+        // Set up progress
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The countNonBlackFilter produces an image with a scaling factor related to the number
+        // of non black pixels across all post-registered images at each post-registered pixel location
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        // The multFilter takes in an ith image, a non_black_count image,
+        // and produces an image that reflects the input image pixes scaled by the number
+        // of non_black images for each pixel location within the input filter
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
+        
+        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
+        // average image
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
+        
+        
+        // Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.displayScaleFactor]];
+        
+        // Allocate a pointer to the multiplier CI
+        CIImage *averageImageMuliplierCI;
+        
+        @autoreleasepool {
+            // Create an imageAccumulator
+            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                           format:kCIFormatRGBAh
+                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+            
+            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            
+            for (NSNumber *index in self.selectedImageIndexes){
+                int i = (int)[index integerValue];
+                
+                // See if this helps memory: (it did)
+                @autoreleasepool {
+                    // Warp the images to start with
+                    [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                    TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
+                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                    
+                    // Feed warp output into the count non black filter
+                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    [countNonBlackFilter setValue:[imageAccumulator image]
+                                           forKey:@"inputAccumulatedMultipliers"];
+                    
+                    // Accumulate the non black black count using the image accumulator
+                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
+                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    
+                    // Repeat
+                }
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+                
+            }
+            
+            // Save a pointer to the final image accumulator output
+            averageImageMuliplierCI = [imageAccumulator image];
+            
+            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
+            imageAccumulator = nil;
+        }
+        
+        
+        // create a new image accumulator
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                          format:kCIFormatRGBAh
+                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
+        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            // See if this helps (it helped in the previous loop)
+            @autoreleasepool {
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                // Feed warp output into the mult filter
+                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the multiplier image into the mult filter
+                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+                
+                // Feed the mult output into the add filter
+                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the running average image into the add filter
+                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+                
+                // Feed the output of the add filter back into the image accumulator
+                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                
+                //repeat
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        // save a pointer to the average image
+        self.displayResolutionAverageImage = [imageAccumulatorDos image];
+        imageAccumulatorDos = nil;
+        
+    }
+    
+    self.validDisplayResolutionAverageImage = YES;
+}
+
+- (void)averageAllImagesForFullResolution
+{
+    @autoreleasepool {
+        
+        // Set up progress
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        //TODO: Implement bounding extent behavior
+        //TODO: Sprinkle some autoreleases
+        
+        
+        // Set up filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The countNonBlackFilter produces an image with a scaling factor related to the number
+        // of non black pixels across all post-registered images at each post-registered pixel location
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        // The multFilter takes in an ith image, a non_black_count image,
+        // and produces an image that reflects the input image pixes scaled by the number
+        // of non_black images for each pixel location within the input filter
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
+        
+        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
+        // average image
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
+        
+        
+        // Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        CGRect keyImageExtent = [TSImageCorners boundingRect:self.warpedCorners[self.keyImageIndex]];
+        
+        // Allocate a pointer to the multiplier CI
+        CIImage *averageImageMuliplierCI;
+        
+        @autoreleasepool {
+            // Create an imageAccumulator
+            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                           format:kCIFormatRGBAh
+                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+            
+            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            
+            for (NSNumber *index in self.selectedImageIndexes){
+                int i = (int)[index integerValue];
+                
+                @autoreleasepool {
+                    // Warp the images to start with
+                    [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
+                    TSImageCorners *corners = self.warpedCorners[i];
+                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                    
+                    // Feed warp output into the count non black filter
+                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    [countNonBlackFilter setValue:[imageAccumulator image]
+                                           forKey:@"inputAccumulatedMultipliers"];
+                    
+                    // Accumulate the non black black count using the image accumulator
+                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
+                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    
+                    // Repeat
+                }
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+            
+            // Save a pointer to the final image accumulator output
+            averageImageMuliplierCI = [imageAccumulator image];
+            
+            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
+            imageAccumulator = nil;
+        }
+        
+        
+        
+        // create a new image accumulator
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                          format:kCIFormatRGBAh
+                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
+        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            // See if this helps (it helped in the previous loop)
+            @autoreleasepool {
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] imageAtIndex:i] forKey:kCIInputImageKey];
+                TSImageCorners *corners = self.warpedCorners[i];
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                // Feed warp output into the mult filter
+                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the multiplier image into the mult filter
+                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+                
+                // Feed the mult output into the add filter
+                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the running average image into the add filter
+                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+                
+                // Feed the output of the add filter back into the image accumulator
+                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                
+                //repeat
+            }
+            
+            self.progress += progressIncrement;
+            if (self.progressUser)
+            {
+                [self.progressUser progressAt:self.progress];
+            }
+        }
+        
+        // save a pointer to the average image
+        self.fullResolutionAverageImage = [imageAccumulatorDos image];
+        imageAccumulatorDos = nil;
+        
+    }
+    
+    self.validFullResolutionAverageImage = YES;
+}
+
+
+- (void)computeMaxDifferenceForDisplayResolution
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        //TODO: Implement bounding extent behavior
+        //TODO: Implement arbitrary scaling behavior
+        //TODO: Sprinkle some autoreleases
+        
+        // Set up opacity parameters (consider moving to static)
+        
+        float startingOpacity = [self.startOpacity floatValue];
+        float endingOpacity = [self.endOpacity floatValue];
+        float incrementForOpacity = (endingOpacity - startingOpacity)/((float)self.selectedImageIndexes.count - 1.0);
+        float opacity = startingOpacity;
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The diff filter will be used to extract the diff from the series of images
+        CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
+        
+        // Create an image accumulator
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.displayScaleFactor]];
+        
+        
+        
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                       format:kCIFormatRGBAh
+                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        
+        // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        [imageAccumulator setImage:self.displayResolutionAverageImage dirtyRect:keyImageExtent];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            //Lets see if autoreleasepool can tamp down some peaks
+            //profile is showing all CGBitmaps as active through out the maxdiff function (it did work)
+            @autoreleasepool {
+                
+                float t0;
+                t0 = (double)cv::getTickCount();
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.displayScaleFactor] forKey:kCIInputImageKey];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                
+                //TSImageCorners *corners = self.warpedCorners[i];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.displayScaleFactor];
+                
+                t1 = (double)cv::getTickCount();
+                
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                
+                // Feed warp filter into the diff filter
+                [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set average image in diff filter
+                [maxDiffFilter setValue:self.displayResolutionAverageImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // set diff image in diff filter
+                [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set threshold in diff filter
+                [maxDiffFilter setValue:self.threshold forKey:@"inputThreshold"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set threshold into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set opacity in diff filter
+                [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Update opacity
+                //NSLog(@"Opacity for this iteration is %f", opacity);
+                opacity += incrementForOpacity;
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the diff filter back into the image accumulator
+                [imageAccumulator setImage:[maxDiffFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed maxDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                
+                // Repeat
+                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
+                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        //self.displayResolutionImage = [imageAccumulator image];
+        //CIImage *ciImage = [imageAccumulator image];
+        //CGRect extent = ciImage.extent;
+        //CGImageRef cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //CGImageRelease(cgImage); //TODO: See if this works
+        
+        self.displayResolutionImage = [maxDiffFilter valueForKey:kCIOutputImageKey];
+        
+        
+        
+        //self.diffImage = [imageAccumulator image];
+        
+        //messing around with a blur filter
+        //        CIFilter *gaussianBlurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+        //        [gaussianBlurFilter setValue:self.diffImage forKey:kCIInputImageKey];
+        //        [gaussianBlurFilter setValue:@1 forKey:@"inputRadius"];
+        //
+        //        self.diffImage = [gaussianBlurFilter valueForKey:kCIOutputImageKey];
+        
+        // not sure about all this mess below
+        //        NSDictionary *options = @{ };
+        //        CIContext *myContext = [CIContext contextWithOptions:options];
+        //        //CGRect extent = self.maxDifferenceCI.extent;
+        //        CGRect extent = self.diffImage.extent;
+        //        //CGImageRef cgImage = [myContext createCGImage:self.maxDifferenceCI fromRect:extent];
+        //        CGImageRef cgImage = [myContext createCGImage:self.diffImage fromRect:extent];
+        //
+        //
+        //        //UIImage *finalUIImage = [[UIImage alloc] initWithCIImage:self.maxDifferenceCI];
+        //        UIImage *finalUIImage = [[UIImage alloc] initWithCGImage:cgImage];
+        //        self.testImage = finalUIImage;
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    
+    self.validDisplayResolutionImage = YES;
+    [self.progressUser displayResolutionImageComplete];
+    
+}
+
+
 - (void)computeMaxDifferenceForFullResolution
 {
     
@@ -1487,14 +1670,14 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Create display UIImage
         //CGRect extent = ciImageScaled.extent;
-//        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
+        //        CGImageRef cgImage = [self.ciContext createCGImage:ciImageScaled fromRect:extent];
         //CGImageRef cgImage = [altCIContext createCGImage:ciImageScaled fromRect:extent];
         //self.displayResolutionImage = [[UIImage alloc] initWithCGImage:cgImage]; //Did not seem to help
         //self.displayResolutionImage = [UIImage imageWithCGImage:cgImage];
-    
+        
         // Create FullSize UIImage
         //extent = ciImage.extent;
-//        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
+        //        cgImage = [self.ciContext createCGImage:ciImage fromRect:extent];
         //cgImage = [altCIContext createCGImage:ciImage fromRect:extent];
         //self.fullResolutionImage = [[UIImage alloc] initWithCGImage:cgImage]; // Did not seem to help
         //self.fullResolutionImage = [UIImage imageWithCGImage:cgImage];
@@ -1542,194 +1725,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 }
 
 
-- (void)createDisplayResolutionImage
-{
-    float t;
-    t = (double)cv::getTickCount();
-    
-    self.progress = 0.0;
-    
-    if (!self.validWarpedCorners)
-    {
-        self.warpedCornerProgressWeight = 0.66;
-        self.averageImageProgressWeight = 0.33 * 0.66;
-        self.maxDiffImageProgressWeight = 0.33 * 0.33;
-        [self computeWarpedCorners];
-        [self averageAllImagesForDisplayResolution];
-        [self computeMaxDifferenceForDisplayResolution];
-    }
-    
-    if (!self.validDisplayResolutionAverageImage)
-    {
-        self.averageImageProgressWeight = 0.66;
-        self.maxDiffImageProgressWeight = 0.33;
-        [self averageAllImagesForDisplayResolution];
-        [self computeMaxDifferenceForDisplayResolution];
-    }
-    
-    if (!self.validDisplayResolutionImage)
-    {
-        self.maxDiffImageProgressWeight = 1.0;
-        [self computeMaxDifferenceForDisplayResolution];
-    }
-    
-    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete display resolution image: " << t << " milliseconds." << '\n';
-}
-
-- (void)createFullResolutionImage
-{
-    float t;
-    t = (double)cv::getTickCount();
-    
-    self.progress = 0.0;
-    
-    if (!self.validWarpedCorners)
-    {
-        self.warpedCornerProgressWeight = 0.66;
-        self.averageImageProgressWeight = 0.33 * 0.66;
-        self.maxDiffImageProgressWeight = 0.33 * 0.33;
-        [self computeWarpedCorners];
-        if (!self.validWarpedCorners)
-        {
-            return;
-        }
-        [self averageAllImagesForFullResolution];
-        [self computeMaxDifferenceForFullResolution];
-    }
-    
-    if (!self.validFullResolutionAverageImage)
-    {
-        self.averageImageProgressWeight = 0.66;
-        self.maxDiffImageProgressWeight = 0.33;
-        [self averageAllImagesForFullResolution];
-        [self computeMaxDifferenceForFullResolution];
-    }
-    
-    if (!self.validFullResolutionImage)
-    {
-        self.maxDiffImageProgressWeight = 1.0;
-        [self computeMaxDifferenceForFullResolution];
-    }
-    
-    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete full resolution image: " << t << " milliseconds." << '\n';
-}
-
-- (void)createOutputResolutionImage
-{
-    float t;
-    t = (double)cv::getTickCount();
-    
-    self.progress = 0.0;
-    
-    if (!self.validWarpedCorners)
-    {
-        self.warpedCornerProgressWeight = 0.66;
-        self.averageImageProgressWeight = 0.33 * 0.66;
-        self.maxDiffImageProgressWeight = 0.33 * 0.33;
-        [self computeWarpedCorners];
-        if (!self.validWarpedCorners)
-        {
-            return;
-        }
-        [self averageAllImagesForOutputResolution];
-        [self computeMaxDifferenceForOutputResolution];
-        
-    }
-    
-    if (!self.validOutputResolutionAverageImage)
-    {
-        self.averageImageProgressWeight = 0.66;
-        self.maxDiffImageProgressWeight = 0.33;
-        [self averageAllImagesForOutputResolution];
-        [self computeMaxDifferenceForOutputResolution];
-    }
-    
-    if (!self.validOutputResolutionImage)
-    {
-        self.maxDiffImageProgressWeight = 1.0;
-        [self computeMaxDifferenceForOutputResolution];
-    }
-    
-    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
-    std::cout << "Time to complete output resolution image: " << t << " milliseconds." << '\n';
-}
-
-#pragma mark - Archiving functions
-- (NSString *)utilityParametersArchivePath
-{
-    NSArray *documentDirectories = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
-    
-    NSString *documentDirectory = [documentDirectories firstObject];
-    
-    return [documentDirectory stringByAppendingPathComponent:@"utilityParameters.archive"];
-}
-
-- (BOOL)saveUtilityParameters
-{
-    __TFSUtilityArchive *archive = [[__TFSUtilityArchive alloc] init];
-    
-    archive.warpedCornersComplete = self.warpedCornersComplete;
-    archive.startOpacity = self.startOpacity;
-    archive.endOpacity = self.endOpacity;
-    archive.threshold = self.threshold;
-    archive.displayResolution = self.displayResolution;
-    archive.outputResolution = self.outputResolution;
-    
-    archive.selectedImageIndexes = self.selectedImageIndexes;
-    archive.highContrastRegistration = self.highContrastRegistration;
-    
-    archive.displayResolutionImage = self.displayResolutionImage;
-    archive.displayResolutionImageInverted = self.displayResolutionImageInverted;
-    archive.fullResolutionImage = self.fullResolutionImage;
-    archive.outputResolutionImage = self.outputResolutionImage;
-    
-    archive.validDisplayResolutionImage = self.validDisplayResolutionImage;
-    archive.validFullResolutionImage = self.validFullResolutionImage;
-    archive.validOutputResolutionImage = self.validOutputResolutionImage;
-    
-    archive.minimumPhotoNumber = self.minimumPhotoNumber;
-    
-    
-    archive.imageIndexes = self.imageIndexes;
-    archive.keyImageIndex = self.keyImageIndex;
-    archive.fullResolutionAverageImage = self.fullResolutionAverageImage;
-    archive.displayResolutionAverageImage = self.displayResolutionAverageImage;
-    archive.outputResolutionAverageImage = self.outputResolutionAverageImage;
-    
-    archive.warpedCorners = self.warpedCorners;
-    
-    archive.alignmentScaleFactor = self.alignmentScaleFactor;
-    archive.displayScaleFactor = self.displayScaleFactor;
-    archive.outputScaleFactor = self.outputScaleFactor;
-    
-    archive.validWarpedCorners = self.validWarpedCorners;
-    archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
-    archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
-    archive.validOutputResolutionAverageImage = self.validOutputResolutionAverageImage;
-    
-    archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
-    archive.averageImageProgressWeight = self.averageImageProgressWeight;
-    archive.maxDiffImageProgressWeight = self.maxDiffImageProgressWeight;
-    archive.progress = self.progress;
-    
-    NSString *path = [self utilityParametersArchivePath];
-    
-    //Returns YES on success
-    return [NSKeyedArchiver archiveRootObject:archive toFile:path];
-}
-
-- (__TFSUtilityArchive *)restoreUtilityParameters
-{
-    NSString *path = [self utilityParametersArchivePath];
-    
-    __TFSUtilityArchive *archive = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
-    
-    return archive;
-}
-
 @end
+
+#pragma mark - Archiving Helper Class
 
 @implementation __TFSUtilityArchive
 
@@ -1831,4 +1829,5 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
     return self;
 }
+
 @end
