@@ -221,10 +221,8 @@ static int burstRow = 0;
         photoSelectGVC.assetCollection = smartAlbumCollection;
         
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
-
-        //TODO: Delete this and test:
-        return;
     }
+    
     // If user album
     if (indexPath.section == userAlbumIndex)
     {
