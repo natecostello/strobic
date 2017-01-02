@@ -23,138 +23,6 @@
 using namespace cv;
 //using namespace cv::xfeatures2d;
 
-//cv::Mat createKeyImageCanvas(cv::Mat key_image, std::vector<cv::Mat> images)
-//{
-//    double factor = 0.5;
-//    //double factor = 1.0;
-//    
-//    // scale the key image
-//    Mat key_image_scaled;
-//    resize(key_image, key_image_scaled, Size(), factor, factor);
-//    std::cout << "scaled key_image\n";
-//    
-//    // scale the remaining images
-//    std::vector<Mat> images_scaled;
-//    Mat image_scaled;
-//    for (Mat img : images){
-//        resize(img, image_scaled, Size(), factor, factor);
-//        images_scaled.push_back(image_scaled.clone());
-//    }
-//    
-//    // find homagraphy and bounding x y values for each image
-//    double min_x = 0;
-//    double min_y = 0;
-//    double max_x = key_image_scaled.cols;
-//    double max_y = key_image_scaled.rows;
-//    
-//    std::cout << "min_x: " << min_x << " min_y: " << min_y
-//    << " max_x: " << max_x << " max_y: " << max_y << '\n';
-//    
-//    Mat homography_matrix;
-//    std::vector<double> aligned_dimensions;
-//    
-//    // Find bounding canvas dimensions
-//    for (Mat img : images_scaled){
-//        homography_matrix = getHomography(key_image_scaled, img);
-//        
-//        if (homography_matrix.empty()) {
-//            // TODO: throw an exeption (probably in getHomography)
-//            std::cout << "Could not calculate homography";
-//        }
-//        
-//        std::cout << "Untranslated Homography:\n" << homography_matrix << "\n";
-//        
-//        aligned_dimensions = getTransformedDimensions(img, homography_matrix);
-//        
-//        // TODO: put this elsewhere
-//        int min_x_index = 0; int min_y_index = 1; int max_x_index = 2; int max_y_index = 3;
-//        
-//        min_x = std::min(min_x, aligned_dimensions[min_x_index]);
-//        min_y = std::min(min_y, aligned_dimensions[min_y_index]);
-//        max_x = std::max(max_x, aligned_dimensions[max_x_index]);
-//        max_y = std::max(max_y, aligned_dimensions[max_y_index]);
-//    }
-//    
-//    std::cout << "min_x: " << min_x << " min_y: " << min_y
-//    << " max_x: " << max_x << " max_y: " << max_y << '\n';
-//    
-//    int margin = 40;
-//    int x_total = margin + std::abs(min_x)/factor + max_x/factor + margin;
-//    int y_total = margin + std::abs(min_y)/factor + max_y/factor + margin;
-//    
-//    Mat canvas(y_total, x_total, CV_8UC3, Scalar(0,0,0));
-//    std::cout << " canvas initilized\n";
-//    
-//    // offset key_image into new canvas
-//    
-//    int x_offset = std::abs(min_x)/factor + margin;
-//    int y_offset = std::abs(min_y)/factor + margin;
-//    std::cout << " key image offset calculated\n";
-//    std::cout << "x_offset " << x_offset << "\n";
-//    std::cout << "y_offset " << y_offset << "\n";
-//    key_image.copyTo(canvas.rowRange(y_offset, y_offset+key_image.rows).colRange(x_offset, x_offset+key_image.cols));
-//    
-//    return canvas;
-//}
-
-//cv::Mat getHomography(cv::Mat key_image, cv::Mat unaligned_image)
-//{
-//    //TODO: Proper error handling
-//    if (!key_image.data || !unaligned_image.data) {
-//        std::cout << " Error reading images\n";
-//    }
-//    
-//    // Get descritors and features
-//    std::vector<KeyPoint> keypoints_key_image, keypoints_unal_image;
-//    Mat descriptors_key_image, descriptors_unal_image;
-//    computeKeyPointsAndDescriptors_SURF(key_image, keypoints_key_image, descriptors_key_image);
-//    computeKeyPointsAndDescriptors_SURF(unaligned_image, keypoints_unal_image, descriptors_unal_image);
-//    
-//    std::vector<DMatch> matches;
-//    double lowe_ratio = 0.6;
-//    int norm_type = NORM_L2;
-//    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
-//    
-//    std::vector<Point2f> points_key_image;
-//    std::vector<Point2f> points_unal_image;
-//    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
-//    
-//    double RANSAC_threshold = 0.05;  //both 2.0 and 1.0 seem too work pretty well on gandee and mar test cases.  Not sure what effect on timing is (seems similar). (and on ried's test)
-//    
-//    //This call is tricky.  It was done backwards for part of the python implementation.
-//    //The terminology to remember is that unaligned image points are the source, and they are
-//    //being mapped to the key image points, which is the destination plane.
-//    Mat homography = findHomography(points_unal_image, points_key_image, RANSAC, RANSAC_threshold);
-//    
-//    return homography;
-//}
-
-//void getHomography(cv::Mat key_image, cv::Mat unaligned_image, cv::Mat& homography, double reprojectionThreshold)
-//{
-//    //TODO: Proper error handling
-//    if (!key_image.data || !unaligned_image.data) {
-//        std::cout << " Error reading images\n";
-//    }
-//    
-//    // Get descritors and features
-//    std::vector<KeyPoint> keypoints_key_image, keypoints_unal_image;
-//    Mat descriptors_key_image, descriptors_unal_image;
-//    computeKeyPointsAndDescriptors_SURF(key_image, keypoints_key_image, descriptors_key_image);
-//    computeKeyPointsAndDescriptors_SURF(unaligned_image, keypoints_unal_image, descriptors_unal_image);
-//    
-//    std::vector<DMatch> matches;
-//    double lowe_ratio = 0.6;
-//    int norm_type = NORM_L2;
-//    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
-//    
-//    std::vector<Point2f> points_key_image;
-//    std::vector<Point2f> points_unal_image;
-//    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
-//    
-//    homography = findHomography(points_unal_image, points_key_image, RANSAC, reprojectionThreshold);
-//}
-
-
 cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image)
 {
     //TODO: Proper error handling
@@ -206,8 +74,6 @@ void getHomographyAnalysis(cv::Mat descriptors_key_image, std::vector<cv::KeyPoi
     correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
     
     homography = findHomography(points_unal_image, points_key_image, RANSAC, reprojectionThreshold, lier_mask);
-    
-    //test
 }
 
 
@@ -258,15 +124,6 @@ std::vector<double> getTransformedDimensions(cv::Mat unaligned_image, cv::Mat ho
     return dimensions;
 }
 
-//void computeKeyPointsAndDescriptors_SURF(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
-//{
-//    int minHessian = 300; // 400 is recommended value
-//    Ptr<SURF> detector = SURF::create();
-//    detector->setHessianThreshold(minHessian);
-//    detector->detectAndCompute(image, Mat(), keypoints, descriptors);
-//    std::cout << " SURF complete\n";
-//}
-
 void computeKeyPointsAndDescriptors_ORB(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
 {
     Ptr<ORB> detector = ORB::create();
@@ -308,7 +165,7 @@ cv::Mat alignImageToKeyImage(cv::Mat key_image, cv::Mat unaligned_image, cv::Mat
     //warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_NEAREST);
     warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_LINEAR);
     
-    //    warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_LINEAR, BORDER_CONSTANT);
+    //warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_LINEAR, BORDER_CONSTANT);
     Mat border_mask = computeBorderMask(aligned_image);
     erode(border_mask, border_mask, Mat(), Point(-1, -1), 1, BORDER_CONSTANT, 1);
     
@@ -362,28 +219,17 @@ cv::Mat computeAverageImage(std::vector<cv::Mat> images)
     std::vector<Mat> non_black_count_vec = {non_black_count, non_black_count, non_black_count};
     merge(non_black_count_vec, non_black_count_c3);
     
-    //    std::cout << "non_black_count channels merged\n";
-    //    imwrite("non_black_count_c3.png", non_black_count_c3 * 2000000);
-    
-    
     Mat image_sum = Mat::zeros(images[0].rows, images[0].cols, CV_32FC3);
     for (Mat image: images){
         add(image_sum, image, image_sum, noArray(), CV_32FC3);
     }
     
-    //    std::cout << "images summed\n";
-    
     Mat image_average;
     double scale_factor = 1;
     divide(image_sum, non_black_count_c3, image_average, scale_factor, CV_8U);
-    
-    //    std::cout << "images divided by non_black_count\n";
-    
+
     return image_average;
 }
-
-
-
 
 cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
 {
@@ -392,19 +238,15 @@ cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
     int max_x = images[0].cols;
     int max_y = images[0].rows;
     
-    
     double t;
     t = (double)getTickCount();
     
     Mat average_image = computeAverageImage(images);
-    //    imwrite("average_image.png", average_image);
     
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to average image: " << t << " milliseconds." << '\n';
     
     Mat max_diff_image = average_image.clone();
-    
-    
     
     // These are about 80MB
     Mat max_diff = Mat::zeros(max_y, max_x, CV_16U);
@@ -596,71 +438,6 @@ std::vector<cv::Mat> computeBorderMasks(std::vector<cv::Mat> images){
     return border_masks;
 }
 
-//std::vector<cv::Mat> compensateExposures(std::vector<cv::Mat> aligned_images, std::vector<cv::Mat> border_masks)
-//{
-//    
-//    //create vector of upper left points of each image (0,0) in our case
-//    std::vector<Point> corners;
-//    for (int i = 0; i < aligned_images.size(); i++)
-//    {
-//        corners.push_back(Point(0,0));
-//    }
-//    
-//    //scale images and border masks
-//    
-//    std::vector<cv::UMat> aligned_images_umat;
-//    std::vector<cv::UMat> border_masks_umat;
-//    double factor = 0.125;
-//    
-//    for (int i = 0; i < aligned_images.size(); i++)
-//    {
-//        Mat image_scaled;
-//        Mat border_mask_scaled;
-//        
-//        resize(aligned_images[i], image_scaled, Size(), factor, factor);
-//        std::cout << "resized image\n";
-//        aligned_images_umat.push_back(image_scaled.getUMat(ACCESS_READ));
-//        std::cout << "added image UMat to vector\n";
-//        border_mask_scaled = computeBorderMask(image_scaled);
-//        std::cout << "resized border\n";
-//        border_masks_umat.push_back(border_mask_scaled.getUMat(ACCESS_READ));
-//        std::cout << "added border UMat to vector\n";
-//    }
-//    
-//    //    for (int i = 0; i < aligned_images.size(); i++)
-//    //    {
-//    //        aligned_images_umat.push_back(aligned_images[i].getUMat(ACCESS_RW));
-//    //        border_masks_umat.push_back(border_masks[i].getUMat(ACCESS_RW));
-//    //        imwrite("border_mask" + std::to_string(i) + ".png", border_masks[i]);
-//    //        imwrite("aligned_image" + std::to_string(i) + ".png", aligned_images[i]);
-//    //
-//    //
-//    //    }
-//    
-//    std::cout << "corners.size() " << corners.size() << '\n';
-//    std::cout << "aligned_images_umat.size() " << aligned_images_umat.size() << '\n';
-//    std::cout << "border_masks_umat.size() " << border_masks_umat.size() << '\n';
-//    
-//    Ptr<cv::detail::ExposureCompensator> compensator = cv::detail::ExposureCompensator::createDefault(cv::detail::ExposureCompensator::GAIN_BLOCKS);
-//    
-//    
-//    std::cout << "created compensator \n";
-//    
-//    compensator->feed(corners, aligned_images_umat, border_masks_umat);
-//    
-//    std::cout << "completed feed \n";
-//    
-//    //not sure if this is neccessary
-//    std::vector<cv::Mat> compensated_images;
-//    for (int i; i < aligned_images.size(); i++)
-//    {
-//        compensator->apply(i, corners[i], aligned_images[i], border_masks[i]);
-//        std::cout << "completed iteration :" << i << "\n";
-//    }
-//    
-//    return aligned_images;
-//}
-
 void matchFeatures(cv::Mat descriptors_key_image, cv::Mat descriptors_unaligned_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType)
 {
     //TODO: Proper error handling
@@ -711,10 +488,6 @@ void matchFeaturesLSH(cv::Mat descriptors_key_image, cv::Mat descriptors_unalign
     //Segmentation fault for  (9,21,1)
     // note BRUTEFORCE uses all 8 cores LSH uses 1
     
-    
-    
-    
-    
     std::vector<std::vector<DMatch>> matches_vec;
     matcher.knnMatch(descriptors_key_image, descriptors_unaligned_image, matches_vec, 2);  // Find two nearest matches
     
@@ -743,25 +516,13 @@ double calcResizeFactor(int image_resolution, int working_resolution){
 }
 void resizeImage(cv::Mat image, cv::Mat& image_scaled, double& factor, int working_resolution)
 {
-    //    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
-    //    std::cout << "About to resize one image\n";
-    
-    //    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
-    //    std::cout << "forcing factor to be: 1\n";
     factor = min(1.0, sqrt(1.0*working_resolution / image.size().area()));
-    //    factor = 1;
-    
-    //    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
-    //    std::cout << "factor calculated to be: " << factor << "\n";
     
     resize(image, image_scaled, Size(), factor, factor, INTER_LINEAR);
 }
 
 void resizeImage(cv::Mat image, cv::Mat& image_scaled, double factor)
 {
-    //    std::cout << "IN RESIZEIMAGE (factor)\n";
-    //    std::cout << "About to resize one image\n";
-    
     resize(image, image_scaled, Size(), factor, factor, INTER_LINEAR);
 }
 
@@ -774,9 +535,6 @@ cv::Mat resizeImage(cv::Mat image, double factor)
 
 void resizeImages(std::vector<cv::Mat> images, std::vector<cv::Mat>& images_scaled, double factor)
 {
-    //    std::cout << "IN RESIZEIMAGES\n";
-    //    std::cout << "About to resize several images\n";
-    
     for (Mat img: images){
         Mat img_scaled;
         resizeImage(img, img_scaled, factor);
@@ -802,14 +560,6 @@ void preprocessImage(cv::Mat image, cv::Mat& image_preprocessed)
 cv::Mat preprocessImage(cv::Mat image)
 {
     cvtColor(image, image, COLOR_BGR2GRAY);
-    
-//    int clahe_clip_limit = 13;
-//    int clahe_grid_size = 7;
-//    
-//    Ptr<CLAHE> clahe = createCLAHE();
-//    clahe->setClipLimit(clahe_clip_limit);
-//    clahe->setTilesGridSize(Size(clahe_grid_size,clahe_grid_size));
-//    clahe->apply(image, image);
     return image;
 }
 
@@ -841,8 +591,6 @@ void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> i
     double max_x = key_image_size.width;//key_image_scaled.cols;
     double max_y = key_image_size.height;//key_image_scaled.rows;
     
-    //    std::cout << "min_x: " << min_x << " min_y: " << min_y << " max_x: " << max_x << " max_y: " << max_y << '\n';
-    
     std::vector<double> aligned_dimensions;
     
     // Find bounding canvas dimensions
@@ -859,8 +607,6 @@ void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> i
         max_y = std::max(max_y, img_max_y);
     }
     
-    //    std::cout << "min_x: " << min_x << " min_y: " << min_y << " max_x: " << max_x << " max_y: " << max_y << '\n';
-    
     // Calculate canvas dimensions
     int margin = 40;
     int x_total = margin + std::abs(min_x) + max_x + margin;
@@ -868,15 +614,10 @@ void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> i
     
     canvas_size = Size(x_total, y_total);
     std::cout << "canvas_size: " << canvas_size << "\n";
-    //    std::cout << " canvas initilized\n";
     
     // Calculate offset
     x_offset = std::abs(min_x) + margin;
     y_offset = std::abs(min_y) + margin;
-    
-    //    std::cout << " key image offset calculated\n";
-    //    std::cout << "x_offset " << x_offset << "\n";
-    //    std::cout << "y_offset " << y_offset << "\n";
 }
 
 void computeTransformedMaxDimensions(cv::Size image_size, cv::Mat homography, double& max_x, double& min_x, double& max_y, double& min_y)
@@ -893,12 +634,8 @@ void computeTransformedMaxDimensions(cv::Size image_size, cv::Mat homography, do
     //process the first point to initialize the maximums and minimums
     //this is accomplished by transforming the point and normalizing it
     //see math behind findHomography in opencv documentation
-    //    std::cout << "INSIDE computeTransformedMaxDimensions-----\n";
-    //    std::cout << "corner_vector=\n" << base_p1 << "\n";
     
     Mat homo_point = homography * base_p1;
-    
-    //    std::cout << "Homograph * corner_vector=\n" << homo_point << "\n";
     
     double normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
     double normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
@@ -1042,11 +779,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     // get the number of (non key) images
     int num_images = images.size();
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to resize all images\n";
-    
     // resize all images to working resolution
-    
     double t;
     t = (double)getTickCount();
     
@@ -1063,9 +796,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to resize all images: " << t << " milliseconds." << '\n';
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to preprocess all images\n";
-    
     // preprocess all scaled images
     t = (double)getTickCount();
     
@@ -1075,10 +805,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     }
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to preproc all images: " << t << " milliseconds." << '\n';
-    
-    
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to compute features on all images\n";
     
     // detect and compute features for all scaled images
     t = (double)getTickCount();
@@ -1106,9 +832,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to match features on all images to key image\n";
-    
     // compute matching points for all scaled images to scaled key image
     t = (double)getTickCount();
     
@@ -1126,9 +849,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     
     t = (double)getTickCount();
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to correspond matched features between all images and key image\n";
-    
     // correspond points for all scaled images to scaled key image
     std::vector<std::vector<Point2f>> images_corr_points_key_image;
     std::vector<std::vector<Point2f>> images_corr_points_image;
@@ -1140,9 +860,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
         images_corr_points_key_image.push_back(corr_points_key_image);
         images_corr_points_image.push_back(corr_points_image);
     }
-    
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to compute homographies between all images and key image\n";
     
     // compute homographies for all scaled images to scaled key image
     std::vector<Mat> images_scaled_homographies;
@@ -1175,9 +892,6 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     for (int i = 0; i < num_images; i++){
         images_size.push_back(images[i].size());
     }
-    
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to compute canvas size and offsets\n";
     
     // compute canvas size and key image offsets
     Size canvas_size;
@@ -1216,21 +930,11 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to computeMaxDiff: " << t << " milliseconds." << '\n';
     
-//    imwrite("test.png", final_image);
-    
-    
     return final_image;
 }
 
 std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::Mat> images_scaled, float factor)
 {
-    // compute keypoints and descriptors
-    // perform feature matching
-    // correspond points
-    // find homography
-    //return;
-    // detect and compute features for all scaled images
-    
     // key parameters and settings
     double lowe_ratio = 0.5;
     int norm_type = NORM_HAMMING; //since we are using AKAZE which has binary descriptors
@@ -1265,9 +969,6 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
     t = 1000*((double)getTickCount() - t)/getTickFrequency();
     std::cout << "Time to d&c images features: " << t << " milliseconds." << '\n';
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to match features on all images to key image\n";
-    
     // compute matching points for all scaled images to scaled key image
     t = (double)getTickCount();
     
@@ -1285,9 +986,6 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
     
     t = (double)getTickCount();
     
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to correspond matched features between all images and key image\n";
-    
     // correspond points for all scaled images to scaled key image
     std::vector<std::vector<Point2f>> images_corr_points_key_image;
     std::vector<std::vector<Point2f>> images_corr_points_image;
@@ -1299,9 +997,6 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
         images_corr_points_key_image.push_back(corr_points_key_image);
         images_corr_points_image.push_back(corr_points_image);
     }
-    
-    //    std::cout << "IN PROCESS IMAGES\n";
-    //    std::cout << "About to compute homographies between all images and key image\n";
     
     // compute homographies for all scaled images to scaled key image
     std::vector<Mat> images_scaled_homographies;
