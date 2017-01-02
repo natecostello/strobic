@@ -230,7 +230,7 @@ cv::Mat computeAverageImage(std::vector<cv::Mat> images)
 cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
 {
     
-    int num_images = images.size();
+    int num_images = (int)images.size();
     int max_x = images[0].cols;
     int max_y = images[0].rows;
     
@@ -771,7 +771,7 @@ Mat timeStamp(Mat key_image, std::vector<Mat> images){
     double repro_threshold = .9;
     
     // get the number of (non key) images
-    int num_images = images.size();
+    int num_images = (int)images.size();
     
     // resize all images to working resolution
     double t;
@@ -935,7 +935,7 @@ std::vector<cv::Mat> getHomographies(cv::Mat key_image_scaled, std::vector<cv::M
     double repro_threshold = .9;
     
     // get the number of (non key) images
-    int num_images = images_scaled.size();
+    int num_images = (int)images_scaled.size();
     
     float t;
     t = (double)getTickCount();
