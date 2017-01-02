@@ -567,7 +567,7 @@
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.cqwnc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -584,7 +584,7 @@
 				INFOPLIST_FILE = PhotosSelector/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.PhotosSelector;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tunafishsandwich.cqwnc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
