@@ -123,10 +123,14 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"Top Visible Index Path is %@", topPath);
     
     //Set up tool bar
-    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-44, self.view.bounds.size.width, 44)];
+    CGFloat toolbarHeight = 44;
+    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.bounds.size.width, toolbarHeight)];
     toolbar.tintColor = self.navigationController.navigationBar.tintColor;
     toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
     [self.view addSubview:toolbar];
+    
+    //Set collectionview to account for tool bar
+    self.collectionView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
     
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
