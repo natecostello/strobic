@@ -15,18 +15,18 @@
 
 @import Photos;
 
-@interface TFSBurstSelectGridViewController () <PHPhotoLibraryChangeObserver, UINavigationControllerDelegate>
+@interface TFSBurstSelectGridViewController () <PHPhotoLibraryChangeObserver, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
-
-
+@property CGSize assetGridSize;
+@property CGSize assetGridThumbnailSize;
+@property CGFloat collectionViewSpacing;
 @end
 
 @implementation TFSBurstSelectGridViewController
 
 static NSString * const reuseIdentifier = @"BurstSelectCell";
-static CGSize assetGridThumbnailSize;
 
 #pragma mark - ViewController
 
@@ -82,10 +82,19 @@ static CGSize assetGridThumbnailSize;
 {
     [super viewWillAppear:animated];
     NSLog(@"TFSBurstSelectGVC viewWillAppear called");
+    
+    // Set the item spacing property
+    self.collectionViewSpacing = 2.0;
+    
     // Determine the size of the thumbnails to request from the PHCachingImageManager
     CGFloat scale = [UIScreen mainScreen].scale;
-    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    CGRect screenRect = [[UIScreen mainScreen] bounds];
+    CGFloat screenWidth = screenRect.size.width;
+    CGFloat numColumns = 3.0;
+    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+    
     
     //Check to see if there is a visible index Path, if not, then go to the bottom
     NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
@@ -158,7 +167,7 @@ static CGSize assetGridThumbnailSize;
     
     // Request an image for the asset from the PHCachingImageManager.
     [self.imageManager requestImageForAsset:asset
-                                 targetSize:assetGridThumbnailSize
+                                 targetSize:self.assetGridThumbnailSize
                                 contentMode:PHImageContentModeAspectFill
                                     options:nil
                               resultHandler:^(UIImage *result, NSDictionary *info) {
@@ -396,6 +405,21 @@ static CGSize assetGridThumbnailSize;
     return [self supportedInterfaceOrientations];
 }
 
+#pragma mark - UICollectionViewDelegateFlowLayout
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    return self.assetGridSize;
+}
+
+- (CGFloat)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumInteritemSpacingForSectionAtIndex:(NSInteger)section
+{
+    return self.collectionViewSpacing;
+}
+
+- (CGFloat) collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumLineSpacingForSectionAtIndex:(NSInteger)section
+{
+    return self.collectionViewSpacing;
+}
 
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder

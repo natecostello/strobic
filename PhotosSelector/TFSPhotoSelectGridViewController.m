@@ -16,12 +16,14 @@
 #import "TFSUtility.h"
 #import "TFSTimeStampBarButton.h"
 
-@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate>
+@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
 @property (nonatomic, strong) NSMutableArray *selectedPHAssets;
+@property CGSize assetGridSize;
 @property CGSize assetGridThumbnailSize;
+@property CGFloat collectionViewSpacing;
 @end
 
 @implementation TFSPhotoSelectGridViewController
@@ -100,10 +102,18 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [super viewWillAppear:animated];
     NSLog(@"TFSPhotoSelectGVC viewWillAppear called");
     
+    // Set the item spacing property
+    self.collectionViewSpacing = 2.0;
+    
     // Determine the size of the thumbnails to request from the PHCachingImageManager
     CGFloat scale = [UIScreen mainScreen].scale;
-    CGSize cellSize = ((UICollectionViewFlowLayout *)self.collectionViewLayout).itemSize;
-    self.assetGridThumbnailSize = CGSizeMake(cellSize.width * scale, cellSize.height * scale);
+    CGRect screenRect = [[UIScreen mainScreen] bounds];
+    CGFloat screenWidth = screenRect.size.width;
+    CGFloat numColumns = 3.0;
+    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+    
     
 //    NSLog(@"In view will appear (TFSPhotoSelectGVC)");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
@@ -599,6 +609,21 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return [self supportedInterfaceOrientations];
 }
 
+#pragma mark - UICollectionViewDelegateFlowLayout
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    return self.assetGridSize;
+}
+
+- (CGFloat)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumInteritemSpacingForSectionAtIndex:(NSInteger)section
+{
+    return self.collectionViewSpacing;
+}
+
+- (CGFloat) collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumLineSpacingForSectionAtIndex:(NSInteger)section
+{
+    return self.collectionViewSpacing;
+}
 
 #pragma mark - UIViewControllerRestoration
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
