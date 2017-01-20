@@ -95,20 +95,6 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
     self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
     self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
     
-    
-    //Check to see if there is a visible index Path, if not, then go to the bottom
-    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
-    if (!topPath)
-    {
-        if ([self.collectionView numberOfItemsInSection:0] > 0)
-        {
-            NSLog(@"Number of items in collectionView = %li", [self.collectionView numberOfItemsInSection:0]);
-            NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
-            NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
-            [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
-        }
-    }
-    
     //Set up tool bar
     CGFloat toolbarHeight = 44;
     
@@ -124,6 +110,20 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
     self.title = self.burstCollection.localizedTitle;
     
     self.navigationController.delegate = self;
+    
+    //Check to see if there is a visible index Path, if not, then go to the bottom
+    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
+    if (!topPath)
+    {
+        if ([self.collectionView numberOfItemsInSection:0] > 0)
+        {
+            NSLog(@"Number of items in collectionView = %li", [self.collectionView numberOfItemsInSection:0]);
+            NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
+            NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
+            NSLog(@"Path for last item = %@", lastPath);
+            [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
+        }
+    }
 }
 
 - (void)viewDidAppear:(BOOL)animated {

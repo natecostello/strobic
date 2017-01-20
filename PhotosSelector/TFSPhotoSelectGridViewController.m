@@ -95,6 +95,22 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         [self collectionView:self.collectionView didSelectItemAtIndexPath:indexPath];
     }
     */
+    
+    // Determine the size of the thumbnails
+    
+    // Set the item spacing property
+    self.collectionViewSpacing = 2.0;
+    
+    CGSize screenSize = [TFSPhotoSelectGridViewController screenSizeOrientationIndependent];
+    NSLog(@"screenSize.width = %f", screenSize.width);
+    NSLog(@"screenSize.height = %f", screenSize.height);
+    
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGFloat screenWidth = screenSize.width;
+    CGFloat numColumns = 3.0;
+    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -103,34 +119,20 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"TFSPhotoSelectGVC viewWillAppear called");
     
     // Set the item spacing property
-    self.collectionViewSpacing = 2.0;
+    //self.collectionViewSpacing = 2.0;
     
     // Determine the size of the thumbnails to request from the PHCachingImageManager
-    CGFloat scale = [UIScreen mainScreen].scale;
-    CGRect screenRect = [[UIScreen mainScreen] bounds];
-    CGFloat screenWidth = screenRect.size.width;
-    CGFloat numColumns = 3.0;
-    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
-    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
-    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+//    CGFloat scale = [UIScreen mainScreen].scale;
+//    CGRect screenRect = [[UIScreen mainScreen] bounds];
+//    CGFloat screenWidth = screenRect.size.width;
+//    CGFloat numColumns = 3.0;
+//    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+//    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+//    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
     
     
-//    NSLog(@"In view will appear (TFSPhotoSelectGVC)");
     NSLog(@"Number of assets: %lu", (unsigned long)self.assetsFetchResults.count);
     NSLog(@"Number of selected items is %ld", (unsigned long)self.selectedPHAssets.count);
-    
-    //Check to see if there is a visible index Path, if not, then go to the bottom
-    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
-    if (!topPath)
-    {
-        if ([self.collectionView numberOfItemsInSection:0] > 0)
-        {
-            NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
-            NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
-            [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
-        }
-    }
-    NSLog(@"Top Visible Index Path is %@", topPath);
     
     //Set up tool bar
     CGFloat toolbarHeight = 44;
@@ -153,6 +155,19 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     self.title = self.assetCollection.localizedTitle;
     
     self.navigationController.delegate = self;
+    
+    //Check to see if there is a visible index Path, if not, then go to the bottom
+    NSIndexPath *topPath = [[self.collectionView indexPathsForVisibleItems] firstObject];
+    if (!topPath)
+    {
+        if ([self.collectionView numberOfItemsInSection:0] > 0)
+        {
+            NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
+            NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
+            [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
+        }
+    }
+    NSLog(@"Top Visible Index Path is %@", topPath);
 }
 
 - (void)didReceiveMemoryWarning {
@@ -201,6 +216,12 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [alert addAction:defaultAction];
     
     [self presentViewController:alert animated:YES completion:nil];
+}
+
+
++ (CGSize)screenSizeOrientationIndependent {
+    CGSize screenSize = [UIScreen mainScreen].bounds.size;
+    return CGSizeMake(MIN(screenSize.width, screenSize.height), MAX(screenSize.width, screenSize.height));
 }
 
 #pragma mark <UICollectionViewDataSource>
@@ -612,16 +633,19 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 #pragma mark - UICollectionViewDelegateFlowLayout
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
 {
+    NSLog(@"TFSPhotoSelectGVC sizeForItemAtIndexPath called");
     return self.assetGridSize;
 }
 
 - (CGFloat)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumInteritemSpacingForSectionAtIndex:(NSInteger)section
 {
+    NSLog(@"TFSPhotoSelectGVC minimumInteritemSpacingForSectionAtIndex called");
     return self.collectionViewSpacing;
 }
 
 - (CGFloat) collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumLineSpacingForSectionAtIndex:(NSInteger)section
 {
+    NSLog(@"TFSPhotoSelectGVC minimumLineSpacingForSectionAtIndex called");
     return self.collectionViewSpacing;
 }
 
@@ -649,7 +673,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [coder encodeObject:burstAssetLocalID forKey:@"burstAssetLocalID"];
     
     // encode gridThumbnailSize
-    [coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
+    //[coder encodeCGSize:self.assetGridThumbnailSize forKey:@"assetGridThumbnailSize"];
     
     // encode selected PHAssets
     NSArray *selectedLocalIdentifierStrings = [self convertArrayOfAssetsToArrayOfIdentifierStrings:self.selectedPHAssets];
@@ -738,7 +762,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     }
     
     // decode gridThumbnailSize
-    self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
+    //self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
     
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
     
