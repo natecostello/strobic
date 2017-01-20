@@ -22,11 +22,13 @@
 @property CGSize assetGridSize;
 @property CGSize assetGridThumbnailSize;
 @property CGFloat collectionViewSpacing;
+@property PHImageRequestOptions *requestOptions;
 @end
 
 @implementation TFSBurstSelectGridViewController
 
 static NSString * const reuseIdentifier = @"BurstSelectCell";
+static NSString * const restorationIdentifierString = @"BurstSelectCollectionView";
 
 #pragma mark - ViewController
 
@@ -76,6 +78,30 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
     [self.collectionView registerNib:nib forCellWithReuseIdentifier:reuseIdentifier];
     
     // Do any additional setup after loading the view.
+    
+    // Persistance
+    self.collectionView.restorationIdentifier = restorationIdentifierString;
+    
+    // Determine the size of the thumbnails
+    
+    // Set the item spacing property
+    self.collectionViewSpacing = 2.0;
+    
+    CGSize screenSize = [TFSBurstSelectGridViewController screenSizeOrientationIndependent];
+    NSLog(@"screenSize.width = %f", screenSize.width);
+    NSLog(@"screenSize.height = %f", screenSize.height);
+    
+    CGFloat scale = [UIScreen mainScreen].scale;
+    CGFloat screenWidth = screenSize.width;
+    CGFloat numColumns = 3.0;
+    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+    
+    // Set the image fetch options
+    self.requestOptions = [[PHImageRequestOptions alloc] init];
+    self.requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeOpportunistic;
+    
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -84,16 +110,16 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
     NSLog(@"TFSBurstSelectGVC viewWillAppear called");
     
     // Set the item spacing property
-    self.collectionViewSpacing = 2.0;
+    //self.collectionViewSpacing = 2.0;
     
     // Determine the size of the thumbnails to request from the PHCachingImageManager
-    CGFloat scale = [UIScreen mainScreen].scale;
-    CGRect screenRect = [[UIScreen mainScreen] bounds];
-    CGFloat screenWidth = screenRect.size.width;
-    CGFloat numColumns = 3.0;
-    CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
-    self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
-    self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+    //CGFloat scale = [UIScreen mainScreen].scale;
+    //CGRect screenRect = [[UIScreen mainScreen] bounds];
+    //CGFloat screenWidth = screenRect.size.width;
+    //CGFloat numColumns = 3.0;
+    //CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
+    //self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    //self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
     
     //Set up tool bar
     CGFloat toolbarHeight = 44;
@@ -137,15 +163,14 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
     // Dispose of any resources that can be recreated.
 }
 
-/*
-#pragma mark - Navigation
 
-// In a storyboard-based application, you will often want to do a little preparation before navigation
-- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
-    // Get the new view controller using [segue destinationViewController].
-    // Pass the selected object to the new view controller.
+#pragma mark - Navigation
+ 
++ (CGSize)screenSizeOrientationIndependent {
+    CGSize screenSize = [UIScreen mainScreen].bounds.size;
+    return CGSizeMake(MIN(screenSize.width, screenSize.height), MAX(screenSize.width, screenSize.height));
 }
-*/
+
 
 #pragma mark <UICollectionViewDataSource>
 
@@ -174,6 +199,7 @@ static NSString * const reuseIdentifier = @"BurstSelectCell";
                                   // Set the cell's thumbnail image if it's still showing the same asset.
                                   if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
                                       cell.thumbnailImage.image = result;
+                                      [cell setNeedsLayout];
                                   }
                               }];
     return cell;

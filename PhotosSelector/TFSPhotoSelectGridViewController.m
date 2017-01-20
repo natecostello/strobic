@@ -24,6 +24,7 @@
 @property CGSize assetGridSize;
 @property CGSize assetGridThumbnailSize;
 @property CGFloat collectionViewSpacing;
+@property PHImageRequestOptions *requestOptions;
 @end
 
 @implementation TFSPhotoSelectGridViewController
@@ -111,6 +112,11 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
     self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
     self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
+    
+    // Set the image fetch options
+    self.requestOptions = [[PHImageRequestOptions alloc] init];
+    self.requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeOpportunistic;
+    
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -254,11 +260,12 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     [self.imageManager requestImageForAsset:asset
                                  targetSize:self.assetGridThumbnailSize
                                 contentMode:PHImageContentModeAspectFill
-                                    options:nil
+                                    options:self.requestOptions
                               resultHandler:^(UIImage *result, NSDictionary *info) {
                                   // Set the cell's thumbnail image if it's still showing the same asset.
                                   if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
                                       cell.thumbnailImage.image = result;
+                                      [cell setNeedsLayout];
                                   }
                               }];
     
