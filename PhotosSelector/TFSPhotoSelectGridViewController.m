@@ -686,6 +686,11 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSArray *selectedLocalIdentifierStrings = [self convertArrayOfAssetsToArrayOfIdentifierStrings:self.selectedPHAssets];
     
     [coder encodeObject:selectedLocalIdentifierStrings forKey:@"selectedAssetStrings"];
+    
+    // encode collectionView content offset
+    CGPoint contentOffset = [self.collectionView contentOffset];
+    NSValue *contentOffsetValue = [NSValue valueWithCGPoint:contentOffset];
+    [coder encodeObject:contentOffsetValue forKey:@"contentOffset"];
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
@@ -794,6 +799,12 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     }
     
     NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
+    
+    // decode collectionView content offset
+    NSLog(@"setting CollectionView Content Offset");
+    NSValue *contentOffsetValue = [coder decodeObjectForKey:@"contentOffset"];
+    CGPoint contentOffset = [contentOffsetValue CGPointValue];
+    [self.collectionView setContentOffset:contentOffset animated:NO];
 }
 
 - (NSArray *)convertArrayOfAssetsToArrayOfIdentifierStrings:(NSArray *)arrayOfAssets

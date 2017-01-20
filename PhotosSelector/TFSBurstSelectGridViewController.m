@@ -464,6 +464,11 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     NSString *assetCollectionLocalID = [self.burstCollection localIdentifier];
     [coder encodeObject:assetCollectionLocalID forKey:@"assetCollectionLocalID"];
     
+    // encode collectionView content offset
+    CGPoint contentOffset = [self.collectionView contentOffset];
+    NSValue *contentOffsetValue = [NSValue valueWithCGPoint:contentOffset];
+    [coder encodeObject:contentOffsetValue forKey:@"contentOffset"];
+    
     NSLog(@"restorabe state of TFSBurstSelectGVC encoded");
 }
 
@@ -491,6 +496,12 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
     
     self.burstFetchResult = [PHAsset fetchAssetsInAssetCollection:self.burstCollection options:fetchOptions];
+    
+    // decode collectionView content offset
+    NSLog(@"setting CollectionView Content Offset");
+    NSValue *contentOffsetValue = [coder decodeObjectForKey:@"contentOffset"];
+    CGPoint contentOffset = [contentOffsetValue CGPointValue];
+    [self.collectionView setContentOffset:contentOffset animated:NO];
     
     NSLog(@"restorabe state of TFSBurstSelectGVC decoded");
 }
