@@ -12,6 +12,8 @@
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
 		7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */; };
 		7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */; };
+		7C5977E21E342576003F5703 /* TFSSelectionIndicatorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C5977E11E342576003F5703 /* TFSSelectionIndicatorView.m */; };
+		7C5977E41E342606003F5703 /* TFSSelectionIndicatorView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
 		7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C89D66C1D4D9695000B5247 /* opencv2.framework */; };
@@ -67,6 +69,9 @@
 		7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMaxDifferenceTranFilter.m; sourceTree = "<group>"; };
 		7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoStore.h; sourceTree = "<group>"; };
 		7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoStore.m; sourceTree = "<group>"; };
+		7C5977E01E342576003F5703 /* TFSSelectionIndicatorView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSSelectionIndicatorView.h; sourceTree = "<group>"; };
+		7C5977E11E342576003F5703 /* TFSSelectionIndicatorView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSSelectionIndicatorView.m; sourceTree = "<group>"; };
+		7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSSelectionIndicatorView.xib; sourceTree = "<group>"; };
 		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
@@ -273,6 +278,9 @@
 				7C99BE6E1E11D640009358AA /* TFSThresholdView.m */,
 				7C99BE6F1E11D640009358AA /* TFSTimeStampBarButton.h */,
 				7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */,
+				7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */,
+				7C5977E01E342576003F5703 /* TFSSelectionIndicatorView.h */,
+				7C5977E11E342576003F5703 /* TFSSelectionIndicatorView.m */,
 			);
 			name = CustomUIElements;
 			sourceTree = "<group>";
@@ -378,6 +386,7 @@
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
 				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
 				7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */,
+				7C5977E41E342606003F5703 /* TFSSelectionIndicatorView.xib in Resources */,
 				7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */,
 				7C89D6A91D4E6C71000B5247 /* TFSStampViewController.xib in Resources */,
 				7C89D69F1D4E5E02000B5247 /* countNonBlack.cikernel in Resources */,
@@ -446,6 +455,7 @@
 				7C89D6971D4E5E02000B5247 /* TSImageCorners.mm in Sources */,
 				7C89D6981D4E5E02000B5247 /* TSHomography.m in Sources */,
 				7C89D6A01D4E5E02000B5247 /* TSCountNonBlackFilter.m in Sources */,
+				7C5977E21E342576003F5703 /* TFSSelectionIndicatorView.m in Sources */,
 				7C89D6761D4E5DC4000B5247 /* UIImage+OpenCV.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
