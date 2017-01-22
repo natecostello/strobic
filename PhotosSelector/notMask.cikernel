@@ -1,0 +1,17 @@
+*/
+A Core Image kernel routine that produces a mask based on NOT inputMask.
+/*
+//TODO find a less convoluted way to do this math.
+kernel vec4 _notMask(__sample input_mask)
+{
+// calculate difference between input and average
+float compare_float = input_mask.r - 0.5;
+vec4 compare_vec = vec4(compare_float, compare_float, compare_float, compare_float);
+
+vec4 white_vec = vec4(1.0, 1.0, 1.0, 1.0);
+vec4 black_vec = vec4(0.0, 0.0, 0.0, 1.0);
+
+//Note: compare(x,y,z) = if x < 0 ? y : z
+//Hence if the input was black, compare_vec is less than 0 and output is white, else output is black
+vec4 output = compare(compare_vec, white_vec, black_vec);
+}
