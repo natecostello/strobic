@@ -1,0 +1,8 @@
+*/
+A Core Image kernel routine that rounds non zero rgb pixel components to one
+/*
+
+kernel vec4 _diffMask(__sample input_image)
+{
+return ceil(input_image);
+}

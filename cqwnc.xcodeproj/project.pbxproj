@@ -14,6 +14,10 @@
 		7C32F3C11E351CA900403A64 /* orMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3C01E351CA900403A64 /* orMask.cikernel */; };
 		7C32F3C41E351CC400403A64 /* TSOrMaskFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3C31E351CC400403A64 /* TSOrMaskFilter.m */; };
 		7C32F3C71E351F6400403A64 /* TSOverlapFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3C61E351F6400403A64 /* TSOverlapFilter.m */; };
+		7C32F3C91E35351A00403A64 /* roundToOne.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3C81E35351A00403A64 /* roundToOne.cikernel */; };
+		7C32F3CC1E35353700403A64 /* TSRoundToOneFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3CB1E35353700403A64 /* TSRoundToOneFilter.m */; };
+		7C32F3CE1E35377700403A64 /* roundToZero.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3CD1E35377700403A64 /* roundToZero.cikernel */; };
+		7C32F3D11E35379300403A64 /* TSRoundToZeroFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3D01E35379300403A64 /* TSRoundToZeroFilter.m */; };
 		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
@@ -78,6 +82,12 @@
 		7C32F3C31E351CC400403A64 /* TSOrMaskFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSOrMaskFilter.m; sourceTree = "<group>"; };
 		7C32F3C51E351F6400403A64 /* TSOverlapFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSOverlapFilter.h; sourceTree = "<group>"; };
 		7C32F3C61E351F6400403A64 /* TSOverlapFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSOverlapFilter.m; sourceTree = "<group>"; };
+		7C32F3C81E35351A00403A64 /* roundToOne.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = roundToOne.cikernel; sourceTree = "<group>"; };
+		7C32F3CA1E35353700403A64 /* TSRoundToOneFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSRoundToOneFilter.h; sourceTree = "<group>"; };
+		7C32F3CB1E35353700403A64 /* TSRoundToOneFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSRoundToOneFilter.m; sourceTree = "<group>"; };
+		7C32F3CD1E35377700403A64 /* roundToZero.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = roundToZero.cikernel; sourceTree = "<group>"; };
+		7C32F3CF1E35379300403A64 /* TSRoundToZeroFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSRoundToZeroFilter.h; sourceTree = "<group>"; };
+		7C32F3D01E35379300403A64 /* TSRoundToZeroFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSRoundToZeroFilter.m; sourceTree = "<group>"; };
 		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
@@ -187,6 +197,12 @@
 				7C32F3C31E351CC400403A64 /* TSOrMaskFilter.m */,
 				7C32F3C51E351F6400403A64 /* TSOverlapFilter.h */,
 				7C32F3C61E351F6400403A64 /* TSOverlapFilter.m */,
+				7C32F3C81E35351A00403A64 /* roundToOne.cikernel */,
+				7C32F3CA1E35353700403A64 /* TSRoundToOneFilter.h */,
+				7C32F3CB1E35353700403A64 /* TSRoundToOneFilter.m */,
+				7C32F3CD1E35377700403A64 /* roundToZero.cikernel */,
+				7C32F3CF1E35379300403A64 /* TSRoundToZeroFilter.h */,
+				7C32F3D01E35379300403A64 /* TSRoundToZeroFilter.m */,
 			);
 			name = CIFiltersExperimental;
 			sourceTree = "<group>";
@@ -420,6 +436,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7C32F3C91E35351A00403A64 /* roundToOne.cikernel in Resources */,
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
 				7C32F3BC1E3513F600403A64 /* andMask.cikernel in Resources */,
 				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
@@ -437,6 +454,7 @@
 				7C99BE751E11D640009358AA /* TFSThresholdView.xib in Resources */,
 				7C99BE711E11D640009358AA /* TFSFadeInView.xib in Resources */,
 				7C89D69D1D4E5E02000B5247 /* multiplyImages.cikernel in Resources */,
+				7C32F3CE1E35377700403A64 /* roundToZero.cikernel in Resources */,
 				7C89D6A31D4E5E02000B5247 /* addImages.cikernel in Resources */,
 				7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */,
 				7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */,
@@ -467,6 +485,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CD3770B1D3D063A00BBFEA7 /* TFSAppDelegate.m in Sources */,
+				7C32F3CC1E35353700403A64 /* TSRoundToOneFilter.m in Sources */,
 				7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */,
 				7C99BE761E11D640009358AA /* TFSThresholdView.m in Sources */,
 				7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */,
@@ -478,6 +497,7 @@
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */,
+				7C32F3D11E35379300403A64 /* TSRoundToZeroFilter.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
 				7C32F3BF1E35141700403A64 /* TSAndMaskFilter.m in Sources */,
 				7C89D69B1D4E5E02000B5247 /* stamping.cpp in Sources */,
