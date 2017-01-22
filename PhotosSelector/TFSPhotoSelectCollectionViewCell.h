@@ -7,10 +7,11 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "TFSSelectionIndicatorView.h"
 
 @interface TFSPhotoSelectCollectionViewCell : UICollectionViewCell
 @property (weak, nonatomic) NSString *representedAssetIdentifier;
 @property (weak, nonatomic) IBOutlet UIImageView *thumbnailImage;
-@property (weak, nonatomic) IBOutlet UILabel *selectedLabel;
+@property (weak, nonatomic) IBOutlet TFSSelectionIndicatorView *selectionView;
 
 @end

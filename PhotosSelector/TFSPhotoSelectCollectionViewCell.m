@@ -11,25 +11,17 @@
 @implementation TFSPhotoSelectCollectionViewCell
 
 - (void)awakeFromNib {
-    [super awakeFromNib];    
-    if (self.isSelected)
-    {
-        self.selectedLabel.text = @"◉";
-    } else {
-        self.selectedLabel.text = @"◎";
-    }
+    [super awakeFromNib];
+    
+    self.selectionView.isSelected = self.isSelected;
 }
 
 - (void)setSelected:(BOOL)selected
 {
     [super setSelected:selected];
     
-    if (self.isSelected)
-    {
-        self.selectedLabel.text = @"◉";
-    } else {
-        self.selectedLabel.text = @"◎";
-    }
+    self.selectionView.isSelected = self.isSelected;
+    [self.selectionView setNeedsDisplay];
 }
 
 @end
