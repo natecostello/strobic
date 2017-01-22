@@ -44,7 +44,7 @@ static CIColorKernel *compositeForegroundKernel = nil;
 
 - (CIImage *)outputImage
 {
-    CGRect dod = self.inputImage.extent;
+    CGRect dod = self.inputCompositeForeground.extent;
     
     return [compositeForegroundKernel applyWithExtent:dod arguments:@[self.inputImage,
                                                                       self.inputImageMask,

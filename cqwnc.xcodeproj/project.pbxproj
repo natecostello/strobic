@@ -24,6 +24,8 @@
 		7C32F3DB1E354BF200403A64 /* TSCompositeBackgroundFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3DA1E354BF200403A64 /* TSCompositeBackgroundFilter.m */; };
 		7C32F3DD1E356C7100403A64 /* compositeForeground.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3DC1E356C7100403A64 /* compositeForeground.cikernel */; };
 		7C32F3E01E356C9A00403A64 /* TSCompositeForegroundFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3DF1E356C9A00403A64 /* TSCompositeForegroundFilter.m */; };
+		7C32F3E21E35770900403A64 /* compositeImage.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3E11E35770900403A64 /* compositeImage.cikernel */; };
+		7C32F3E51E35772400403A64 /* TSCompositeImageFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3E41E35772400403A64 /* TSCompositeImageFilter.m */; };
 		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
@@ -103,6 +105,9 @@
 		7C32F3DC1E356C7100403A64 /* compositeForeground.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = compositeForeground.cikernel; sourceTree = "<group>"; };
 		7C32F3DE1E356C9A00403A64 /* TSCompositeForegroundFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSCompositeForegroundFilter.h; sourceTree = "<group>"; };
 		7C32F3DF1E356C9A00403A64 /* TSCompositeForegroundFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSCompositeForegroundFilter.m; sourceTree = "<group>"; };
+		7C32F3E11E35770900403A64 /* compositeImage.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = compositeImage.cikernel; sourceTree = "<group>"; };
+		7C32F3E31E35772400403A64 /* TSCompositeImageFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSCompositeImageFilter.h; sourceTree = "<group>"; };
+		7C32F3E41E35772400403A64 /* TSCompositeImageFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSCompositeImageFilter.m; sourceTree = "<group>"; };
 		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
@@ -227,6 +232,9 @@
 				7C32F3DC1E356C7100403A64 /* compositeForeground.cikernel */,
 				7C32F3DE1E356C9A00403A64 /* TSCompositeForegroundFilter.h */,
 				7C32F3DF1E356C9A00403A64 /* TSCompositeForegroundFilter.m */,
+				7C32F3E11E35770900403A64 /* compositeImage.cikernel */,
+				7C32F3E31E35772400403A64 /* TSCompositeImageFilter.h */,
+				7C32F3E41E35772400403A64 /* TSCompositeImageFilter.m */,
 			);
 			name = CIFiltersExperimental;
 			sourceTree = "<group>";
@@ -476,6 +484,7 @@
 				7C32F3DD1E356C7100403A64 /* compositeForeground.cikernel in Resources */,
 				7C32F3B71E35032100403A64 /* diffMask.cikernel in Resources */,
 				7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */,
+				7C32F3E21E35770900403A64 /* compositeImage.cikernel in Resources */,
 				7CD377101D3D063A00BBFEA7 /* LaunchScreen.storyboard in Resources */,
 				7C99BE751E11D640009358AA /* TFSThresholdView.xib in Resources */,
 				7C99BE711E11D640009358AA /* TFSFadeInView.xib in Resources */,
@@ -521,6 +530,7 @@
 				7C99BE721E11D640009358AA /* TFSFadeInView.m in Sources */,
 				7CD377191D3D093600BBFEA7 /* TFSPhotoSourceViewController.m in Sources */,
 				7C32F3D61E35431300403A64 /* TSNotMaskFilter.m in Sources */,
+				7C32F3E51E35772400403A64 /* TSCompositeImageFilter.m in Sources */,
 				7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */,
 				7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,

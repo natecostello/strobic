@@ -36,6 +36,7 @@ static CIColorKernel *addImagesKernel = nil;
 
 - (CIImage *)outputImage
 {
+    //TODO: this should probably be inputAdditiveImage since the extent would be dictated by the accumulator which corresponds to the key image (VALI ERROR)
     CGRect dod = self.inputImage.extent;
     //    CISampler *imgSrc = [CISampler samplerWithImage:inputImage];
     //    CISampler *multSrc = [CISampler samplerWithImage:accumulatedMultipliers];

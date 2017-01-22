@@ -1,0 +1,9 @@
+*/
+A Core Image kernel routine that produces a full composite from an input foregroundComposite and backgroundComposite.
+/*
+
+kernel vec4 _compositeImage(__sample composite_foreground, __sample composite_background)
+{
+vec4 output = mix(composite_foreground, composite_background, composite_foreground.a);
+return output;
+}
