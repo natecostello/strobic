@@ -2,16 +2,25 @@
 A Core Image kernel routine that produces composites an input image onto an input composite based on an inverted image mask.
 /*
 
-kernel vec4 _compositeBackground(__sample image, __sample image_mask_inverted, __sample composite_background)
+kernel vec4 _compositeBackground(__sample image, __sample image_mask, __sample composite_background)
 {
 
 // convert mask to a comparable value
-float compare_float = input_mask.r - 0.5;
-vec4 compare_vec = vec4(compare_float, compare_float, compare_float, compare_float);
+//float compare_float = image_mask_inverged.r - 0.5;
+//vec4 compare_vec = vec4(compare_float, compare_float, compare_float, compare_float);
 
 //Note: compare(x,y,z) = if x < 0 ? y : z
 //Hence if the image_mask_inverted is zero (compare_vec < 0) output is composite_background else image
-vec4 output = compare(compare_vec, composite_background, image);
+//vec4 output = compare(compare_vec, composite_background, image);
+
+//return output;
+
+
+///
+float alpha = image_mask.r; //This value is 1.0 if we want to use composite_foreground, 0.0 if we want to use image
+vec4 masked_image = image * image_mask;
+vec4 output = mix(composite_foreground, masked_image, alpha);
 
 return output;
+
 }

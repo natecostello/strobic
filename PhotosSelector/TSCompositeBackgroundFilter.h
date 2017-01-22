@@ -11,7 +11,7 @@
 @interface TSCompositeBackgroundFilter : CIFilter
 
 @property (nonatomic) CIImage *inputImage;
-@property (nonatomic) CIImage *inputImageMaskInverted;
+@property (nonatomic) CIImage *inputImageMask;
 @property (nonatomic) CIImage *inputCompositeBackground;
 
 @end

@@ -31,7 +31,7 @@ static CIColorKernel *compositeBackgroundKernel = nil;
 {
     return @{
              @"inputImage"               : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputImageMaskInverted"   : @{kCIAttributeType: kCIAttributeTypeImage},
+             @"inputImageMask"           : @{kCIAttributeType: kCIAttributeTypeImage},
              @"inputCompositeBackground" : @{kCIAttributeType: kCIAttributeTypeImage}
              };
 }
@@ -41,7 +41,7 @@ static CIColorKernel *compositeBackgroundKernel = nil;
     CGRect dod = self.inputImage.extent;
     
     return [compositeBackgroundKernel applyWithExtent:dod arguments:@[self.inputImage,
-                                                                      self.inputImageMaskInverted,
+                                                                      self.inputImageMask,
                                                                       self.inputCompositeBackground]];
 }
 
