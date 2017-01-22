@@ -1,0 +1,9 @@
+*/
+A Core Image kernel routine that produces a mask based on firstMask OR secondMask.
+/*
+
+kernel vec4 _diffMask(__sample first_mask, __sample second_mask)
+{
+//not completely sure if this auto clamps to 1.0 as the max value or allows it to exceed.
+return first_mask + second_mask;
+}
