@@ -4,7 +4,7 @@ A Core Image kernel routine that produces a mask based on NOT inputMask.
 //TODO find a less convoluted way to do this math.
 kernel vec4 _notMask(__sample input_mask)
 {
-// calculate difference between input and average
+// convert mask to a comparable value
 float compare_float = input_mask.r - 0.5;
 vec4 compare_vec = vec4(compare_float, compare_float, compare_float, compare_float);
 
