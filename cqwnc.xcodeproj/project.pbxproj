@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		7C32F3B71E35032100403A64 /* diffMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3B61E35032100403A64 /* diffMask.cikernel */; };
 		7C32F3BA1E35038200403A64 /* TSDiffMaskFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */; };
+		7C32F3BC1E3513F600403A64 /* andMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3BB1E3513F600403A64 /* andMask.cikernel */; };
+		7C32F3BF1E35141700403A64 /* TSAndMaskFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3BE1E35141700403A64 /* TSAndMaskFilter.m */; };
 		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
@@ -65,6 +67,9 @@
 		7C32F3B61E35032100403A64 /* diffMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = diffMask.cikernel; sourceTree = "<group>"; };
 		7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSDiffMaskFilter.h; sourceTree = "<group>"; };
 		7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSDiffMaskFilter.m; sourceTree = "<group>"; };
+		7C32F3BB1E3513F600403A64 /* andMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = andMask.cikernel; sourceTree = "<group>"; };
+		7C32F3BD1E35141700403A64 /* TSAndMaskFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSAndMaskFilter.h; sourceTree = "<group>"; };
+		7C32F3BE1E35141700403A64 /* TSAndMaskFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSAndMaskFilter.m; sourceTree = "<group>"; };
 		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
@@ -166,6 +171,9 @@
 				7C32F3B61E35032100403A64 /* diffMask.cikernel */,
 				7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */,
 				7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */,
+				7C32F3BB1E3513F600403A64 /* andMask.cikernel */,
+				7C32F3BD1E35141700403A64 /* TSAndMaskFilter.h */,
+				7C32F3BE1E35141700403A64 /* TSAndMaskFilter.m */,
 			);
 			name = CIFiltersExperimental;
 			sourceTree = "<group>";
@@ -400,6 +408,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
+				7C32F3BC1E3513F600403A64 /* andMask.cikernel in Resources */,
 				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
 				7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */,
 				7C5977E41E342606003F5703 /* TFSSelectionIndicatorView.xib in Resources */,
@@ -455,6 +464,7 @@
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
+				7C32F3BF1E35141700403A64 /* TSAndMaskFilter.m in Sources */,
 				7C89D69B1D4E5E02000B5247 /* stamping.cpp in Sources */,
 				7C89D69E1D4E5E02000B5247 /* TSMultiplyImagesFilter.m in Sources */,
 				7C89D6771D4E5DC4000B5247 /* CIImage+OpenCV.mm in Sources */,

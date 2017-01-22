@@ -1,0 +1,8 @@
+*/
+A Core Image kernel routine that produces a mask based on firstMask AND secondMask.
+/*
+
+kernel vec4 _diffMask(__sample first_mask, __sample second_mask)
+{
+return first_mask * second_mask;
+}
