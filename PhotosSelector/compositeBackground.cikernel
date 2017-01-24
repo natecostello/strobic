@@ -1,6 +1,6 @@
-*/
-A Core Image kernel routine that produces composites an input image onto an input composite based on an inverted image mask.
 /*
+A Core Image kernel routine that produces composites an input image onto an input composite based on an inverted image mask.
+*/
 
 kernel vec4 _compositeBackground(__sample image, __sample image_mask, __sample composite_background)
 {
@@ -19,8 +19,5 @@ kernel vec4 _compositeBackground(__sample image, __sample image_mask, __sample c
 ///
 float alpha = image_mask.r; //This value is 1.0 if we want to use composite_foreground, 0.0 if we want to use image
 vec4 masked_image = image * image_mask;
-vec4 output = mix(composite_foreground, masked_image, alpha);
-
-return output;
-
+return mix(composite_background, masked_image, alpha);
 }

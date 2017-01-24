@@ -734,6 +734,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeMaxDifferenceForOutputResolution
 {
+    
+    
     float t;
     t = (double)cv::getTickCount();
     
@@ -921,7 +923,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             return;
         }
         [self averageAllImagesForOutputResolution];
-        [self computeMaxDifferenceForOutputResolution];
+        //[self computeMaxDifferenceForOutputResolution];
+        [self computeMaxDifferenceForOutputResolutionExpiremental];
         
     }
     
@@ -930,13 +933,17 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         self.averageImageProgressWeight = 0.66;
         self.maxDiffImageProgressWeight = 0.33;
         [self averageAllImagesForOutputResolution];
-        [self computeMaxDifferenceForOutputResolution];
+        //[self computeMaxDifferenceForOutputResolution];
+        [self computeMaxDifferenceForOutputResolutionExpiremental];
+        
     }
     
     if (!self.validOutputResolutionImage)
     {
         self.maxDiffImageProgressWeight = 1.0;
-        [self computeMaxDifferenceForOutputResolution];
+        //[self computeMaxDifferenceForOutputResolution];
+        [self computeMaxDifferenceForOutputResolutionExpiremental];
+        
     }
     
     t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
@@ -1020,6 +1027,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeMaxDifferenceForOutputResolutionExpiremental
 {
+    
+    //TODO: DELETE FOR TESTING ONLY:
+    self.threshold = [NSNumber numberWithFloat:0.2];
+    
     float t;
     t = (double)cv::getTickCount();
     
@@ -1056,6 +1067,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // The diff mask filter will be used to produce an image mask based on diff of image vs average image
         CIFilter *diffMaskFilter = [CIFilter filterWithName:@"TSDiffMaskFilter"];
+        
+        // The diff color filter is used for troubleshooting
+        CIFilter *diffColorFilter = [CIFilter filterWithName:@"TSDiffColorFilter"];
         
         // The compositeBackground filter will be used to produce a composite background image iteratively
         CIFilter *compositeBackgroundFilter = [CIFilter filterWithName:@"TSCompositeBackgroundFilter"];
@@ -1149,6 +1163,30 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 // Store the output of the diffMask filter
                 CIImage *inputMask = [diffMaskFilter valueForKey:kCIOutputImageKey];
                 
+                // Feed the diffColor filter
+                
+                // feed inputImage to diffColorFilter
+                t1 = (double)cv::getTickCount();
+                [diffColorFilter setValue:inputImage forKey:@"inputImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into diffColorFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // feed average image in diffColor filter
+                [diffColorFilter setValue:self.outputResolutionAverageImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into diffColorFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set threshold in diffColor filter
+                [diffColorFilter setValue:self.threshold forKey:@"inputThreshold"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set threshold into diffColorFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Store the output of the diffColor filter
+                CIImage *inputMaskColor = [diffColorFilter valueForKey:kCIOutputImageKey];
+                
+                
                 // TODO:Consider noise reduction on mask via contraction/expansion
                 
                 // Feed the compositeForegroundFilter
@@ -1161,7 +1199,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 // Feed inputmask into compositeForegroundFilter
                 t1 = (double)cv::getTickCount();
-                [compositeForegroundFilter setValue:inputMask forKey:@"inputMask"];
+                [compositeForegroundFilter setValue:inputMask forKey:@"inputImageMask"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed inputMask into compositeForegroundFilter: " << t1 << " milliseconds." << '\n';
                 
@@ -1198,7 +1236,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 // Feed inputmask into compositeBackgroundFilter
                 t1 = (double)cv::getTickCount();
-                [compositeBackgroundFilter setValue:inputMask forKey:@"inputMask"];
+                [compositeBackgroundFilter setValue:inputMask forKey:@"inputImageMask"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed inputMask into compositeBackgroundFilter: " << t1 << " milliseconds." << '\n';
                 
@@ -1223,7 +1261,14 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             }
         }
         
-        self.outputResolutionImage = [imageAccumulator image];
+        
+        //TODO: Verify timing
+        [compositeImageFilter setValue:[foregroundImageAccumulator image] forKey:@"inputCompositeForeground"];
+        
+        [compositeImageFilter setValue:[backgroundImageAccumulator image] forKey:@"inputCompositeBackground"];
+        
+        
+        self.outputResolutionImage = [compositeImageFilter valueForKey:kCIOutputImageKey];
         
         // Create scaled display image
         CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];

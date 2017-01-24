@@ -21,8 +21,17 @@ static CIColorKernel *diffMaskKernel = nil;
                                                                              ofType:@"cikernel"]
                                                usedEncoding:NULL
                                                       error:NULL];
+        
+        
+        //NSMutableArray *messageLog = [NSMutableArray array];
+        //NSArray *kernels = [[CIColorKernel class] performSelector:@selector(kernelsWithString:messageLog:) withObject:code withObject:messageLog];
+        //if ( messageLog.count > 0) NSLog(@"Error: %@", messageLog.description);
+
         NSArray *kernels = [CIColorKernel kernelsWithString:code];
         diffMaskKernel = kernels[0];
+        
+        
+        
     }
     return [super init];
 }
@@ -43,7 +52,8 @@ static CIColorKernel *diffMaskKernel = nil;
 
 - (CIImage *)outputImage
 {
-    CGRect dod = self.inputImage.extent;
+    //CGRect dod = self.inputImage.extent;
+    CGRect dod = self.inputAverageImage.extent;
     
     return [diffMaskKernel applyWithExtent:dod arguments:@[self.inputImage,
                                                            self.inputAverageImage,

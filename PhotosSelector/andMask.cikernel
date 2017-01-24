@@ -1,6 +1,6 @@
-*/
-A Core Image kernel routine that produces a mask based on firstMask AND secondMask.
 /*
+A Core Image kernel routine that produces a mask based on firstMask AND secondMask.
+*/
 
 kernel vec4 _andMask(__sample first_mask, __sample second_mask)
 {
