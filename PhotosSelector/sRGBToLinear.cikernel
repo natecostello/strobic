@@ -1,0 +1,24 @@
+*/
+A Core Image kernel routine that converts an sRGB image to a linear RGB image.
+/*
+//TODO find a less convoluted way to do this math.
+kernel vec4 _sRGBToLinear(__sample input_image)
+{
+//float s = read_channel();
+//float linear;
+//if (s <= 0.04045) linear = s / 12.92;
+//else linear = pow((s + 0.055) / 1.055, 2.4);
+
+// shift value
+float shift_val = 0.04045;
+
+//vec3 shift_vec = vec3( shift_val, shift_val, shift_val);
+vec3 linear_lower_vec = input_image.rgb / 12.92;
+vec3 linear_upper_vec = pow((input_image.rgb + 0.055) / 1.055, 2.4);
+vec4 linear_return_vec;
+
+//Note: compare(x,y,z) = if x < 0 ? y : z
+linear_return_vec.rgb = compare(input_image.rgb - shift_val, linear_lower_vec, linear_upper_vec);
+linear_return_vec.a = input_image.a;
+return linear_return_vec;
+}
