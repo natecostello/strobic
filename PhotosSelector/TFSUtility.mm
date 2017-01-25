@@ -23,6 +23,8 @@
 #import "TSCompositeBackgroundFilter.h"
 #import "TSCompositeForegroundFilter.h"
 #import "TSCompositeImageFilter.h"
+#import "TSSRGBToLinearFilter.h"
+#import "TSLinearToSRGBFilter.h"
 
 
 @interface TFSUtility ()
@@ -688,6 +690,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
         [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
         
+        //TODO: Testing:
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        
+        
         for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
             
@@ -702,7 +708,13 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
                 
                 // Feed warp output into the mult filter
-                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                //[multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                //TODO:Testing
+                // Feed warp output into the rgb to linear filter
+                [sRGBToLinearFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                // Feed the rgb to linear filter into the mult filter
+                [multFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 
                 // Feed the multiplier image into the mult filter
                 [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
@@ -1029,7 +1041,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     
     //TODO: DELETE FOR TESTING ONLY:
-    self.threshold = [NSNumber numberWithFloat:0.2];
+    self.threshold = [NSNumber numberWithFloat:0.05];
     
     float t;
     t = (double)cv::getTickCount();
@@ -1079,6 +1091,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // The compositeImage filter will be used to composite the background and foreground images into the final output image
         CIFilter *compositeImageFilter = [CIFilter filterWithName:@"TSCompositeImageFilter"];
+        
+        // The linear and sRGB conversion filters
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
         
         // Create an image extent of the proper scale
         CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
@@ -1135,9 +1151,25 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 
                 // Store the output of the warp filter
-                CIImage *inputImage = [warpFilter valueForKey:kCIOutputImageKey];
+                //CIImage *inputImage = [warpFilter valueForKey:kCIOutputImageKey];
+                
+                
+                // Feed the warp filter into the sRGB to Linear filter
+                t1 = (double)cv::getTickCount();
+                [sRGBToLinearFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                CIImage *inputImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to convert sRGB to Linear: " << t1 << " milliseconds." << '\n';
+                
+                // Convert Average image
+                t1 = (double)cv::getTickCount();
+                [sRGBToLinearFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
+                //self.outputResolutionAverageImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to convert sRGB to Linear: " << t1 << " milliseconds." << '\n';
                 
                 // TODO:Consider bluring inputImage and averageImage here
+                
                 
                 
                 // Feed the diffMask filter
@@ -1184,7 +1216,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 std::cout << "Time set threshold into diffColorFilter: " << t1 << " milliseconds." << '\n';
                 
                 // Store the output of the diffColor filter
-                CIImage *inputMaskColor = [diffColorFilter valueForKey:kCIOutputImageKey];
+                [sRGBToLinearFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                CIImage *inputMaskColor = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+                
+                //CIImage *inputMaskColor = [diffColorFilter valueForKey:kCIOutputImageKey];
                 
                 
                 // TODO:Consider noise reduction on mask via contraction/expansion

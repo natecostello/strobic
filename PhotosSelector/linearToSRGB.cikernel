@@ -1,6 +1,6 @@
-*/
-A Core Image kernel routine that converts a linear RGB image to sRGB image.
 /*
+A Core Image kernel routine that converts a linear RGB image to sRGB image.
+*/
 kernel vec4 _LinearTosRGB(__sample input_image)
 {
 
@@ -13,13 +13,13 @@ kernel vec4 _LinearTosRGB(__sample input_image)
 // shift value
 float shift_val = 0.0031308;
 
-//vec3 shift_vec = vec3( shift_val, shift_val, shift_val);
-vec3 linear_lower_vec = input_image.rgb * 12.92;
-vec3 linear_upper_vec = 1.055 * pow(input_image.rgb, 1.0/2.4) - 0.055;
+//vec3 shift_vec = vec3(shift_val, shift_val, shift_val);
+vec3 linear_lower_vec = input_image.rgb * vec3(12.92, 12.92, 12.92);
+vec3 linear_upper_vec = vec3(1.055, 1.055, 1.055) * pow(input_image.rgb, vec3(1.0/2.4, 1.0/2.4, 1.0/2.4)) - vec3(0.055, 0.055, 0.055);
 vec4 linear_return_vec;
 
 //Note: compare(x,y,z) = if x < 0 ? y : z
-linear_return_vec.rgb = compare(input_image.rgb - shift_val, linear_lower_vec, linear_upper_vec);
+linear_return_vec.rgb = compare(input_image.rgb - shift_vec, linear_lower_vec, linear_upper_vec);
 linear_return_vec.a = input_image.a;
 return linear_return_vec;
 }

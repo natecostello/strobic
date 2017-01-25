@@ -17,7 +17,7 @@ static CIColorKernel *LinearToSRGBKernel = nil;
     if (LinearToSRGBKernel == nil)
     {
         NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"LinearToSRGB"
+        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"linearToSRGB"
                                                                              ofType:@"cikernel"]
                                                usedEncoding:NULL
                                                       error:NULL];

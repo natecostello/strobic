@@ -1,6 +1,6 @@
-*/
-A Core Image kernel routine that produces a mask based on NOT inputMask.
 /*
+A Core Image kernel routine that produces a mask based on NOT inputMask.
+*/
 //TODO find a less convoluted way to do this math.
 kernel vec4 _notMask(__sample input_mask)
 {
