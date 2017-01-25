@@ -21,7 +21,7 @@ vec3 img_diff_vec = vec3(img_diff_val, img_diff_val, img_diff_val);
 
 vec4 output_vec;
 
-output_vec.rgb = compare(min_diff_vec - img_diff_vec, min_diff_vec, img_diff_vec);
+output_vec.rgb = compare(min_diff_vec - img_diff_vec, diff_image.rgb, image.rgb);
 output_vec.a = 1.0;
 
 return output_vec;

@@ -25,6 +25,7 @@
 #import "TSCompositeImageFilter.h"
 #import "TSSRGBToLinearFilter.h"
 #import "TSLinearToSRGBFilter.h"
+#import "TSMinDiffFilter.h"
 
 
 @interface TFSUtility ()
@@ -690,9 +691,6 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
         [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
         
-        //TODO: Testing:
-        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
-        
         
         for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
@@ -708,13 +706,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
                 
                 // Feed warp output into the mult filter
-                //[multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                
-                //TODO:Testing
-                // Feed warp output into the rgb to linear filter
-                [sRGBToLinearFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                // Feed the rgb to linear filter into the mult filter
-                [multFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
                 
                 // Feed the multiplier image into the mult filter
                 [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
@@ -934,7 +926,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         {
             return;
         }
-        [self averageAllImagesForOutputResolution];
+        //[self averageAllImagesForOutputResolution];
+        [self averageAllImagesForOutputResolutionLinear];
+        [self computeMinDifferenceForOutputResolutionExpiremental];
+        
         //[self computeMaxDifferenceForOutputResolution];
         [self computeMaxDifferenceForOutputResolutionExpiremental];
         
@@ -944,7 +939,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     {
         self.averageImageProgressWeight = 0.66;
         self.maxDiffImageProgressWeight = 0.33;
-        [self averageAllImagesForOutputResolution];
+        //[self averageAllImagesForOutputResolution];
+        [self averageAllImagesForOutputResolutionLinear];
+        
+        [self computeMinDifferenceForOutputResolutionExpiremental];
+        
         //[self computeMaxDifferenceForOutputResolution];
         [self computeMaxDifferenceForOutputResolutionExpiremental];
         
@@ -952,6 +951,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     if (!self.validOutputResolutionImage)
     {
+        [self computeMinDifferenceForOutputResolutionExpiremental];
+        
         self.maxDiffImageProgressWeight = 1.0;
         //[self computeMaxDifferenceForOutputResolution];
         [self computeMaxDifferenceForOutputResolutionExpiremental];
@@ -1037,11 +1038,297 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 #pragma mark - Expiremental Functions
 
+- (void)averageAllImagesForOutputResolutionLinear
+{
+    @autoreleasepool {
+        
+        // Set up progress
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The countNonBlackFilter produces an image with a scaling factor related to the number
+        // of non black pixels across all post-registered images at each post-registered pixel location
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        // The multFilter takes in an ith image, a non_black_count image,
+        // and produces an image that reflects the input image pixes scaled by the number
+        // of non_black images for each pixel location within the input filter
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
+        
+        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
+        // average image
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
+        
+        
+        // Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        // Allocate a pointer to the multiplier CI
+        CIImage *averageImageMuliplierCI;
+        
+        @autoreleasepool {
+            // Create an imageAccumulator
+            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                           format:kCIFormatRGBAh
+                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+            
+            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            
+            for (NSNumber *index in self.selectedImageIndexes){
+                int i = (int)[index integerValue];
+                
+                @autoreleasepool {
+                    // Warp the images to start with
+                    [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                    TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                    
+                    // Feed warp output into the count non black filter
+                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    [countNonBlackFilter setValue:[imageAccumulator image]
+                                           forKey:@"inputAccumulatedMultipliers"];
+                    
+                    // Accumulate the non black black count using the image accumulator
+                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
+                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    
+                    // Repeat
+                }
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+                
+            }
+            
+            // Save a pointer to the final image accumulator output
+            averageImageMuliplierCI = [imageAccumulator image];
+            
+            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
+            imageAccumulator = nil;
+        }
+        
+        
+        // create a new image accumulator
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                          format:kCIFormatRGBAh
+                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
+        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        
+        //TODO: Testing:
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            // See if this helps (it helped in the previous loop)
+            @autoreleasepool {
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                // Feed warp output into the mult filter
+                //[multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                //TODO:Testing
+                // Feed warp output into the rgb to linear filter
+                [sRGBToLinearFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                // Feed the rgb to linear filter into the mult filter
+                [multFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the multiplier image into the mult filter
+                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+                
+                // Feed the mult output into the add filter
+                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the running average image into the add filter
+                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+                
+                // Feed the output of the add filter back into the image accumulator
+                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                
+                //repeat
+            }
+            self.progress += progressIncrement;
+            if (self.progressUser)
+            {
+                [self.progressUser progressAt:self.progress];
+            }
+        }
+        
+        // save a pointer to the average image
+        self.outputResolutionAverageImage = [imageAccumulatorDos image];
+        imageAccumulatorDos = nil;
+    }
+    self.validOutputResolutionAverageImage = YES;
+}
+
+- (void)computeMinDifferenceForOutputResolutionExpiremental
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    @autoreleasepool {
+        self.outputResolutionImage = nil;
+    }
+    
+    @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The diff filter will be used to extract the diff from the series of images
+        CIFilter *minDiffFilter = [CIFilter filterWithName:@"TSMinDiffFilter"];
+        
+        // The linear and sRGB conversion filters
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+        
+        
+        // Create an image extent of the proper scale
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        
+        // Create an image accumulator with that extent
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                       format:kCIFormatRGBAh
+                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // Create a black core image for the accumulator to start with
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        
+        // Give the black image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            @autoreleasepool {
+                
+                float t0;
+                t0 = (double)cv::getTickCount();
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                
+                //TSImageCorners *corners = self.warpedCorners[i];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                
+                t1 = (double)cv::getTickCount();
+                
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                
+                // Feed warp filter into the sRGB to Linear Filter
+                [sRGBToLinearFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                //CIImage *inputImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+                
+                // Feed sRGB to Linear filter into the diff filter
+                [minDiffFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed warpFilter-cropFilter into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set average image in diff filter
+                [minDiffFilter setValue:self.outputResolutionAverageImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // set diff image in diff filter
+                [minDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed imageAccumulator image into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the diff filter back into the image accumulator
+                [imageAccumulator setImage:[minDiffFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed minDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                
+                // Repeat
+                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
+                std::cout << "Time to complete min diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        //self.outputResolutionImage = [imageAccumulator image];
+        CIImage *minDiffImage = [imageAccumulator image];
+        
+        //TODO Clean this up later
+        self.outputResolutionAverageImage = minDiffImage;
+        
+        NSLog(@"Min Diff Complete");
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Min Difference: " << t << " milliseconds." << '\n';
+
+}
+
+
 - (void)computeMaxDifferenceForOutputResolutionExpiremental
 {
     
     //TODO: DELETE FOR TESTING ONLY:
-    self.threshold = [NSNumber numberWithFloat:0.05];
+    self.threshold = [NSNumber numberWithFloat:0.001];
     
     float t;
     t = (double)cv::getTickCount();
@@ -1161,12 +1448,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time to convert sRGB to Linear: " << t1 << " milliseconds." << '\n';
                 
-                // Convert Average image
-                t1 = (double)cv::getTickCount();
-                [sRGBToLinearFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
+                // Convert Average image [now handled in averageImageGeneration]
+                //t1 = (double)cv::getTickCount();
+                //[sRGBToLinearFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
                 //self.outputResolutionAverageImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
-                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time to convert sRGB to Linear: " << t1 << " milliseconds." << '\n';
+                //t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                //std::cout << "Time to convert sRGB to Linear: " << t1 << " milliseconds." << '\n';
                 
                 // TODO:Consider bluring inputImage and averageImage here
                 
