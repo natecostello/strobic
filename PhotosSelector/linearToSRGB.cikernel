@@ -13,7 +13,7 @@ kernel vec4 _LinearTosRGB(__sample input_image)
 // shift value
 float shift_val = 0.0031308;
 
-//vec3 shift_vec = vec3(shift_val, shift_val, shift_val);
+vec3 shift_vec = vec3(shift_val, shift_val, shift_val);
 vec3 linear_lower_vec = input_image.rgb * vec3(12.92, 12.92, 12.92);
 vec3 linear_upper_vec = vec3(1.055, 1.055, 1.055) * pow(input_image.rgb, vec3(1.0/2.4, 1.0/2.4, 1.0/2.4)) - vec3(0.055, 0.055, 0.055);
 vec4 linear_return_vec;

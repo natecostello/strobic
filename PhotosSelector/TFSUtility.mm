@@ -911,6 +911,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)createOutputResolutionImage
 {
+    //TODO: Delete as this is testing related
+    [self calibrationTests];
+    
     float t;
     t = (double)cv::getTickCount();
     
@@ -1037,6 +1040,98 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 }
 
 #pragma mark - Expiremental Functions
+
+- (void)calibrationTests
+{
+    UIImage *grayBarUIImage = [UIImage imageNamed:@"GrayBar.png"];
+    UIImage *grayGradientUIImage = [UIImage imageNamed:@"GrayGradient.png"];
+    UIImage *redGreenBarUIImage = [UIImage imageNamed:@"RedGreenBar.png"];
+    UIImage *redGradientUIImage = [UIImage imageNamed:@"RedGradient.png"];
+    
+    CIImage *grayBar = [[CIImage alloc] initWithCGImage:grayBarUIImage.CGImage];
+    CIImage *grayGradient = [[CIImage alloc] initWithCGImage:grayGradientUIImage.CGImage];
+    CIImage *redGreenBar = [[CIImage alloc] initWithCGImage:redGreenBarUIImage.CGImage];
+    CIImage *redGradient = [[CIImage alloc] initWithCGImage:redGradientUIImage.CGImage];
+
+    
+    NSNumber *testThreshold = [NSNumber numberWithFloat:0.039216]; // Corresponds to 10/255
+    
+    // The diff mask filter will be used to produce an image mask based on diff of image vs average image
+    CIFilter *diffMaskFilter = [CIFilter filterWithName:@"TSDiffMaskFilter"];
+    
+    // The diff color filter is used for troubleshooting
+    CIFilter *diffColorFilter = [CIFilter filterWithName:@"TSDiffColorFilter"];
+    
+    // The linear and sRGB conversion filters
+    CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+    CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+    
+    // Test Conversion Filters
+    [sRGBToLinearFilter setValue:redGreenBar forKey:@"inputImage"];
+    CIImage *conversionTestLin = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+    
+    [linearToSRGBFilter setValue:conversionTestLin forKey:@"inputImage"];
+    CIImage *conversionTestSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    
+    // Gray Images
+    [diffMaskFilter setValue:grayBar forKey:@"inputImage"];
+    [diffMaskFilter setValue:grayGradient forKey:@"inputAverageImage"];
+    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
+    CIImage *diffMaskGray = [diffMaskFilter valueForKey:kCIOutputImageKey];
+    
+    [diffColorFilter setValue:grayBar forKey:@"inputImage"];
+    [diffColorFilter setValue:grayGradient forKey:@"inputAverageImage"];
+    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
+    CIImage *diffColorGray = [diffColorFilter valueForKey:kCIOutputImageKey];
+    
+    //Repeat but linear
+    [sRGBToLinearFilter setValue:grayBar forKey:@"inputImage"];
+    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    [sRGBToLinearFilter setValue:grayGradient forKey:@"inputImage"];
+    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
+    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
+    [linearToSRGBFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    CIImage *diffMaskGrayLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    
+    [sRGBToLinearFilter setValue:grayBar forKey:@"inputImage"];
+    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    [sRGBToLinearFilter setValue:grayGradient forKey:@"inputImage"];
+    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
+    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
+    CIImage *diffColorGrayLinearNoReconversion = [diffColorFilter valueForKey:kCIOutputImageKey];
+    [linearToSRGBFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    CIImage *diffColorGrayLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    
+    // Red Images
+    [diffMaskFilter setValue:redGreenBar forKey:@"inputImage"];
+    [diffMaskFilter setValue:redGradient forKey:@"inputAverageImage"];
+    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
+    CIImage *diffMaskRed = [diffMaskFilter valueForKey:kCIOutputImageKey];
+    
+    [diffColorFilter setValue:redGreenBar forKey:@"inputImage"];
+    [diffColorFilter setValue:redGradient forKey:@"inputAverageImage"];
+    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
+    CIImage *diffColorRed = [diffColorFilter valueForKey:kCIOutputImageKey];
+    
+    //Repeat but linear
+    [sRGBToLinearFilter setValue:redGreenBar forKey:@"inputImage"];
+    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    [sRGBToLinearFilter setValue:redGradient forKey:@"inputImage"];
+    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
+    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
+    [linearToSRGBFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    CIImage *diffMaskRedLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    
+    [sRGBToLinearFilter setValue:redGreenBar forKey:@"inputImage"];
+    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    [sRGBToLinearFilter setValue:redGradient forKey:@"inputImage"];
+    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
+    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
+    [linearToSRGBFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+    CIImage *diffColorRedLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    
+}
+
 
 - (void)averageAllImagesForOutputResolutionLinear
 {
