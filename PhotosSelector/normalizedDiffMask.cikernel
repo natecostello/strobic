@@ -1,0 +1,21 @@
+/*
+A Core Image kernel routine that produces a mask based on L2 differences (above threshold) between normalized inputImage and averageImage.
+*/
+
+kernel vec4 _diffMask(__sample image, __sample avg_image, float threshold_in)
+{
+
+// calculate difference between input and average
+vec3 normalized_image_vec = normalize(image.rgb);
+vec3 normalized_avg_image_vec = normalize(avg_image_vec);
+float d = distance(normalized_image_vec, normalized_avg_image_vec);
+float img_diff = d - threshold_in;
+vec4 compare_vec = vec4(img_diff, img_diff, img_diff, img_diff);
+vec4 white_vec = vec4(1.0, 1.0, 1.0, 1.0);
+vec4 black_vec = vec4(0.0, 0.0, 0.0, 1.0);
+
+//Note: compare(x,y,z) = if x < 0 ? y : z
+//Hence if the difference between image and avg_image is less than threshold (compare_vec < 0) output is black else white
+return compare(compare_vec, black_vec, white_vec);
+
+}

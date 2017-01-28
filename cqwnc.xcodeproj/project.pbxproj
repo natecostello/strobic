@@ -38,6 +38,8 @@
 		7C32F4011E3970DA00403A64 /* TSNormToUnityFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F4001E3970DA00403A64 /* TSNormToUnityFilter.m */; };
 		7C32F4031E3AAFAE00403A64 /* makeColor.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F4021E3AAFAE00403A64 /* makeColor.cikernel */; };
 		7C32F4061E3AAFD200403A64 /* TSMakeColorFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F4051E3AAFD200403A64 /* TSMakeColorFilter.m */; };
+		7C32F40D1E3C18EF00403A64 /* normalizedDiffMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F40C1E3C18EF00403A64 /* normalizedDiffMask.cikernel */; };
+		7C32F4101E3C190900403A64 /* TSNormalizedDiffMask.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F40F1E3C190900403A64 /* TSNormalizedDiffMask.m */; };
 		7C374F901D42E1330003B6C1 /* NSIndexSet+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */; };
 		7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C374F921D42E1860003B6C1 /* UICollectionView+Convenience.m */; };
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
@@ -138,6 +140,9 @@
 		7C32F4021E3AAFAE00403A64 /* makeColor.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = makeColor.cikernel; sourceTree = "<group>"; };
 		7C32F4041E3AAFD200403A64 /* TSMakeColorFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSMakeColorFilter.h; sourceTree = "<group>"; };
 		7C32F4051E3AAFD200403A64 /* TSMakeColorFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMakeColorFilter.m; sourceTree = "<group>"; };
+		7C32F40C1E3C18EF00403A64 /* normalizedDiffMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = normalizedDiffMask.cikernel; sourceTree = "<group>"; };
+		7C32F40E1E3C190900403A64 /* TSNormalizedDiffMask.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSNormalizedDiffMask.h; sourceTree = "<group>"; };
+		7C32F40F1E3C190900403A64 /* TSNormalizedDiffMask.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSNormalizedDiffMask.m; sourceTree = "<group>"; };
 		7C374F8E1D42E1330003B6C1 /* NSIndexSet+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSIndexSet+Convenience.h"; sourceTree = "<group>"; };
 		7C374F8F1D42E1330003B6C1 /* NSIndexSet+Convenience.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSIndexSet+Convenience.m"; sourceTree = "<group>"; };
 		7C374F911D42E1860003B6C1 /* UICollectionView+Convenience.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UICollectionView+Convenience.h"; sourceTree = "<group>"; };
@@ -254,6 +259,9 @@
 				7C32F3E61E36FD3B00403A64 /* diffColor.cikernel */,
 				7C32F3E81E36FD5D00403A64 /* TSDiffColorFilter.h */,
 				7C32F3E91E36FD5D00403A64 /* TSDiffColorFilter.m */,
+				7C32F40C1E3C18EF00403A64 /* normalizedDiffMask.cikernel */,
+				7C32F40E1E3C190900403A64 /* TSNormalizedDiffMask.h */,
+				7C32F40F1E3C190900403A64 /* TSNormalizedDiffMask.m */,
 				7C32F3B61E35032100403A64 /* diffMask.cikernel */,
 				7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */,
 				7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */,
@@ -519,6 +527,7 @@
 				7C32F3C91E35351A00403A64 /* roundToOne.cikernel in Resources */,
 				7CD3771E1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.xib in Resources */,
 				7C32F3BC1E3513F600403A64 /* andMask.cikernel in Resources */,
+				7C32F40D1E3C18EF00403A64 /* normalizedDiffMask.cikernel in Resources */,
 				7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */,
 				7C32F3EC1E380CEB00403A64 /* sRGBToLinear.cikernel in Resources */,
 				7C32F3C11E351CA900403A64 /* orMask.cikernel in Resources */,
@@ -592,6 +601,7 @@
 				7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */,
 				7CD377221D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.m in Sources */,
 				7C32F3FC1E3838D500403A64 /* TSMinDiffFilter.m in Sources */,
+				7C32F4101E3C190900403A64 /* TSNormalizedDiffMask.m in Sources */,
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */,
 				7C32F3D11E35379300403A64 /* TSRoundToZeroFilter.m in Sources */,
