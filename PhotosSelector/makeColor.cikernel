@@ -1,0 +1,10 @@
+/*
+A Core Image kernel routine that produces an image with color as specified by the components.
+*/
+
+kernel vec4 _colorMake(float red_level, float green_level, float blue_level, float alpha_level)
+{
+vec4 output_vec = vec4(red_level, green_level, blue_level, alpha_level);
+return output_vec;
+
+}
