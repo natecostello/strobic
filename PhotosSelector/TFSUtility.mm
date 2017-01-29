@@ -776,17 +776,27 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         // The diff filter will be used to extract the diff from the series of images
         CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
         
+        // These filters convert to and from linear and SRGB color encodings
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        
         // Create an image extent of the proper scale
         CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
         
         
         // Create an image accumulator with that extent
-        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
-                                                                                       format:kCIFormatRGBAh
-                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+//        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+//                                                                                       format:kCIFormatRGBAh
+//                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+//        
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent format:kCIFormatRGBA8];
         
         // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
-        [imageAccumulator setImage:self.outputResolutionAverageImage dirtyRect:keyImageExtent];
+        // But first convert to sRGB
+        //[imageAccumulator setImage:self.outputResolutionAverageImage dirtyRect:keyImageExtent];
+        [linearToSRGBFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
+        CIImage *averageImageSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+        [imageAccumulator setImage:averageImageSRGB dirtyRect:keyImageExtent];
         
         
         for (NSNumber *index in self.selectedImageIndexes){
@@ -821,14 +831,19 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 t1 = (double)cv::getTickCount();
                 
-                // Feed warp filter into the diff filter
-                [maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                // Feed warp filter into the linearToSRGB filter
+                [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                
+                // Feed linearToSRGB filter into the diff filter
+                //[maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                [maxDiffFilter setValue:[linearToSRGBFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
-                std::cout << "Time feed warpFilter-cropFilter into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                std::cout << "Time feed warpFilter through linToSRGB into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
-                [maxDiffFilter setValue:self.outputResolutionAverageImage forKey:@"inputAverageImage"];
+                [maxDiffFilter setValue:averageImageSRGB forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
@@ -873,7 +888,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             }
         }
         
-        self.outputResolutionImage = [imageAccumulator image];
+        // Convert back to linear color encoding (default for CI)
+        [sRGBToLinearFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
+        self.outputResolutionImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        //self.outputResolutionImage = [imageAccumulator image];
         
         // Create scaled display image
         CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
