@@ -1,28 +1,28 @@
 //
-//  TSNormToUnityFilter.m
+//  TSNormalizedColorFilter.m
 //  cqwnc
 //
-//  Created by Nathaniel Costello on 1/25/17.
+//  Created by Nathaniel Costello on 1/28/17.
 //  Copyright © 2017 TunaFishSandwich. All rights reserved.
 //
 
-#import "TSNormToUnityFilter.h"
+#import "TSNormalizedColorFilter.h"
 
-@implementation TSNormToUnityFilter
+@implementation TSNormalizedColorFilter
 
-static CIColorKernel *normToUnityKernel = nil;
+static CIColorKernel *normalizedColorKernel = nil;
 
 - (id)init
 {
-    if (normToUnityKernel == nil)
+    if (normalizedColorKernel == nil)
     {
         NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"normToUnity"
+        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"normalizedColor"
                                                                              ofType:@"cikernel"]
                                                usedEncoding:NULL
                                                       error:NULL];
         NSArray *kernels = [CIColorKernel kernelsWithString:code];
-        normToUnityKernel = kernels[0];
+        normalizedColorKernel = kernels[0];
     }
     return [super init];
 }
@@ -36,15 +36,15 @@ static CIColorKernel *normToUnityKernel = nil;
 {
     CGRect dod = self.inputImage.extent;
     
-    return [normToUnityKernel applyWithExtent:dod arguments:@[self.inputImage]];
+    return [normalizedColorKernel applyWithExtent:dod arguments:@[self.inputImage]];
 }
 
 + (void)initialize
 {
-    [CIFilter registerFilterName: @"TSNormToUnityFilter"
+    [CIFilter registerFilterName: @"TSNormalizedColorFilter"
                      constructor: self
                  classAttributes:
-     @{kCIAttributeFilterDisplayName : @"Norm To Unity Filter",
+     @{kCIAttributeFilterDisplayName : @"Normalized Color Filter",
        kCIAttributeFilterCategories : @[
                kCICategoryColorAdjustment, kCICategoryVideo,
                kCICategoryStillImage, kCICategoryInterlaced,
@@ -58,5 +58,4 @@ static CIColorKernel *normToUnityKernel = nil;
     filter = [[self alloc] init];
     return filter;
 }
-
 @end

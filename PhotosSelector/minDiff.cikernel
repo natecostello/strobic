@@ -2,11 +2,9 @@
 A Core Image kernel routine that computes a minimum difference Image between input images and an average of those images.
 */
 
-kernel vec4 _maxDifference(__sample image, __sample avg_image, __sample diff_image)
+kernel vec4 _minDifference(__sample image, __sample avg_image, __sample diff_image)
 {
-float threshold = threshold_in;
 
-float eps = 0.000001;
 float img_diff_val;
 float min_diff_val;
 

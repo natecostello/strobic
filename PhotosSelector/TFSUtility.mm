@@ -26,7 +26,10 @@
 #import "TSSRGBToLinearFilter.h"
 #import "TSLinearToSRGBFilter.h"
 #import "TSMinDiffFilter.h"
-
+#import "TSNormalizedMinDiffFilter.h"
+#import "TSNormalizedDiffMaskFilter.h"
+#import "TSFilteredMinDiffFilter.h"
+#import "TSFilteredNormalizedMinDiffFilter.h"
 
 @interface TFSUtility ()
 
@@ -918,7 +921,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 - (void)createOutputResolutionImage
 {
     //TODO: Delete as this is testing related
-    [self calibrationTests];
+    [self calibrationTestsNormalized:YES processInSRGB:NO threshold:(5.0/255)];
     
     float t;
     t = (double)cv::getTickCount();
@@ -935,6 +938,20 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         {
             return;
         }
+        
+        [self runParametricTestWithMinDiffFiltered:YES
+                                   maxDiffFiltered:YES
+                                     minDiffInSRGB:YES
+                                     maxDiffInSRGB:YES
+                                 minDiffNormalized:YES
+                                 maxDiffNormalized:NO
+                              useAverageNotMinDiff:NO
+                                     averageInSRGB:YES
+                                   noiseReduceMask:NO
+                                  maxDiffThreshold:0.1
+                                  filterRadiusSize:1.5
+                                noiseReductionSize:1];
+        
         //[self averageAllImagesForOutputResolution];
         [self averageAllImagesForOutputResolutionLinear];
         //[self computeMinDifferenceForOutputResolutionExpiremental];
@@ -1049,8 +1066,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 #pragma mark - Expiremental Functions
 
-- (void)calibrationTests
+- (void)calibrationTestsNormalized:(Boolean)normalized processInSRGB:(Boolean)inSRGB threshold:(float)threshold
 {
+    NSNumber *testThreshold = [NSNumber numberWithFloat:threshold];
+    
     UIImage *grayBarUIImage = [UIImage imageNamed:@"GrayBar.png"];
     UIImage *grayGradientUIImage = [UIImage imageNamed:@"GrayGradient.png"];
     UIImage *redGreenBarUIImage = [UIImage imageNamed:@"RedGreenBar.png"];
@@ -1086,13 +1105,23 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     [makeColorFilter setValue:[NSNumber numberWithFloat:1.0] forKey:@"inputAlpha"];
     CIImage *colorFiveFromFilter = [makeColorFilter valueForKey:kCIOutputImageKey];
     
-    NSNumber *testThreshold = [NSNumber numberWithFloat:0.039216]; // Corresponds to 10/255
+    // See what normalizing does
+    CIFilter *normalizeFilter = [CIFilter filterWithName:@"TSNormalizedColorFilter"];
     
     // The diff mask filter will be used to produce an image mask based on diff of image vs average image
-    CIFilter *diffMaskFilter = [CIFilter filterWithName:@"TSDiffMaskFilter"];
-    
     // The diff color filter is used for troubleshooting
-    CIFilter *diffColorFilter = [CIFilter filterWithName:@"TSDiffColorFilter"];
+    
+    CIFilter *diffMaskFilter;
+    CIFilter *diffColorFilter;
+    if (normalized)
+    {
+        diffMaskFilter = [CIFilter filterWithName:@"TSNormalizedDiffMaskFilter"];
+        diffColorFilter = [CIFilter filterWithName:@"TSNormalizedDiffColorFilter"];
+        
+    } else {
+        diffMaskFilter = [CIFilter filterWithName:@"TSDiffMaskFilter"];
+        diffColorFilter = [CIFilter filterWithName:@"TSDiffColorFilter"];
+    }
     
     // The linear and sRGB conversion filters
     CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
@@ -1106,62 +1135,879 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     CIImage *conversionTestSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
     
     // Gray Images
+    if (inSRGB)
+    {
+        [linearToSRGBFilter setValue:grayBar forKey:@"inputImage"];
+        grayBar = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+        [linearToSRGBFilter setValue:grayGradient forKey:@"inputImage"];
+        grayGradient = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    }
+    
     [diffMaskFilter setValue:grayBar forKey:@"inputImage"];
     [diffMaskFilter setValue:grayGradient forKey:@"inputAverageImage"];
     [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
-    CIImage *diffMaskGray = [diffMaskFilter valueForKey:kCIOutputImageKey];
     
     [diffColorFilter setValue:grayBar forKey:@"inputImage"];
     [diffColorFilter setValue:grayGradient forKey:@"inputAverageImage"];
-    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
-    CIImage *diffColorGray = [diffColorFilter valueForKey:kCIOutputImageKey];
     
-    //Repeat but linear
-    [sRGBToLinearFilter setValue:grayBar forKey:@"inputImage"];
-    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    [sRGBToLinearFilter setValue:grayGradient forKey:@"inputImage"];
-    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
-    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
-    [linearToSRGBFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    CIImage *diffMaskGrayLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    CIImage *grayBarNorm;
+    CIImage *grayGradientNorm;
+    [normalizeFilter setValue:grayBar forKey:@"inputImage"];
+    grayBarNorm = [normalizeFilter valueForKey:kCIOutputImageKey];
+    [normalizeFilter setValue:grayGradient forKey:@"inputImage"];
+    grayGradientNorm = [normalizeFilter valueForKey:kCIOutputImageKey];
     
-    [sRGBToLinearFilter setValue:grayBar forKey:@"inputImage"];
-    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    [sRGBToLinearFilter setValue:grayGradient forKey:@"inputImage"];
-    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
-    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
-    CIImage *diffColorGrayLinearNoReconversion = [diffColorFilter valueForKey:kCIOutputImageKey];
-    [linearToSRGBFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    CIImage *diffColorGrayLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    CIImage *diffMaskGray;
+    CIImage *diffColorGray;
+    if (inSRGB)
+    {
+        [sRGBToLinearFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+        diffMaskGray = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+        [sRGBToLinearFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+        diffColorGray = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+        [sRGBToLinearFilter setValue:grayBarNorm forKey:@"inputImage"];
+        grayBarNorm = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        [sRGBToLinearFilter setValue:grayGradientNorm forKey:@"inputImage"];
+        grayGradientNorm = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+    } else {
+        diffMaskGray = [diffMaskFilter valueForKey:kCIOutputImageKey];
+        diffColorGray = [diffColorFilter valueForKey:kCIOutputImageKey];
+    }
     
     // Red Images
+    if (inSRGB)
+    {
+        [linearToSRGBFilter setValue:redGreenBar forKey:@"inputImage"];
+        redGreenBar = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+        [linearToSRGBFilter setValue:redGradient forKey:@"inputImage"];
+        redGradient = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    }
+    
     [diffMaskFilter setValue:redGreenBar forKey:@"inputImage"];
     [diffMaskFilter setValue:redGradient forKey:@"inputAverageImage"];
     [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
-    CIImage *diffMaskRed = [diffMaskFilter valueForKey:kCIOutputImageKey];
     
     [diffColorFilter setValue:redGreenBar forKey:@"inputImage"];
     [diffColorFilter setValue:redGradient forKey:@"inputAverageImage"];
-    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
-    CIImage *diffColorRed = [diffColorFilter valueForKey:kCIOutputImageKey];
     
-    //Repeat but linear
-    [sRGBToLinearFilter setValue:redGreenBar forKey:@"inputImage"];
-    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    [sRGBToLinearFilter setValue:redGradient forKey:@"inputImage"];
-    [diffMaskFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
-    [diffMaskFilter setValue:testThreshold forKey:@"inputThreshold"];
-    [linearToSRGBFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    CIImage *diffMaskRedLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    CIImage *redGreenBarNorm;
+    CIImage *redGradientNorm;
+    [normalizeFilter setValue:redGreenBar forKey:@"inputImage"];
+    redGreenBarNorm = [normalizeFilter valueForKey:kCIOutputImageKey];
+    [normalizeFilter setValue:redGradient forKey:@"inputImage"];
+    redGradientNorm = [normalizeFilter valueForKey:kCIOutputImageKey];
     
-    [sRGBToLinearFilter setValue:redGreenBar forKey:@"inputImage"];
-    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    [sRGBToLinearFilter setValue:redGradient forKey:@"inputImage"];
-    [diffColorFilter setValue:[sRGBToLinearFilter valueForKey:kCIOutputImageKey] forKey:@"inputAverageImage"];
-    [diffColorFilter setValue:testThreshold forKey:@"inputThreshold"];
-    [linearToSRGBFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-    CIImage *diffColorRedLinear = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+    CIImage *diffMaskRed;
+    CIImage *diffColorRed;
+    if (inSRGB)
+    {
+        [sRGBToLinearFilter setValue:[diffMaskFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+        diffMaskRed = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+        [sRGBToLinearFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+        diffColorRed = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+        [sRGBToLinearFilter setValue:redGreenBarNorm forKey:@"inputImage"];
+        redGreenBarNorm = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        [sRGBToLinearFilter setValue:redGradientNorm forKey:@"inputImage"];
+        redGradientNorm = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        
+    } else {
+        diffMaskRed = [diffMaskFilter valueForKey:kCIOutputImageKey];
+        diffColorRed = [diffColorFilter valueForKey:kCIOutputImageKey];
+    }
     
+    NSLog(@"CalibrationTests Complete");
+}
+
+- (void)runParametricTestWithMinDiffFiltered:(Boolean)minDiffFiltered
+                             maxDiffFiltered:(Boolean)maxDiffFiltered
+                               minDiffInSRGB:(Boolean)minDiffInSRGB
+                               maxDiffInSRGB:(Boolean)maxDiffInSRGB
+                           minDiffNormalized:(Boolean)minDiffNormalized
+                           maxDiffNormalized:(Boolean)maxDiffNormalized
+                        useAverageNotMinDiff:(Boolean)useAverageNotMinDiff
+                               averageInSRGB:(Boolean)averageInSRGB
+                             noiseReduceMask:(Boolean)noiseReduceMask
+                            maxDiffThreshold:(float)maxDiffThreshold
+                            filterRadiusSize:(float)filterRadiusSize
+                          noiseReductionSize:(int)noiseReductionSize
+{
+    //Average Images
+    [self averageAllImagesForOutputResolutionExpiremental:averageInSRGB];
+    
+    //Compute minDiff
+    [self computeMinDifferenceForOutputResolutionExpirementalNormalized:minDiffNormalized
+                                                               filtered:minDiffFiltered
+                                                                 inSRGB:minDiffInSRGB
+                                                           filterRadius:filterRadiusSize];
+    //Compute maxDiff
+    [self computeMaxDifferenceForOutputResolutionExpirementalNormalized:maxDiffNormalized
+                                                               filtered:maxDiffFiltered
+                                                                 inSRGB:maxDiffInSRGB
+                                                   useAverageNotMinDiff:useAverageNotMinDiff
+                                                       noiseReducedMask:noiseReduceMask
+                                                       maxDiffThreshold:maxDiffThreshold
+                                                           filterRadius:filterRadiusSize
+                                                     noiseReductionSize:noiseReductionSize];
+    
+    //Save Images
+}
+
+- (void)averageAllImagesForOutputResolutionExpiremental:(Boolean)averageInSRGB
+{
+    @autoreleasepool {
+        
+        // Set up progress
+        float progressIncrement = self.averageImageProgressWeight/((float)[TFSPhotoStore photoStore].count * 2.0);
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The countNonBlackFilter produces an image with a scaling factor related to the number
+        // of non black pixels across all post-registered images at each post-registered pixel location
+        CIFilter *countNonBlackFilter = [CIFilter filterWithName:@"TSCountNonBlackFilter"];
+        
+        // The multFilter takes in an ith image, a non_black_count image,
+        // and produces an image that reflects the input image pixes scaled by the number
+        // of non_black images for each pixel location within the input filter
+        CIFilter *multFilter = [CIFilter filterWithName:@"TSMultiplyImagesFilter"];
+        
+        // The addFilter is a running sum of the multFilter outputs which will ultimately form the
+        // average image
+        CIFilter *addFilter = [CIFilter filterWithName:@"TSAddImagesFilter"];
+        
+        // The linearToSRGBFilter is used to reverse the implicit conversion from SRGB to linear that occurs when the CI is created.
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+        
+        // Create a black core image
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        // Allocate a pointer to the multiplier CI
+        CIImage *averageImageMuliplierCI;
+        
+        @autoreleasepool {
+            // Create an imageAccumulator
+            CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                           format:kCIFormatRGBAh
+                                                                                       colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+            
+            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            
+            for (NSNumber *index in self.selectedImageIndexes){
+                int i = (int)[index integerValue];
+                
+                @autoreleasepool {
+                    // Warp the images to start with
+                    [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                    TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                    [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                    [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                    [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                    [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                    
+                    // Feed warp output into the count non black filter
+                    [countNonBlackFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    [countNonBlackFilter setValue:[imageAccumulator image]
+                                           forKey:@"inputAccumulatedMultipliers"];
+                    
+                    // Accumulate the non black black count using the image accumulator
+                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
+                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    
+                    // Repeat
+                }
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+                
+            }
+            
+            // Save a pointer to the final image accumulator output
+            averageImageMuliplierCI = [imageAccumulator image];
+            
+            // See if this helps memory (with an autorelease pool bracketing) (did not appear to)
+            imageAccumulator = nil;
+        }
+        
+        
+        // create a new image accumulator
+        CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                          format:kCIFormatRGBAh
+                                                                                      colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
+        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            // See if this helps (it helped in the previous loop)
+            @autoreleasepool {
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                // Feed warp output into the mult filter
+                //[multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                if (averageInSRGB)
+                {
+                    // Feed warp output into the linear to rgb filter
+                    [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    // Feed the rgb to linear filter into the mult filter
+                    [multFilter setValue:[linearToSRGBFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    
+                } else {
+                    
+                    // Feed warp output into the mult filter
+                    [multFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    
+                }
+                
+                // Feed the multiplier image into the mult filter
+                [multFilter setValue:averageImageMuliplierCI forKey:@"inputMultiplierImage"];
+                
+                // Feed the mult output into the add filter
+                [addFilter setValue:[multFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                
+                // Feed the running average image into the add filter
+                [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
+                
+                // Feed the output of the add filter back into the image accumulator
+                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                
+                //repeat
+            }
+            self.progress += progressIncrement;
+            if (self.progressUser)
+            {
+                [self.progressUser progressAt:self.progress];
+            }
+        }
+        
+        if (averageInSRGB)
+        {
+            // convert back to linear
+            [sRGBToLinearFilter setValue:[imageAccumulatorDos image] forKey:@"inputImage"];
+            // save a pointer to the average image
+            self.outputResolutionAverageImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+            
+        } else {
+            
+            self.outputResolutionAverageImage = [imageAccumulatorDos image];
+        }
+        
+        imageAccumulatorDos = nil;
+    }
+    self.validOutputResolutionAverageImage = YES;
+}
+
+- (void)computeMinDifferenceForOutputResolutionExpirementalNormalized:(Boolean)normalized
+                                                             filtered:(Boolean)filtered
+                                                               inSRGB:(Boolean)inSRGB
+                                                         filterRadius:(float)filterRadius
+{
+    float t;
+    t = (double)cv::getTickCount();
+    
+    @autoreleasepool {
+        self.outputResolutionImage = nil;
+    }
+    
+    @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // set up the minDiffFilter based on the normalized parameter
+        CIFilter *minDiffFilter;
+        if (filtered)
+        {
+            if (normalized)
+            {
+                minDiffFilter = [CIFilter filterWithName:@"TSFilteredNormalizedMinDiffFilter"];
+            } else {
+                minDiffFilter = [CIFilter filterWithName:@"TSFilteredMinDiffFilter"];
+            }
+        } else {
+            if (normalized)
+            {
+                minDiffFilter = [CIFilter filterWithName:@"TSNormalizedMinDiffFilter"];
+            } else {
+                minDiffFilter = [CIFilter filterWithName:@"TSMinDiffFilter"];
+            }
+        }
+        
+        // The gaussian blur filter
+        CIFilter *blurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+        
+        
+        // The linear and sRGB conversion filters
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+        
+        
+        CIImage *averageImage;
+        
+        if (inSRGB)
+        {
+            // Convert Average image into SRGB
+            [linearToSRGBFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
+            averageImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+            
+        } else {
+            averageImage = self.outputResolutionAverageImage;
+        }
+        
+        // Create an image extent of the proper scale
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        
+        // Create an image accumulator with that extent
+        CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                       format:kCIFormatRGBAh
+                                                                                   colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        // Create a black core image for the accumulator to start with
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        
+        
+        // Try a difference color
+        if (normalized)
+        {
+            black = [CIColor colorWithRed:1.0 green:1.0 blue:0.1 alpha:1.0];
+            blackImage = [CIImage imageWithColor:black];
+        }
+        // Try using a HEAVILY Filtered average image as the base for image accumulator
+        //[blurFilter setValue:averageImage forKey:@"inputImage"];
+        //[blurFilter setValue:[NSNumber numberWithFloat:20.0] forKey:@"inputRadius"];
+        //blackImage = [blurFilter valueForKey:kCIOutputImageKey];
+        // Try inverting average image
+        CIFilter *invertFilter = [CIFilter filterWithName:@"CIColorInvert"];
+        [invertFilter setValue:averageImage forKey:@"inputImage"];
+        //blackImage = [invertFilter valueForKey:kCIOutputImageKey];
+        
+        // Give the black image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+        
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            @autoreleasepool {
+                
+                float t0;
+                t0 = (double)cv::getTickCount();
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                
+                //TSImageCorners *corners = self.warpedCorners[i];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                
+                t1 = (double)cv::getTickCount();
+                
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                
+                CIImage *inputImage;
+                
+                if (inSRGB)
+                {
+                    // Feed warp filter into the Linear to SRGB Filter
+                    [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                    inputImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+                    
+                } else {
+                    inputImage = [warpFilter valueForKey:kCIOutputImageKey];
+                }
+                
+                // Feed inputImage into the diff filter
+                [minDiffFilter setValue:inputImage forKey:kCIInputImageKey];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set average image in diff filter
+                [minDiffFilter setValue:averageImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // set diff image in diff filter
+                [minDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed imageAccumulator image into minDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                if (filtered)
+                {
+                    [blurFilter setValue:inputImage forKey:kCIInputImageKey];
+                    [blurFilter setValue:[NSNumber numberWithFloat:filterRadius] forKey:@"inputRadius"];
+                    CIImage *filteredInputImage = [blurFilter valueForKey:kCIOutputImageKey];
+                    [blurFilter setValue:averageImage forKey:kCIInputImageKey];
+                    [blurFilter setValue:[NSNumber numberWithFloat:filterRadius] forKey:@"inputRadius"];
+                    CIImage *filteredAverageImage = [blurFilter valueForKey:kCIOutputImageKey];
+                    
+                    [minDiffFilter setValue:filteredInputImage forKey:@"inputFilteredImage"];
+                    [minDiffFilter setValue:filteredAverageImage forKey:@"inputFilteredAverageImage"];
+                }
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the diff filter back into the image accumulator
+                [imageAccumulator setImage:[minDiffFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed minDiffFilter into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                // Repeat
+                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
+                std::cout << "Time to complete min diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        //self.outputResolutionImage = [imageAccumulator image];
+        
+        CIImage *minDiffImage;
+        if (inSRGB)
+        {
+            // Convert back to Linear
+            [sRGBToLinearFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
+            minDiffImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        } else {
+            minDiffImage = [imageAccumulator image];
+        }
+        
+        self.outputResolutionMinDiffImage = minDiffImage;
+        
+        NSLog(@"Min Diff Complete");
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Min Difference: " << t << " milliseconds." << '\n';
+    
+}
+
+- (void)computeMaxDifferenceForOutputResolutionExpirementalNormalized:(Boolean)normalized
+                                                             filtered:(Boolean)filtered
+                                                               inSRGB:(Boolean)inSRGB
+                                                 useAverageNotMinDiff:(Boolean)useAverageNotMinDiff
+                                                     noiseReducedMask:(Boolean)noiseReduceMask
+                                                     maxDiffThreshold:(float)maxDiffThreshold
+                                                         filterRadius:(float)filterRadius
+                                                   noiseReductionSize:(int)noiseReductionSize
+{
+    
+    float t;
+    t = (double)cv::getTickCount();
+    
+    @autoreleasepool {
+        self.outputResolutionImage = nil;
+    }
+    
+    @autoreleasepool {
+        
+        float progressIncrement = self.maxDiffImageProgressWeight/(float)[TFSPhotoStore photoStore].count;
+        
+        if (self.progressUser)
+        {
+            [self.progressUser progressAt:self.progress];
+        }
+        
+        // Set up opacity parameters (consider moving to static)
+        float startingOpacity = [self.startOpacity floatValue];
+        float endingOpacity = [self.endOpacity floatValue];
+        float incrementForOpacity = (endingOpacity - startingOpacity)/((float)self.selectedImageIndexes.count - 1.0);
+        float opacity = startingOpacity;
+        
+        // Set up Filters
+        
+        // The warp filter will be used to warp each image to register with the key image
+        CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
+        
+        // The blur filter will be used to blur input and average images ahead of applying the diff mask filter
+        
+        // The diff mask filter will be used to produce an image mask based on diff of image vs average image
+        CIFilter *diffMaskFilter;
+        if (normalized)
+        {
+            diffMaskFilter = [CIFilter filterWithName:@"TSNormalizedDiffMaskFilter"];
+        } else {
+            diffMaskFilter = [CIFilter filterWithName:@"TSDiffMaskFilter"];
+        }
+        
+        // The diff color filter is used for troubleshooting
+        CIFilter *diffColorFilter;
+        if (normalized)
+        {
+            diffColorFilter = [CIFilter filterWithName:@"TSNormalizedDiffColorFilter"];
+        } else {
+            diffColorFilter = [CIFilter filterWithName:@"TSDiffColorFilter"];
+        }
+        
+        // The compositeBackground filter will be used to produce a composite background image iteratively
+        CIFilter *compositeBackgroundFilter = [CIFilter filterWithName:@"TSCompositeBackgroundFilter"];
+        
+        // The compositeForeground filter will be used to produce a composite foreground image iteratively
+        CIFilter *compositeForegroundFilter = [CIFilter filterWithName:@"TSCompositeForegroundFilter"];
+        
+        // The compositeImage filter will be used to composite the background and foreground images into the final output image
+        CIFilter *compositeImageFilter = [CIFilter filterWithName:@"TSCompositeImageFilter"];
+        
+        // The linear and sRGB conversion filters
+        CIFilter *sRGBToLinearFilter = [CIFilter filterWithName:@"TSSRGBToLinearFilter"];
+        CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
+        
+        // Just for kicks
+        CIFilter *normalizedFilter = [CIFilter filterWithName:@"TSNormalizedColorFilter"];
+        
+        // Blur Filter
+        CIFilter *blurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+        [blurFilter setValue:[NSNumber numberWithFloat:filterRadius] forKey:@"inputRadius"];
+        
+        // Create an image extent of the proper scale
+        CGRect keyImageExtent = [TSImageCorners boundingRect:[TSImageCorners scaleCorners:self.warpedCorners[self.keyImageIndex] scaleFactor:self.outputScaleFactor]];
+        
+        
+        // Create two image accumulators with the key image extent
+        CIImageAccumulator *backgroundImageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                                 format:kCIFormatRGBAh
+                                                                                             colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        CIImageAccumulator *foregroundImageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent
+                                                                                                 format:kCIFormatRGBAh
+                                                                                             colorSpace:CGColorSpaceCreateWithName(kCGColorSpaceGenericRGBLinear)];
+        
+        
+        CIImage *minDiffImage;
+        if (useAverageNotMinDiff)
+        {
+            minDiffImage = self.outputResolutionAverageImage;
+        } else {
+            minDiffImage = self.outputResolutionMinDiffImage;
+        }
+        
+        if (inSRGB)
+        {
+            // Give the min diff image to the background accumulator to start with (process back to sRGB)
+            [linearToSRGBFilter setValue:minDiffImage forKey:@"inputImage"];
+            minDiffImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+        }
+        
+        [backgroundImageAccumulator setImage:minDiffImage dirtyRect:keyImageExtent];
+        
+        // Create a black core image for the foreground accumulator to start with
+        CIColor *black = [CIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+        CIImage *blackImage = [CIImage imageWithColor:black];
+        
+        [foregroundImageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+        
+        CIImage *filteredMinDiffImage;
+        if (filtered)
+        {
+            [blurFilter setValue:minDiffImage forKey:@"inputImage"];
+            filteredMinDiffImage = [blurFilter valueForKey:kCIOutputImageKey];
+        }
+        
+        for (NSNumber *index in self.selectedImageIndexes){
+            int i = (int)[index integerValue];
+            
+            @autoreleasepool {
+                
+                float t0;
+                t0 = (double)cv::getTickCount();
+                
+                float t1;
+                t1 = (double)cv::getTickCount();
+                
+                // Warp the images to start with
+                [warpFilter setValue:[[TFSPhotoStore photoStore] scaledImageAtIndex:i scaleFactor:self.outputScaleFactor] forKey:kCIInputImageKey];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to retrieve image from photoStore: " << t1 << " milliseconds." << '\n';
+                
+                //TSImageCorners *corners = self.warpedCorners[i];
+                TSImageCorners *corners = [TSImageCorners scaleCorners:self.warpedCorners[i] scaleFactor:self.outputScaleFactor];
+                
+                t1 = (double)cv::getTickCount();
+                
+                [warpFilter setValue:corners.topLeft forKey:@"inputTopLeft"];
+                [warpFilter setValue:corners.topRight forKey:@"inputTopRight"];
+                [warpFilter setValue:corners.bottomLeft forKey:@"inputBottomLeft"];
+                [warpFilter setValue:corners.bottomRight forKey:@"inputBottomRight"];
+                
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time to load corner into warpFilter: " << t1 << " milliseconds." << '\n';
+                
+                
+                // Store the output of the warp filter
+                CIImage *inputImage;
+                if (inSRGB)
+                {
+                    // Feed the warp filter into the Linear to sRGB filter
+                    [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                    inputImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+                } else {
+                    inputImage = [warpFilter valueForKey:kCIOutputImageKey];
+                }
+                
+                [normalizedFilter setValue:inputImage forKey:@"inputImage"];
+                CIImage *normalizedInputImage = [normalizedFilter valueForKey:kCIOutputImageKey];
+                [normalizedFilter setValue:minDiffImage forKey:@"inputImage"];
+                CIImage *normalizedMinDiffImage = [normalizedFilter valueForKey:kCIOutputImageKey];
+                
+                
+                // TODO:Consider bluring inputImage here
+                CIImage *filteredInputImage;
+                if (filtered)
+                {
+                    [blurFilter setValue:inputImage forKey:@"inputImage"];
+                    filteredInputImage = [blurFilter valueForKey:kCIOutputImageKey];
+                }
+                
+                // Feed the diffMask filter
+                
+                // feed inputImage to diffMaskFilter
+                t1 = (double)cv::getTickCount();
+                if (filtered)
+                {
+                    [diffMaskFilter setValue:filteredInputImage forKey:@"inputImage"];
+                } else {
+                    [diffMaskFilter setValue:inputImage forKey:@"inputImage"];
+                }
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into diffMaskFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // feed min diff image in diff filter
+                if (filtered)
+                {
+                    [diffMaskFilter setValue:filteredMinDiffImage forKey:@"inputAverageImage"];
+                } else {
+                    [diffMaskFilter setValue:minDiffImage forKey:@"inputAverageImage"];
+                }
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into diffMaskFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // Set threshold in diff filter
+                [diffMaskFilter setValue:[NSNumber numberWithFloat:maxDiffThreshold] forKey:@"inputThreshold"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set threshold into diffMaskFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Store the output of the diffMask filter
+                CIImage *inputMask = [diffMaskFilter valueForKey:kCIOutputImageKey];
+                
+                // Feed the diffColor filter
+                
+                // feed inputImage to diffColorFilter
+                t1 = (double)cv::getTickCount();
+                [diffColorFilter setValue:inputImage forKey:@"inputImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into diffColorFilter: " << t1 << " milliseconds." << '\n';
+                
+                t1 = (double)cv::getTickCount();
+                // feed average image in diffColor filter
+                [diffColorFilter setValue:minDiffImage forKey:@"inputAverageImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed load averageImage into diffColorFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Store the output of the diffColor filter
+                CIImage *inputMaskColor;
+                if (inSRGB)
+                {
+                    [sRGBToLinearFilter setValue:[diffColorFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                    inputMaskColor = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+                    
+                } else {
+                    inputMaskColor = [diffColorFilter valueForKey:kCIOutputImageKey];
+                }
+                
+                // TODO:Consider noise reduction on mask via contraction/expansion
+                if (noiseReduceMask)
+                {
+                    // apply noise reduction here
+                }
+                // Feed the compositeForegroundFilter
+                
+                // Feed inputImage to compositeForegroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeForegroundFilter setValue:inputImage forKey:@"inputImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into compositeForegroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Feed inputmask into compositeForegroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeForegroundFilter setValue:inputMask forKey:@"inputImageMask"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputMask into compositeForegroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Feed inputCompositeForeground into compositeForegroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeForegroundFilter setValue:[foregroundImageAccumulator image] forKey:@"inputCompositeForeground"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputCompositeForeground into compositeForegroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Set opacity in compositeForegroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeForegroundFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Update opacity
+                NSLog(@"Opacity for this iteration is %f", opacity);
+                opacity += incrementForOpacity;
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the compositeForegroundfilter back into the image accumulator
+                [foregroundImageAccumulator setImage:[compositeForegroundFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed compositeForegound into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                
+                // Feed the compositeBackgroundFilter
+                
+                // Feed inputImage to compositeBackgroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeBackgroundFilter setValue:inputImage forKey:@"inputImage"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputImage into compositeBackgroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Feed inputmask into compositeBackgroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeBackgroundFilter setValue:inputMask forKey:@"inputImageMask"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputMask into compositeBackgroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                // Feed inputCompositeBackground into compositeBackgroundFilter
+                t1 = (double)cv::getTickCount();
+                [compositeBackgroundFilter setValue:[backgroundImageAccumulator image] forKey:@"inputCompositeBackground"];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed inputCompositeBackground into compositeBackgroundFilter: " << t1 << " milliseconds." << '\n';
+                
+                
+                t1 = (double)cv::getTickCount();
+                // Feed the output of the compositeBackgroundFilter back into the image accumulator
+                [backgroundImageAccumulator setImage:[compositeBackgroundFilter valueForKey:kCIOutputImageKey]];
+                t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
+                std::cout << "Time feed compositeForegound into imageAccumulator: " << t1 << " milliseconds." << '\n';
+                
+                ////////HERE HERE is where to pick up with TSCompositeImageFilter
+                
+                
+                // Repeat
+                t0 = 1000*((double)cv::getTickCount() - t0)/cv::getTickFrequency();
+                std::cout << "Time to complete max diff iteration: " << t0 << " milliseconds." << '\n';
+                
+                self.progress += progressIncrement;
+                if (self.progressUser)
+                {
+                    [self.progressUser progressAt:self.progress];
+                }
+            }
+        }
+        
+        
+        //TODO: Verify timing
+        [compositeImageFilter setValue:[foregroundImageAccumulator image] forKey:@"inputCompositeForeground"];
+        
+        [compositeImageFilter setValue:[backgroundImageAccumulator image] forKey:@"inputCompositeBackground"];
+        
+        if (inSRGB)
+        {
+            //Feed composite image into SRGBtoLinear Filter
+            [sRGBToLinearFilter setValue:[compositeImageFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+            self.outputResolutionImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        } else {
+            self.outputResolutionImage = [compositeImageFilter valueForKey:kCIOutputImageKey];
+        }
+        
+        
+        // Create scaled display image
+        CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
+        [scaleFilter setValue:self.outputResolutionImage forKey:kCIInputImageKey];
+        NSNumber *outputToDisplayScaleFactor = [NSNumber numberWithFloat:[self.displayScaleFactor floatValue]/[self.outputScaleFactor floatValue]];
+        
+        [scaleFilter setValue:outputToDisplayScaleFactor forKey:kCIInputScaleKey];
+        self.displayResolutionImage = [scaleFilter valueForKey:kCIOutputImageKey];
+        
+        // TODO: use ci to invert displayResolutionImage
+        //CIFilter *monoFilter = [CIFilter filterWithName:@"CIPhotoEffectMono"];
+        //[monoFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        
+        CIFilter *lineScreenFilter = [CIFilter filterWithName:@"CILineScreen"];
+        //[lineScreenFilter setValue:[monoFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+        [lineScreenFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        [lineScreenFilter setValue:[CIVector vectorWithX:150.0 Y:150.0] forKey:@"inputCenter"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:0.0] forKey:@"inputAngle"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:6.0] forKey:@"inputWidth"];
+        [lineScreenFilter setValue:[NSNumber numberWithFloat:0.5] forKey:@"inputSharpness"];
+        
+        //CIFilter *invertFilter = [CIFilter filterWithName:@"CIColorInvert"];
+        //[invertFilter setValue:self.displayResolutionImage forKey:kCIInputImageKey];
+        //self.displayResolutionImageInverted = [invertFilter valueForKey:kCIOutputImageKey];
+        self.displayResolutionImageInverted = [lineScreenFilter valueForKey:kCIOutputImageKey];
+    }
+    
+    t = 1000*((double)cv::getTickCount() - t)/cv::getTickFrequency();
+    std::cout << "Time to complete Max Difference: " << t << " milliseconds." << '\n';
+    
+    self.validOutputResolutionImage = YES;
+    self.validDisplayResolutionImage = YES;
+    [self.progressUser displayResolutionImageComplete];
+    [self.progressUser outputResolutionImageComplete];
+
 }
 
 

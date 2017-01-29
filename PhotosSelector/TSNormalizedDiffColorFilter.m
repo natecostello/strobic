@@ -1,23 +1,23 @@
 //
-//  TSNormalizedDiffMask.m
+//  TSNormalizedDiffColorFilter.m
 //  cqwnc
 //
-//  Created by Nathaniel Costello on 1/27/17.
+//  Created by Nathaniel Costello on 1/28/17.
 //  Copyright © 2017 TunaFishSandwich. All rights reserved.
 //
 
-#import "TSNormalizedDiffMask.h"
+#import "TSNormalizedDiffColorFilter.h"
 
-@implementation TSNormalizedDiffMask
+@implementation TSNormalizedDiffColorFilter
 
-static CIColorKernel *normalizedDiffMaskKernel = nil;
+static CIColorKernel *normalizedDiffColorKernel = nil;
 
 - (id)init
 {
-    if (normalizedDiffMaskKernel == nil)
+    if (normalizedDiffColorKernel == nil)
     {
         NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"normalizedDiffMask"
+        NSString *code = [NSString stringWithContentsOfFile:[bundle pathForResource:@"normalizedDiffColor"
                                                                              ofType:@"cikernel"]
                                                usedEncoding:NULL
                                                       error:NULL];
@@ -28,7 +28,7 @@ static CIColorKernel *normalizedDiffMaskKernel = nil;
         //if ( messageLog.count > 0) NSLog(@"Error: %@", messageLog.description);
         
         NSArray *kernels = [CIColorKernel kernelsWithString:code];
-        normalizedDiffMaskKernel = kernels[0];
+        normalizedDiffColorKernel = kernels[0];
         
         
         
@@ -40,13 +40,7 @@ static CIColorKernel *normalizedDiffMaskKernel = nil;
 {
     return @{
              @"inputImage"        : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputAverageImage" : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputThreshold" : @{
-                     kCIAttributeType    : kCIAttributeTypeScalar,
-                     kCIAttributeMin     : @0.0,
-                     kCIAttributeMax     : @1.0,
-                     kCIAttributeDefault : @0.1
-                     }
+             @"inputAverageImage" : @{kCIAttributeType: kCIAttributeTypeImage}
              };
 }
 
@@ -55,17 +49,16 @@ static CIColorKernel *normalizedDiffMaskKernel = nil;
     //CGRect dod = self.inputImage.extent;
     CGRect dod = self.inputAverageImage.extent;
     
-    return [normalizedDiffMaskKernel applyWithExtent:dod arguments:@[self.inputImage,
-                                                                     self.inputAverageImage,
-                                                                     self.inputThreshold]];
+    return [normalizedDiffColorKernel applyWithExtent:dod arguments:@[self.inputImage,
+                                                                      self.inputAverageImage]];
 }
 
 + (void)initialize
 {
-    [CIFilter registerFilterName: @"TSNormalizedDiffMaskFilter"
+    [CIFilter registerFilterName: @"TSNormalizedDiffColorFilter"
                      constructor: self
                  classAttributes:
-     @{kCIAttributeFilterDisplayName : @"Normalized Diff Mask Filter",
+     @{kCIAttributeFilterDisplayName : @"Normalized Diff Color Filter",
        kCIAttributeFilterCategories : @[
                kCICategoryColorAdjustment, kCICategoryVideo,
                kCICategoryStillImage, kCICategoryInterlaced,
@@ -79,4 +72,5 @@ static CIColorKernel *normalizedDiffMaskKernel = nil;
     filter = [[self alloc] init];
     return filter;
 }
+
 @end

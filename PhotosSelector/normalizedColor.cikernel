@@ -1,0 +1,12 @@
+/*
+A Core Image kernel routine that normalizes the colors of an image.
+*/
+
+kernel vec4 _normalizedDiffColor(__sample image)
+{
+
+vec4 output_vec;
+output_vec.rgb = normalize(image.rgb);
+output_vec.a = image.a;
+return output_vec;
+}

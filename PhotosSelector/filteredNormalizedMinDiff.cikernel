@@ -1,0 +1,27 @@
+/*
+A Core Image kernel routine that computes a minimum difference Image between input images and an average of those images based on comparaing filtered versions.
+*/
+
+kernel vec4 _minDifference(__sample image, __sample avg_image, __sample diff_image, __sample filtered_image, __sample filtered_avg_image)
+{
+float img_diff_val;
+float min_diff_val;
+
+// calculate the difference from the average
+img_diff_val = abs(distance(normalize(filtered_avg_image.rgb), normalize(filtered_image.rgb)));
+min_diff_val = abs(distance(normalize(filtered_avg_image.rgb), normalize(diff_image.rgb)));
+
+// force selecting diff_image by zeroing min_diff_val if outside of original image area
+min_diff_val = min_diff_val * image.a;
+
+// if img_diff is less than min_diff, use this images pixel, use diff image
+vec4 min_diff_vec = vec4(min_diff_val, min_diff_val, min_diff_val, min_diff_val);
+vec4 img_diff_vec = vec4(img_diff_val, img_diff_val, img_diff_val, img_diff_val);
+
+vec4 output_vec;
+
+output_vec.rgba = compare(min_diff_vec - img_diff_vec, diff_image.rgba, image.rgba);
+//output_vec.a = 1.0;
+
+return output_vec;
+}

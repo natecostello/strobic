@@ -8,7 +8,7 @@
 
 #import <CoreImage/CoreImage.h>
 
-@interface TSNormalizedDiffMask : CIFilter
+@interface TSNormalizedDiffMaskFilter : CIFilter
 
 @property (nonatomic) CIImage *inputImage;
 @property (nonatomic) CIImage *inputAverageImage;

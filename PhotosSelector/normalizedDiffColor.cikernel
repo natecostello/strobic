@@ -1,0 +1,13 @@
+/*
+A Core Image kernel routine that produces a color map based on normalized differences (above threshold) between inputImage and averageImage.
+*/
+
+kernel vec4 _normalizedDiffColor(__sample image, __sample avg_image)
+{
+
+// calculate difference between input and average
+//float img_diff = dot(abs(avg_image.rgb - image.rgb), unit_vec); //
+float img_diff = (distance(normalize(avg_image.rgb), normalize(image.rgb)));
+vec4 compare_vec = vec4(img_diff, img_diff, img_diff, 1.0);
+return compare_vec;
+}

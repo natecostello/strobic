@@ -12,6 +12,5 @@
 
 @property (nonatomic) CIImage *inputImage;
 @property (nonatomic) CIImage *inputAverageImage;
-@property (nonatomic) NSNumber *inputThreshold;
 
 @end

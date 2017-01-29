@@ -14,4 +14,5 @@
 @property (nonatomic) CIImage *inputAverageImage;
 @property (nonatomic) CIImage *inputDifferenceImage;
 
+
 @end

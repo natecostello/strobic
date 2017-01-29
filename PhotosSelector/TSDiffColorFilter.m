@@ -40,13 +40,7 @@ static CIColorKernel *diffColorKernel = nil;
 {
     return @{
              @"inputImage"        : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputAverageImage" : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputThreshold" : @{
-                     kCIAttributeType    : kCIAttributeTypeScalar,
-                     kCIAttributeMin     : @0.0,
-                     kCIAttributeMax     : @1.0,
-                     kCIAttributeDefault : @0.1
-                     }
+             @"inputAverageImage" : @{kCIAttributeType: kCIAttributeTypeImage}
              };
 }
 
@@ -56,8 +50,7 @@ static CIColorKernel *diffColorKernel = nil;
     CGRect dod = self.inputAverageImage.extent;
     
     return [diffColorKernel applyWithExtent:dod arguments:@[self.inputImage,
-                                                            self.inputAverageImage,
-                                                            self.inputThreshold]];
+                                                            self.inputAverageImage]];
 }
 
 + (void)initialize

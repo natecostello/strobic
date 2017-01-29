@@ -2,12 +2,12 @@
 A Core Image kernel routine that produces a color map based on L2 differences (above threshold) between inputImage and averageImage.
 */
 
-kernel vec4 _diffColor(__sample image, __sample avg_image, float threshold_in)
+kernel vec4 _diffColor(__sample image, __sample avg_image)
 {
 
 // calculate difference between input and average
 vec3 unit_vec = vec3(1.0, 1.0, 1.0);
-float img_diff = dot(abs(avg_image.rgb - image.rgb), unit_vec); // - threshold_in;
+float img_diff = dot(abs(avg_image.rgb - image.rgb), unit_vec); //
 vec4 compare_vec = vec4(img_diff, img_diff, img_diff, 1.0);
 return compare_vec;
 }

@@ -1,14 +1,14 @@
 //
-//  TSNormToUnityFilter.h
+//  TSNormalizedColorFilter.h
 //  cqwnc
 //
-//  Created by Nathaniel Costello on 1/25/17.
+//  Created by Nathaniel Costello on 1/28/17.
 //  Copyright © 2017 TunaFishSandwich. All rights reserved.
 //
 
 #import <CoreImage/CoreImage.h>
 
-@interface TSNormToUnityFilter : CIFilter
+@interface TSNormalizedColorFilter : CIFilter
 
 @property (nonatomic) CIImage *inputImage;
 
