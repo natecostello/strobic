@@ -19,6 +19,7 @@
 #import "TFSPhotoStore.h"
 #import "TSSRGBToLinearFilter.h"
 #import "TSLinearToSRGBFilter.h"
+#import "TSFilteredMaxDifferenceTranFilter.h"
 
 @interface TFSUtility ()
 
@@ -742,6 +743,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeMaxDifferenceForOutputResolution
 {
+    
+    //TODO: Make this a variable property?
+    NSNumber *blurRadius = [NSNumber numberWithFloat:2.0];
+    
+    Boolean filterMaxDiff = YES;
+    
     float t;
     t = (double)cv::getTickCount();
     
@@ -770,11 +777,20 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Set up Filters
         
+        // The Gausian blur filter will be used if filterMaxDiff is YES;
+        CIFilter *blurFilter = [CIFilter filterWithName:@"CIGaussianBlur"];
+        
         // The warp filter will be used to warp each image to register with the key image
         CIFilter *warpFilter = [CIFilter filterWithName:@"CIPerspectiveTransform"];
         
         // The diff filter will be used to extract the diff from the series of images
-        CIFilter *maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
+        CIFilter *maxDiffFilter;
+        if (filterMaxDiff)
+        {
+            maxDiffFilter = [CIFilter filterWithName:@"TSFilteredMaxDifferenceTranFilter"];
+        } else {
+            maxDiffFilter = [CIFilter filterWithName:@"TSMaxDifferenceTranFilter"];
+        }
         
         // These filters convert to and from linear and SRGB color encodings
         CIFilter *linearToSRGBFilter = [CIFilter filterWithName:@"TSLinearToSRGBFilter"];
@@ -797,6 +813,14 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [linearToSRGBFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
         CIImage *averageImageSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
         [imageAccumulator setImage:averageImageSRGB dirtyRect:keyImageExtent];
+        
+        CIImage *filteredAverageImageSRGB;
+        if (filterMaxDiff)
+        {
+            [blurFilter setValue:averageImageSRGB forKey:@"inputImage"];
+            [blurFilter setValue:blurRadius forKey:@"inputRadius"];
+            filteredAverageImageSRGB = [blurFilter valueForKey:kCIOutputImageKey];
+        }
         
         
         for (NSNumber *index in self.selectedImageIndexes){
@@ -834,9 +858,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 // Feed warp filter into the linearToSRGB filter
                 [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
                 
-                // Feed linearToSRGB filter into the diff filter
+                // Feed linearToSRGB filter into inputImage
+                CIImage *inputImageSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+                
                 //[maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                [maxDiffFilter setValue:[linearToSRGBFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
+                [maxDiffFilter setValue:inputImageSRGB forKey:kCIInputImageKey];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed warpFilter through linToSRGB into maxDiffFilter: " << t1 << " milliseconds." << '\n';
@@ -864,6 +890,18 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
+                
+                CIImage *filteredInputImageSRGB;
+                if (filterMaxDiff)
+                {
+                    [blurFilter setValue:inputImageSRGB forKey:@"inputImage"];
+                    [blurFilter setValue:blurRadius forKey:@"inputRadius"];
+                    
+                    filteredInputImageSRGB = [blurFilter valueForKey:kCIOutputImageKey];
+                    
+                    [maxDiffFilter setValue:filteredInputImageSRGB forKey:@"inputFilteredImage"];
+                    [maxDiffFilter setValue:filteredAverageImageSRGB forKey:@"inputFilteredAverageImage"];
+                }
                 
                 // Update opacity
                 NSLog(@"Opacity for this iteration is %f", opacity);
