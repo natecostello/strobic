@@ -1,0 +1,46 @@
+/*
+A Core Image kernel routine that computes a maxDifference Image between input images and an average of those images.  Uses Transparency
+*/
+
+kernel vec4 _filteredMaxDifferenceTran(__sample image, __sample avg_image, __sample diff_image, float threshold_in, float opacity_in, __sample filtered_image, __sample filtered_avg_image)
+{
+//float threshold = threshold_in/255.0;
+float threshold = threshold_in;
+
+float eps = 0.000001;
+float img_difference;
+float max_difference;
+float non_zero;
+vec4 diff_pix;
+vec4 output_pix;
+vec4 avg_pix;
+vec4 img_pix;
+
+diff_pix = diff_image;
+avg_pix = avg_image;
+img_pix = image;
+
+//do not unpremultiply, because alpha is 1.0
+
+// calculate the difference from the average
+vec3 unit_vec = vec3(1.0, 1.0, 1.0);
+img_difference = dot(abs(filtered_avg_image.rgb - filtered_image.rgb), unit_vec);
+
+max_difference = dot(abs(filtered_avg_image.rgb - diff_image.rgb), unit_vec);
+
+float diff = img_difference - threshold - max_difference;
+vec4 compare_vec = vec4(diff, diff, diff, diff);
+
+
+// if difference exceeds max_diff by more than threshold, use this images pixel, otherwise leave unchanged
+output_pix = compare(compare_vec, diff_image, mix(diff_image, image, opacity_in));
+output_pix.a = 1.0;
+
+// if alpha is less than 1, then stick with diff pix
+non_zero = image.a - .99 - eps;
+compare_vec = vec4(non_zero, non_zero, non_zero, non_zero);
+output_pix = compare(compare_vec, diff_image, output_pix);
+output_pix.a = 1.0;
+
+return output_pix;
+}

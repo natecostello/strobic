@@ -78,6 +78,8 @@
 		7C89D6A91D4E6C71000B5247 /* TFSStampViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C89D6A71D4E6C71000B5247 /* TFSStampViewController.xib */; };
 		7C929F8E1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */; };
 		7C929F8F1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */; };
+		7C942F881E3EB77D0062FDCE /* filteredMaxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C942F871E3EB77C0062FDCE /* filteredMaxDifferenceTran.cikernel */; };
+		7C942F8B1E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C942F8A1E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.m */; };
 		7C99BE711E11D640009358AA /* TFSFadeInView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE661E11D640009358AA /* TFSFadeInView.xib */; };
 		7C99BE721E11D640009358AA /* TFSFadeInView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE681E11D640009358AA /* TFSFadeInView.m */; };
 		7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE691E11D640009358AA /* TFSFadeOutView.xib */; };
@@ -213,6 +215,9 @@
 		7C929F8B1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C929F8C1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C929F8D1D44F66100A2BAC7 /* TFSPhotoSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSPhotoSelectCollectionViewCell.xib; sourceTree = "<group>"; };
+		7C942F871E3EB77C0062FDCE /* filteredMaxDifferenceTran.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = filteredMaxDifferenceTran.cikernel; sourceTree = "<group>"; };
+		7C942F891E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSFilteredMaxDifferenceTranFilter.h; sourceTree = "<group>"; };
+		7C942F8A1E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSFilteredMaxDifferenceTranFilter.m; sourceTree = "<group>"; };
 		7C99BE661E11D640009358AA /* TFSFadeInView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSFadeInView.xib; sourceTree = "<group>"; };
 		7C99BE671E11D640009358AA /* TFSFadeInView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSFadeInView.h; sourceTree = "<group>"; };
 		7C99BE681E11D640009358AA /* TFSFadeInView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSFadeInView.m; sourceTree = "<group>"; };
@@ -337,6 +342,9 @@
 				7C89D68B1D4E5E02000B5247 /* countNonBlack.cikernel */,
 				7C89D68C1D4E5E02000B5247 /* TSCountNonBlackFilter.h */,
 				7C89D68D1D4E5E02000B5247 /* TSCountNonBlackFilter.m */,
+				7C942F871E3EB77C0062FDCE /* filteredMaxDifferenceTran.cikernel */,
+				7C942F891E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.h */,
+				7C942F8A1E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.m */,
 				7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */,
 				7C4A9E9F1D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.h */,
 				7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */,
@@ -564,6 +572,7 @@
 				7C32F3EC1E380CEB00403A64 /* sRGBToLinear.cikernel in Resources */,
 				7C32F3C11E351CA900403A64 /* orMask.cikernel in Resources */,
 				7C32F4211E3D171A00403A64 /* filteredMinDiff.cikernel in Resources */,
+				7C942F881E3EB77D0062FDCE /* filteredMaxDifferenceTran.cikernel in Resources */,
 				7C32F4261E3D176500403A64 /* filteredNormalizedMinDiff.cikernel in Resources */,
 				7C32F3D31E3542F100403A64 /* notMask.cikernel in Resources */,
 				7C99BE731E11D640009358AA /* TFSFadeOutView.xib in Resources */,
@@ -660,6 +669,7 @@
 				7C89D6991D4E5E02000B5247 /* TSTranslationMatrix.m in Sources */,
 				7C89D6A21D4E5E02000B5247 /* TSMaxDifferenceFilter.m in Sources */,
 				7C89D6751D4E5DC4000B5247 /* UIImage+Rotate.m in Sources */,
+				7C942F8B1E3EB7AA0062FDCE /* TSFilteredMaxDifferenceTranFilter.m in Sources */,
 				7C89D6A41D4E5E02000B5247 /* TSAddImagesFilter.m in Sources */,
 				7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */,
 				7C89D6971D4E5E02000B5247 /* TSImageCorners.mm in Sources */,
