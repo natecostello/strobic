@@ -43,6 +43,7 @@ static CIColorKernel *maxDifferenceKernel = nil;
 
 - (CIImage *)outputImage
 {
+    //TODO this might need to be the differnce image extent
     CGRect dod = self.inputImage.extent;
     
     return [maxDifferenceKernel applyWithExtent:dod arguments:@[self.inputImage,
