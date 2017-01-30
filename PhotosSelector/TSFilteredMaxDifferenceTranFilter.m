@@ -45,7 +45,9 @@ static CIColorKernel *filteredMaxDifferenceTranKernel = nil;
                      kCIAttributeDefault : @1.0
                      },
              @"inputFilteredImage"          : @{kCIAttributeType: kCIAttributeTypeImage},
-             @"inputFilteredAverageImage"   : @{kCIAttributeType: kCIAttributeTypeImage}
+             @"inputFilteredAverageImage"   : @{kCIAttributeType: kCIAttributeTypeImage},
+             @"inputFilteredDifferenceImage"   : @{kCIAttributeType: kCIAttributeTypeImage}
+             
              };
 }
 
@@ -59,7 +61,8 @@ static CIColorKernel *filteredMaxDifferenceTranKernel = nil;
                                                                             self.inputThreshold,
                                                                             self.inputOpacity,
                                                                             self.inputFilteredImage,
-                                                                            self.inputFilteredAverageImage]];
+                                                                            self.inputFilteredAverageImage,
+                                                                            self.inputFilteredDifferenceImage]];
 }
 
 + (void)initialize

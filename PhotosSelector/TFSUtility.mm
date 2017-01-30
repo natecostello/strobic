@@ -745,7 +745,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     
     //TODO: Make this a variable property?
-    NSNumber *blurRadius = [NSNumber numberWithFloat:2.0];
+    NSNumber *blurRadius = [NSNumber numberWithFloat:2.5];
     
     Boolean filterMaxDiff = YES;
     
@@ -892,6 +892,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 CIImage *filteredInputImageSRGB;
+                CIImage *filteredDifferenceImage;  // this is in SRGB
                 if (filterMaxDiff)
                 {
                     [blurFilter setValue:inputImageSRGB forKey:@"inputImage"];
@@ -901,6 +902,11 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                     
                     [maxDiffFilter setValue:filteredInputImageSRGB forKey:@"inputFilteredImage"];
                     [maxDiffFilter setValue:filteredAverageImageSRGB forKey:@"inputFilteredAverageImage"];
+                    
+                    [blurFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
+                    [blurFilter setValue:blurRadius forKey:@"inputRadius"];
+                    filteredDifferenceImage = [blurFilter valueForKey:kCIOutputImageKey];
+                    [maxDiffFilter setValue:filteredDifferenceImage forKey:@"inputFilteredDifferenceImage"];
                 }
                 
                 // Update opacity

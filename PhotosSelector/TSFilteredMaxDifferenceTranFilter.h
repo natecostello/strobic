@@ -17,5 +17,6 @@
 @property (nonatomic) NSNumber *inputOpacity;
 @property (nonatomic) CIImage *inputFilteredImage;
 @property (nonatomic) CIImage *inputFilteredAverageImage;
+@property (nonatomic) CIImage *inputFilteredDifferenceImage;
 
 @end
