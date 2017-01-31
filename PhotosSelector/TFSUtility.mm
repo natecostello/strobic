@@ -748,7 +748,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     NSNumber *blurRadius = [NSNumber numberWithFloat:2.5];
     
     Boolean filterMaxDiff = YES;
-    Boolean maxDiffinSRGB = YES;
+    Boolean maxDiffinSRGB = NO;
     float t;
     t = (double)cv::getTickCount();
     
