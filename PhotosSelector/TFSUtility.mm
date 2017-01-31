@@ -748,7 +748,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     NSNumber *blurRadius = [NSNumber numberWithFloat:2.5];
     
     Boolean filterMaxDiff = YES;
-    
+    Boolean maxDiffinSRGB = YES;
     float t;
     t = (double)cv::getTickCount();
     
@@ -808,18 +808,27 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent format:kCIFormatRGBA8];
         
         // Give the average image to the accumulator to start with (the diff filter depends on this in the iteration loop)
+        
+        // if processing in sRGB, convert
+        
+        CIImage *averageImage;
+        if (maxDiffinSRGB)
+        {
+            [linearToSRGBFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
+            averageImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+        } else {
+            averageImage = self.outputResolutionAverageImage;
+        }
         // But first convert to sRGB
         //[imageAccumulator setImage:self.outputResolutionAverageImage dirtyRect:keyImageExtent];
-        [linearToSRGBFilter setValue:self.outputResolutionAverageImage forKey:@"inputImage"];
-        CIImage *averageImageSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
-        [imageAccumulator setImage:averageImageSRGB dirtyRect:keyImageExtent];
+        [imageAccumulator setImage:averageImage dirtyRect:keyImageExtent];
         
-        CIImage *filteredAverageImageSRGB;
+        CIImage *filteredAverageImage;
         if (filterMaxDiff)
         {
-            [blurFilter setValue:averageImageSRGB forKey:@"inputImage"];
+            [blurFilter setValue:averageImage forKey:@"inputImage"];
             [blurFilter setValue:blurRadius forKey:@"inputRadius"];
-            filteredAverageImageSRGB = [blurFilter valueForKey:kCIOutputImageKey];
+            filteredAverageImage = [blurFilter valueForKey:kCIOutputImageKey];
         }
         
         
@@ -855,26 +864,32 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 
                 t1 = (double)cv::getTickCount();
                 
-                // Feed warp filter into the linearToSRGB filter
-                [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
-                
-                // Feed linearToSRGB filter into inputImage
-                CIImage *inputImageSRGB = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+                CIImage *inputImage;
+                if (maxDiffinSRGB)
+                {
+                    // Feed warp filter into the linearToSRGB filter
+                    [linearToSRGBFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:@"inputImage"];
+                    // Feed linearToSRGB filter into inputImage
+                    inputImage = [linearToSRGBFilter valueForKey:kCIOutputImageKey];
+                } else {
+                    // Feed warp filter into inputImage
+                    inputImage = [warpFilter valueForKey:kCIOutputImageKey];
+                }
                 
                 //[maxDiffFilter setValue:[warpFilter valueForKey:kCIOutputImageKey] forKey:kCIInputImageKey];
-                [maxDiffFilter setValue:inputImageSRGB forKey:kCIInputImageKey];
+                [maxDiffFilter setValue:inputImage forKey:kCIInputImageKey];
                 
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed warpFilter through linToSRGB into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
                 // Set average image in diff filter
-                [maxDiffFilter setValue:averageImageSRGB forKey:@"inputAverageImage"];
+                [maxDiffFilter setValue:averageImage forKey:@"inputAverageImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed load averageImage into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 t1 = (double)cv::getTickCount();
-                // set diff image in diff filter
+                // set diff image in diff filter (diff filter will be in linear or SRGB based on what ever the input and average are)
                 [maxDiffFilter setValue:[imageAccumulator image] forKey:@"inputDifferenceImage"];
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time feed imageAccumulator image into maxDiffFilter: " << t1 << " milliseconds." << '\n';
@@ -891,17 +906,17 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 t1 = 1000*((double)cv::getTickCount() - t1)/cv::getTickFrequency();
                 std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
-                CIImage *filteredInputImageSRGB;
+                CIImage *filteredInputImage;
                 CIImage *filteredDifferenceImage;  // this is in SRGB
                 if (filterMaxDiff)
                 {
-                    [blurFilter setValue:inputImageSRGB forKey:@"inputImage"];
+                    [blurFilter setValue:inputImage forKey:@"inputImage"];
                     [blurFilter setValue:blurRadius forKey:@"inputRadius"];
                     
-                    filteredInputImageSRGB = [blurFilter valueForKey:kCIOutputImageKey];
+                    filteredInputImage = [blurFilter valueForKey:kCIOutputImageKey];
                     
-                    [maxDiffFilter setValue:filteredInputImageSRGB forKey:@"inputFilteredImage"];
-                    [maxDiffFilter setValue:filteredAverageImageSRGB forKey:@"inputFilteredAverageImage"];
+                    [maxDiffFilter setValue:filteredInputImage forKey:@"inputFilteredImage"];
+                    [maxDiffFilter setValue:filteredAverageImage forKey:@"inputFilteredAverageImage"];
                     
                     [blurFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
                     [blurFilter setValue:blurRadius forKey:@"inputRadius"];
@@ -932,10 +947,17 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             }
         }
         
-        // Convert back to linear color encoding (default for CI)
-        [sRGBToLinearFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
-        self.outputResolutionImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
-        //self.outputResolutionImage = [imageAccumulator image];
+        CIImage *outputImage;
+        if (maxDiffinSRGB)
+        {
+            // Convert back to linear color encoding (default for CI)
+            [sRGBToLinearFilter setValue:[imageAccumulator image] forKey:@"inputImage"];
+            outputImage = [sRGBToLinearFilter valueForKey:kCIOutputImageKey];
+        } else {
+            outputImage = [imageAccumulator image];
+        }
+        
+        self.outputResolutionImage = outputImage;
         
         // Create scaled display image
         CIFilter *scaleFilter = [CIFilter filterWithName:@"CILanczosScaleTransform"];
