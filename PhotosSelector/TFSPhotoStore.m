@@ -55,14 +55,14 @@
         if (_assets)
         {
             //TODO: Consider calling/unarchiving TFSUtility here
-            NSLog(@"initializing TFSPhotoStore from archive");
-            NSLog(@"self.assets = %@", self.assets);
+            //NSLog(@"initializing TFSPhotoStore from archive");
+            //NSLog(@"self.assets = %@", self.assets);
             _count = _assets.count;
         }
         
         if (!_assets)
         {
-            NSLog(@"initializing TFSPhotoStore fresh");
+            //NSLog(@"initializing TFSPhotoStore fresh");
             _assets = [[NSMutableArray alloc] init];
             [self setPHAssets:nil];
         }
@@ -84,9 +84,9 @@
         NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
         
         //TODO:Delete after troubleshooting
-        NSLog(@"In setPHAssets inside photoStore:");
-        NSLog(@"sortedAssets = %@", sortedAssets);
-        NSLog(@"self.assets = %@", self.assets);
+        //NSLog(@"In setPHAssets inside photoStore:");
+        //NSLog(@"sortedAssets = %@", sortedAssets);
+        //NSLog(@"self.assets = %@", self.assets);
         // Only  update TFSUtility if assets have changed.
         if (![self.assets isEqualToArray:sortedAssets])
         {
@@ -170,8 +170,8 @@
 
 - (BOOL)saveAssets
 {
-    NSLog(@"TFSPhotoStore saveAssets called");
-    NSLog(@"saveAssets assets = %@", self.assets);
+    //NSLog(@"TFSPhotoStore saveAssets called");
+    //NSLog(@"saveAssets assets = %@", self.assets);
     NSArray *arrayOfAssetStrings = [self convertAssetsToArrayOfStrings];
     
     NSString *path = [self photoStoreAssetsArchivePath];
@@ -182,11 +182,11 @@
 
 - (NSArray *)restoreAssets
 {
-    NSLog(@"TFSPhotoStore restoreAssets called");
+    //NSLog(@"TFSPhotoStore restoreAssets called");
     NSString *path = [self photoStoreAssetsArchivePath];
     
     NSArray *arrayOfAssetStrings = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
-    NSLog(@"TFSPhotoStore restoreAssets: unarchived asset strings NSArray = %@", arrayOfAssetStrings);
+    //NSLog(@"TFSPhotoStore restoreAssets: unarchived asset strings NSArray = %@", arrayOfAssetStrings);
 
     if (!arrayOfAssetStrings)
     {
@@ -200,7 +200,7 @@
         NSSortDescriptor *sortDescriptor = [NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES];
         NSArray *sortedAssets = [assets sortedArrayUsingDescriptors:@[sortDescriptor]];
         
-        NSLog(@"restoreAssets assets = %@", self.assets);
+        //NSLog(@"restoreAssets assets = %@", self.assets);
         
         
         return sortedAssets;
@@ -221,7 +221,7 @@
 
 - (NSArray *)convertArrayOfStringsToAssets:(NSArray *)arrayOfStrings
 {
-    NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets called");
+    //NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets called");
     
     // If these are burst assets, we must ensure we get all of them
     PHFetchOptions *options = [[PHFetchOptions alloc] init];
@@ -229,7 +229,7 @@
     
     PHFetchResult *assetsFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:arrayOfStrings
                                                                         options:options];
-    NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets: assetsFetchResult = %@", assetsFetchResult);
+    //NSLog(@"TFSPhotoStore convertArrayOfStringsToAssets: assetsFetchResult = %@", assetsFetchResult);
     
     NSMutableArray *assets = [[NSMutableArray alloc] init];
     
