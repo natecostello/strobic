@@ -639,7 +639,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 //            
             CIImageAccumulator *imageAccumulator = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent format:kCIFormatRGBA8];
             
-            [imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            //[imageAccumulator setImage:blackImage dirtyRect:keyImageExtent];
+            [imageAccumulator setImage:blackImage];
+            
             
             for (NSNumber *index in self.selectedImageIndexes){
                 int i = (int)[index integerValue];
@@ -660,7 +662,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                     
                     // Accumulate the non black black count using the image accumulator
                     //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]]; //not sure why needed
-                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    //[imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                    [imageAccumulator setImage:[countNonBlackFilter valueForKey:kCIOutputImageKey]];
+                    
                     
                     // Repeat
                 }
@@ -689,7 +693,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         CIImageAccumulator *imageAccumulatorDos = [CIImageAccumulator imageAccumulatorWithExtent:keyImageExtent format:kCIFormatRGBA8];
         
         // give an all zeros image to image accumulator to start with (the add filter depends on this in the iteration loop)
-        [imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        //[imageAccumulatorDos setImage:blackImage dirtyRect:keyImageExtent];
+        [imageAccumulatorDos setImage:blackImage];
         
         for (NSNumber *index in self.selectedImageIndexes){
             int i = (int)[index integerValue];
@@ -720,7 +725,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [addFilter setValue:[imageAccumulatorDos image] forKey:@"inputAdditiveImage"];
                 
                 // Feed the output of the add filter back into the image accumulator
-                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                //[imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey] dirtyRect:keyImageExtent];
+                [imageAccumulatorDos setImage:[addFilter valueForKey:kCIOutputImageKey]];
                 
                 //repeat
             }
@@ -745,7 +751,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     
     //TODO: Make this a variable property?
-    NSNumber *blurRadius = [NSNumber numberWithFloat:2.5];
+    //NSNumber *blurRadius = [NSNumber numberWithFloat:2.5];
+    NSNumber *blurRadius = [NSNumber numberWithFloat:2.0];
+    
     
     Boolean filterMaxDiff = YES;
     Boolean maxDiffinSRGB = NO;

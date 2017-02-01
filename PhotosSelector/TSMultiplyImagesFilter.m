@@ -36,7 +36,9 @@ static CIColorKernel *multiplyImagesKernel = nil;
 
 - (CIImage *)outputImage
 {
-    CGRect dod = self.inputImage.extent;
+    //CGRect dod = self.inputImage.extent;
+    CGRect dod = self.inputMultiplierImage.extent;
+    
     //    CISampler *imgSrc = [CISampler samplerWithImage:inputImage];
     //    CISampler *multSrc = [CISampler samplerWithImage:accumulatedMultipliers];
     

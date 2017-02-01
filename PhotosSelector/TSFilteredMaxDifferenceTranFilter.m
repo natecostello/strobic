@@ -54,7 +54,8 @@ static CIColorKernel *filteredMaxDifferenceTranKernel = nil;
 - (CIImage *)outputImage
 {
     //TODO this may need to be the larger image extent
-    CGRect dod = self.inputImage.extent;
+    //CGRect dod = self.inputImage.extent;
+    CGRect dod = self.inputAverageImage.extent;
     
     return [filteredMaxDifferenceTranKernel applyWithExtent:dod arguments:@[self.inputImage,
                                                                             self.inputAverageImage,

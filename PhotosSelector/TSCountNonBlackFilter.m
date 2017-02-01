@@ -37,7 +37,7 @@ static CIColorKernel *countNonBlackKernel = nil;
 - (CIImage *)outputImage
 {
     //TODO consider making extent the accumulator to fix banding problem
-    CGRect dod = self.inputImage.extent;
+    CGRect dod = self.inputAccumulatedMultipliers.extent;
 //    CISampler *imgSrc = [CISampler samplerWithImage:inputImage];
 //    CISampler *multSrc = [CISampler samplerWithImage:accumulatedMultipliers];
     
