@@ -135,6 +135,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     // Set title
     self.title = self.burstCollection.localizedTitle;
     
+    // Reinforce this setting to support restoration
     self.navigationController.delegate = self;
     
     //Check to see if there is a visible index Path, if not, then go to the bottom
@@ -429,6 +430,22 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 - (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
 {
     return [self supportedInterfaceOrientations];
+}
+
+- (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
+    {
+        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
+        navigationController.delegate = vc;
+    }
+}
+
+- (UIInterfaceOrientation)navigationControllerPreferredInterfaceOrientationForPresentation:(UINavigationController *)navigationController
+{
+    return [self preferredInterfaceOrientationForPresentation];
 }
 
 #pragma mark - UICollectionViewDelegateFlowLayout

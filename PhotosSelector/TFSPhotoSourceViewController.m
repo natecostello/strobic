@@ -16,7 +16,7 @@
 
 @import Photos;
 
-@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver, UINavigationControllerDelegate>
+@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver>
 
 //@property (nonatomic, strong) PHFetchResult *burstsFetch;
 //@property (nonatomic, strong) PHFetchResult *cameraRollFetch;
@@ -113,6 +113,7 @@ static int burstRow = 0;
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
+    //TODO Delete: //self.navigationController.delegate = self;
     self.navigationController.delegate = self;
     self.title = @"Strobic";
 }
@@ -394,6 +395,22 @@ static int burstRow = 0;
 - (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
 {
     return [self supportedInterfaceOrientations];
+}
+
+- (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
+    {
+        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
+        navigationController.delegate = vc;
+    }
+}
+
+- (UIInterfaceOrientation)navigationControllerPreferredInterfaceOrientationForPresentation:(UINavigationController *)navigationController
+{
+    return [self preferredInterfaceOrientationForPresentation];
 }
 
 #pragma mark - ViewControllerRestoration methods

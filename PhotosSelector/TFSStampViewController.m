@@ -139,6 +139,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     
     self.navigationController.navigationBar.hidden = YES;
     
+    // Reinforce this setting to support restoration
     self.navigationController.delegate = self;
     
     //trying to solve problem of calls to cell for item prior to view will appear
@@ -167,6 +168,11 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     return UIInterfaceOrientationMaskPortrait;
 }
 
+- (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation
+{
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    return UIInterfaceOrientationPortrait;
+}
 
 #pragma mark - Navigation
 - (void)insufficientImagesSelected
@@ -301,7 +307,8 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
         [self restoreUtilityParameters];
     }
     // Pop back to previous VC
-    [self.navigationController popViewControllerAnimated:YES];
+    //[self.navigationController popViewControllerAnimated:YES];
+    [self.presentingViewController dismissViewControllerAnimated:YES completion:^{}];
 }
 
 - (IBAction)refreshButtonPress:(id)sender
@@ -318,7 +325,9 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (IBAction)doneButtonPress:(id)sender
 {
-    [self.navigationController popViewControllerAnimated:YES];
+    //[self.navigationController popViewControllerAnimated:YES];
+    [self.presentingViewController dismissViewControllerAnimated:YES completion:^{}];
+    
 }
 
 - (IBAction)endTransSliderChange:(id)sender {
@@ -508,6 +517,23 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (UIInterfaceOrientationMask)navigationControllerSupportedInterfaceOrientations:(UINavigationController *)navigationController
 {
     return [self supportedInterfaceOrientations];
+}
+
+- (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
+    {
+        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
+        NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
+        navigationController.delegate = vc;
+    }
+}
+
+- (UIInterfaceOrientation)navigationControllerPreferredInterfaceOrientationForPresentation:(UINavigationController *)navigationController
+{
+    return [self preferredInterfaceOrientationForPresentation];
 }
 
 @end

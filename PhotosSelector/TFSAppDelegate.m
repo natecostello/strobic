@@ -49,6 +49,9 @@
         //Persistance: Give the navigation controller a restoration identifier
         navController.restorationIdentifier = NSStringFromClass([navController class]);
         
+        // Set the navController delegate
+        //navController.delegate = photoSourceViewController;
+        
         // Place the navigation controller's view in the the window hierarchy
         self.window.rootViewController = navController;
     }

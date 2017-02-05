@@ -108,6 +108,7 @@
     self.navigationController.navigationBar.hidden = NO;
     self.toolBar.hidden = NO;
     
+    // Still want to reinforce this here for restoration purposes.
     self.navigationController.delegate = self;
 }
 
@@ -125,6 +126,7 @@
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations
 {
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
     return UIInterfaceOrientationMaskAllButUpsideDown;
 }
 
@@ -201,7 +203,8 @@
     NSLog(@"TFSDisplayViewController pushStampViewController called");
     // Push the (edit) stampViewController
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
-    [self.navigationController pushViewController:stampVC animated:YES];
+    //[self.navigationController pushViewController:stampVC animated:YES];
+    [self.navigationController presentViewController:stampVC animated:YES completion:^{}];
 }
 
 
@@ -279,7 +282,23 @@
     return [self supportedInterfaceOrientations];
 }
 
+- (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
+{
+    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
+    {
+        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
+        NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
+        
+        navigationController.delegate = vc;
+    }
+}
 
+- (UIInterfaceOrientation)navigationControllerPreferredInterfaceOrientationForPresentation:(UINavigationController *)navigationController
+{
+    return [self preferredInterfaceOrientationForPresentation];
+}
 
 
 @end
