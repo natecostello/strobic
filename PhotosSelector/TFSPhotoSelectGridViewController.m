@@ -529,7 +529,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
             
             // grab any of the remaining items in assetFetchResults
             PHAsset *testAsset = [self.assetsFetchResults firstObject];
-            
+            NSLog(@"testAsset : %@", testAsset);
             // Make sure the remaining assets are still found in the burst collection
             if (![burstCollectionFetch containsObject:testAsset])
             {

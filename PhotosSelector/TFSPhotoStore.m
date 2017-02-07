@@ -14,7 +14,7 @@
 @interface TFSPhotoStore ()
 
 @property (nonatomic, strong) NSArray *assets;
-@property (nonatomic, strong) PHImageManager *imageManager;
+@property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property (nonatomic, strong) PHImageRequestOptions *requestOptions;
 
 @end
@@ -45,11 +45,17 @@
     
     if (self)
     {
-        _imageManager = [[PHImageManager alloc] init];
+        _imageManager = [[PHCachingImageManager alloc] init];
         _requestOptions = [[PHImageRequestOptions alloc] init];
         _requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
         _requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
         _requestOptions.synchronous = YES;
+        _requestOptions.networkAccessAllowed = YES;
+        _requestOptions.progressHandler = ^(double progress, NSError *error, BOOL *stop, NSDictionary *info)
+        {
+            NSLog(@"ProgressHandler Progress is at %f", progress);
+            NSLog(@"Progrosshandler info: %@", info);
+        };
         
         _assets = [self restoreAssets];
         if (_assets)
@@ -94,8 +100,12 @@
             self.count = sortedAssets.count;
             
             // Update TFSUtility
-            [[TFSUtility utility] update];
+            //TODO: Commented just for some testing
+            //[[TFSUtility utility] update];
         }
+        
+        [self.imageManager startCachingImagesForAssets:self.assets targetSize:PHImageManagerMaximumSize contentMode:PHImageContentModeDefault options:self.requestOptions];
+        
     } else {
         self.assets = nil;
         self.count = 0;
