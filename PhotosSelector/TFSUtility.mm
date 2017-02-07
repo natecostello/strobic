@@ -47,10 +47,12 @@
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
 @property (nonatomic) Boolean validOutputResolutionAverageImage;
+@property (nonatomic) Boolean validCachedImages;
 
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
 @property (nonatomic) Boolean validOutputResolutionImage;
+
 
 // Progress related properties (will be set by defaults)
 @property (nonatomic) float warpedCornerProgressWeight;
@@ -102,6 +104,7 @@
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
 @property (nonatomic) Boolean validOutputResolutionAverageImage;
+@property (nonatomic) Boolean validCachedImages;
 
 @property (nonatomic) float warpedCornerProgressWeight;
 @property (nonatomic) float averageImageProgressWeight;
@@ -329,6 +332,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _validDisplayResolutionAverageImage = archive.validDisplayResolutionAverageImage;
             _validFullResolutionAverageImage = archive.validFullResolutionAverageImage;
             _validOutputResolutionAverageImage = archive.validOutputResolutionAverageImage;
+            _validCachedImages = archive.validCachedImages;
             
             _warpedCornerProgressWeight = archive.warpedCornerProgressWeight;
             _averageImageProgressWeight = archive.averageImageProgressWeight;
@@ -1093,6 +1097,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
     archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
     archive.validOutputResolutionAverageImage = self.validOutputResolutionAverageImage;
+    archive.validCachedImages = self.validCachedImages;
     
     archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
     archive.averageImageProgressWeight = self.averageImageProgressWeight;
