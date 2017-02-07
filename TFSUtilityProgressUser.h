@@ -15,4 +15,7 @@
 - (void)fullResolutionImageComplete;
 - (void)outputResolutionImageComplete;
 - (void)unrelatedImages;
+- (void)downloadProgressAt: (float)progress;
+- (void)downloadRequired;
+- (void)downloadComplete;
 @end

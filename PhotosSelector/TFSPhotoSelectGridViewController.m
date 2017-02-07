@@ -492,6 +492,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         return;
     }
     
+    
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
      main queue before acting on the change as we'll be updating the UI.
