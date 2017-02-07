@@ -47,7 +47,7 @@
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
 @property (nonatomic) Boolean validOutputResolutionAverageImage;
-@property (nonatomic) Boolean validCachedImages;
+@property (nonatomic) Boolean validScaleFactors;
 
 @property (nonatomic) Boolean validDisplayResolutionImage;
 @property (nonatomic) Boolean validFullResolutionImage;
@@ -104,7 +104,7 @@
 @property (nonatomic) Boolean validDisplayResolutionAverageImage;
 @property (nonatomic) Boolean validFullResolutionAverageImage;
 @property (nonatomic) Boolean validOutputResolutionAverageImage;
-@property (nonatomic) Boolean validCachedImages;
+@property (nonatomic) Boolean validScaleFactors;
 
 @property (nonatomic) float warpedCornerProgressWeight;
 @property (nonatomic) float averageImageProgressWeight;
@@ -332,7 +332,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             _validDisplayResolutionAverageImage = archive.validDisplayResolutionAverageImage;
             _validFullResolutionAverageImage = archive.validFullResolutionAverageImage;
             _validOutputResolutionAverageImage = archive.validOutputResolutionAverageImage;
-            _validCachedImages = archive.validCachedImages;
+            _validScaleFactors = archive.validScaleFactors;
             
             _warpedCornerProgressWeight = archive.warpedCornerProgressWeight;
             _averageImageProgressWeight = archive.averageImageProgressWeight;
@@ -436,6 +436,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         }
     }
 }
+
 
 - (void)computeWarpedCorners
 {
@@ -1097,7 +1098,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     archive.validDisplayResolutionAverageImage = self.validDisplayResolutionAverageImage;
     archive.validFullResolutionAverageImage = self.validFullResolutionAverageImage;
     archive.validOutputResolutionAverageImage = self.validOutputResolutionAverageImage;
-    archive.validCachedImages = self.validCachedImages;
+    archive.validScaleFactors = self.validScaleFactors;
     
     archive.warpedCornerProgressWeight = self.warpedCornerProgressWeight;
     archive.averageImageProgressWeight = self.averageImageProgressWeight;
