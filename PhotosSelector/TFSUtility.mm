@@ -132,13 +132,18 @@
 @synthesize outputResolution = _outputResolution;
 - (void)setOutputResolution:(NSNumber *)outputResolution
 {
+    NSLog(@"TFSUtility setOutputResolution (synthesized setter) called");
     _outputResolution = outputResolution;
-    @autoreleasepool {
-        CIImage *image = [[TFSPhotoStore photoStore] imageAtIndex:self.keyImageIndex];
-        int fullResolution = image.extent.size.width * image.extent.size.height;
-        _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [self.outputResolution intValue])];
-        image = nil;
-    }
+    
+    //Side Effects
+    _validDisplayResolutionAverageImage = NO;
+    _validFullResolutionAverageImage = NO;
+    _validOutputResolutionAverageImage = NO;
+    _validDisplayResolutionImage = NO;
+    _validFullResolutionImage = NO;
+    _validOutputResolutionImage = NO;
+    _validWarpedCorners = NO;
+    _validScaleFactors = NO;
 }
 
 //TODO: Not sure if this is ever used (shouldn't be by outside functions)
@@ -384,6 +389,9 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 {
     @autoreleasepool {
         
+        // Reset the scale factors boolean
+        _validScaleFactors = NO;
+        
         // Reset the warped corners boolean
         _validWarpedCorners = NO;
         
@@ -420,23 +428,41 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             {
                 [_warpedCorners addObject:[NSNull null]];
             }
-            
-            // Calculate the alignmentScaleFactor (for alignment)
-            CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
-            int fullResolution = image.extent.size.width * image.extent.size.height;
-            _alignmentScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
-            
-            // Calculate the displayScaleFactor
-            _displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
-            
-            // Calculate the outputScaleFactor
-            _outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_outputResolution intValue])];
-            
-            image = nil;
         }
     }
 }
 
+- (void)computeScaleFactors
+{
+    @autoreleasepool {
+        
+        TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
+        
+        // Obtain the key Image and resolution
+        CIImage *image = [photoStore imageAtIndex:self.keyImageIndex];
+        
+        if (image)
+        {
+            int fullResolution = image.extent.size.width * image.extent.size.height;
+            
+            // Calculate the alignmentScaleFactor (for alignment)
+            self.alignmentScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, workingResolution)];
+            
+            // Calculate the displayScaleFactor
+            self.displayScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_displayResolution intValue])];
+            
+            // Calculate the outputScaleFactor
+            self.outputScaleFactor = [NSNumber numberWithDouble:calcResizeFactor(fullResolution, [_outputResolution intValue])];
+            
+            image = nil;
+        } else {
+            //Handle fact that this failed
+            NSLog(@"Retrieved key image is nil");
+            return;
+        }
+    }
+    self.validScaleFactors = YES;
+}
 
 - (void)computeWarpedCorners
 {
@@ -1015,6 +1041,17 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     
     self.progress = 0.0;
     
+    if (!self.validScaleFactors)
+    {
+        // This is fast so no need to mess with progress weights.
+        [self computeScaleFactors];
+        if (!self.validScaleFactors)
+        {
+            NSLog(@"Something went wrong when computing scale factors");
+            return;
+        }
+    }
+    
     if (!self.validWarpedCorners)
     {
         self.warpedCornerProgressWeight = 0.66;
@@ -1023,6 +1060,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeWarpedCorners];
         if (!self.validWarpedCorners)
         {
+            NSLog(@"Something went wrong when computing warped corners");
             return;
         }
         
