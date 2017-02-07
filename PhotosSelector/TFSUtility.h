@@ -44,6 +44,8 @@
 
 + (instancetype)utility;
 - (void)update;
+- (void)downloadProgress:(double)progress;
+- (void)downLoadComplete;
 
 - (void)createDisplayResolutionImage;
 - (void)createFullResolutionImage;
