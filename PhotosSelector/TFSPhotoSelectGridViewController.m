@@ -492,6 +492,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         return;
     }
     
+    NSLog(@"TFSPSGVC photoLibraryDidChange PHFetchResultChangeDetails = %@", collectionChanges);
     
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
@@ -658,7 +659,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 #pragma mark - UICollectionViewDelegateFlowLayout
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"TFSPhotoSelectGVC sizeForItemAtIndexPath called");
+    //NSLog(@"TFSPhotoSelectGVC sizeForItemAtIndexPath called");
     return self.assetGridSize;
 }
 

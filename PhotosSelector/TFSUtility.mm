@@ -489,8 +489,10 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     // Proceed to rest of pipeline
 }
 
-- (void)computeScaleFactor
+- (void)computeScaleFactors
 {
+    NSLog(@"TFSUtility computeScaleFactors called");
+    
     @autoreleasepool {
         
         TFSPhotoStore *photoStore = [TFSPhotoStore photoStore];
@@ -523,6 +525,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeWarpedCorners
 {
+    NSLog(@"TFSUtility computeWarpedCorners called");
     
     @autoreleasepool {
         // Allocate semi-persistant/reused structures
@@ -678,6 +681,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)averageAllImagesForOutputResolution
 {
+    NSLog(@"TFSUtility averageAllImagesForOutputResolution called");
+    
     @autoreleasepool {
         
         // Set up progress

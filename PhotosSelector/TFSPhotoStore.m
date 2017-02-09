@@ -54,7 +54,9 @@
         _requestOptions.progressHandler = ^(double progress, NSError *error, BOOL *stop, NSDictionary *info)
         {
             NSLog(@"ProgressHandler Progress is at %f", progress);
-            NSLog(@"Progrosshandler info: %@", info);
+            NSLog(@"ProgrossHandler info: %@", info);
+            NSLog(@"ProgressHandler error: %@", error);
+            
         };
         
         _assets = [self restoreAssets];
@@ -101,10 +103,13 @@
             
             // Update TFSUtility
             //TODO: Commented just for some testing
-            //[[TFSUtility utility] update];
+            [[TFSUtility utility] update];
         }
         
+        // TODO: Test without network access
+        //self.requestOptions.networkAccessAllowed = NO;
         [self.imageManager startCachingImagesForAssets:self.assets targetSize:PHImageManagerMaximumSize contentMode:PHImageContentModeDefault options:self.requestOptions];
+        
         
     } else {
         self.assets = nil;
@@ -147,6 +152,7 @@
                                     options:self.requestOptions
                               resultHandler:^void(UIImage *image, NSDictionary *info){
                                   ima = image;
+                                  NSLog(@"ResultHandler info: %@ ", info);
                               }];
     
     CIImage *ciimage = [[CIImage alloc] initWithCGImage:ima.CGImage];
