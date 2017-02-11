@@ -85,7 +85,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     // Determine the size of the thumbnails
     
     // Set the item spacing property
-    self.collectionViewSpacing = 2.0;
+    self.collectionViewSpacing = 1.0;
     
     CGSize screenSize = [TFSBurstSelectGridViewController screenSizeOrientationIndependent];
     NSLog(@"screenSize.width = %f", screenSize.width);

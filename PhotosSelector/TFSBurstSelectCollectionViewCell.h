@@ -9,7 +9,7 @@
 #import <UIKit/UIKit.h>
 
 @interface TFSBurstSelectCollectionViewCell : UICollectionViewCell
-@property (weak, nonatomic) NSString *representedAssetIdentifier;
+@property (nonatomic, copy) NSString *representedAssetIdentifier;
 @property (weak, nonatomic) IBOutlet UIImageView *thumbnailImage;
 
 @end

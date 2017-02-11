@@ -100,7 +100,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     // Determine the size of the thumbnails
     
     // Set the item spacing property
-    self.collectionViewSpacing = 2.0;
+    self.collectionViewSpacing = 1.0;
     
     CGSize screenSize = [TFSPhotoSelectGridViewController screenSizeOrientationIndependent];
     NSLog(@"screenSize.width = %f", screenSize.width);
@@ -111,8 +111,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     CGFloat numColumns = 3.0;
     CGFloat cellWidth = (screenWidth - (numColumns * self.collectionViewSpacing))/numColumns;
     self.assetGridSize = CGSizeMake(cellWidth, cellWidth);
+    NSLog(@"AssetGridSize is = %f by %f", self.assetGridSize.height, self.assetGridSize.width);
     self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
-    
+    NSLog(@"AssetGridThumbnailSize is = %f by %f", self.assetGridThumbnailSize.height, self.assetGridThumbnailSize.width);
     // Set the image fetch options
     self.requestOptions = [[PHImageRequestOptions alloc] init];
     self.requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeOpportunistic;
@@ -263,10 +264,12 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
                                 contentMode:PHImageContentModeAspectFill
                                     options:self.requestOptions
                               resultHandler:^(UIImage *result, NSDictionary *info) {
+                                  NSLog(@"Cell Asset ID = %@ Asset ID = %@ infoDict = %@", cell.representedAssetIdentifier, asset.localIdentifier, info);
+                                  
                                   // Set the cell's thumbnail image if it's still showing the same asset.
                                   if ([cell.representedAssetIdentifier isEqualToString:asset.localIdentifier]) {
                                       cell.thumbnailImage.image = result;
-                                      [cell setNeedsLayout];
+                                      //[cell setNeedsLayout];
                                   }
                               }];
     
@@ -486,13 +489,19 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"TFSPhotoSelectGVC photoLibraryDidChange called");
     
     // Check if there are changes to the assets we are showing.
-    PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
-    if (collectionChanges == nil) {
-        NSLog(@"collectionChanges is nil");
+    PHFetchResultChangeDetails *fetchResultChanges = [changeInstance changeDetailsForFetchResult:self.assetsFetchResults];
+    PHObjectChangeDetails *collectionChanges = [changeInstance changeDetailsForObject:self.assetCollection];
+    
+    if (fetchResultChanges == nil) {
+        NSLog(@"fetchResultChanges is nil");
+        NSLog(@"TFSPSGVC photoLibraryDidChange PHFetchResultChangeDetails = %@", fetchResultChanges);
+        NSLog(@"TFSPSGVC photoLibraryDidChange assetCollection ChangeDetails = %@", collectionChanges);
         return;
     }
     
-    NSLog(@"TFSPSGVC photoLibraryDidChange PHFetchResultChangeDetails = %@", collectionChanges);
+    NSLog(@"TFSPSGVC photoLibraryDidChange PHFetchResultChangeDetails = %@", fetchResultChanges);
+    
+    NSLog(@"TFSPSGVC photoLibraryDidChange assetCollection ChangeDetails = %@", collectionChanges);
     
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
@@ -500,7 +509,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
      */
     dispatch_async(dispatch_get_main_queue(), ^{
         // Get the new fetch result.
-        self.assetsFetchResults = [collectionChanges fetchResultAfterChanges];
+        self.assetsFetchResults = [fetchResultChanges fetchResultAfterChanges];
+        
+        // TODO: update self.assetCollection with changes also
         
         NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
         NSLog(@"self.assetsFetchResults.count = %lu", (unsigned long)self.assetsFetchResults.count);
@@ -525,17 +536,42 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         // Special check to see if burst has been "broken up"
         if (self.burstAsset)
         {
+            NSLog(@"Inside TFSPSGVC photoLibararyDidChange inside special check to see if burst has been broken up");
             // if self.burstAsset != nil then we are dealing with bursts
             // get all the bursts in the burst collection
             PHFetchResult *burstCollectionFetch = [PHAsset fetchAssetsInAssetCollection:self.assetCollection options:nil];
-            
+            NSLog(@"burstCollectionFetch : %@", burstCollectionFetch);
+            NSLog(@"self.assetCollection : %@", self.assetCollection);
             // grab any of the remaining items in assetFetchResults
-            PHAsset *testAsset = [self.assetsFetchResults firstObject];
+            //PHAsset *testAsset = [self.assetsFetchResults firstObject];
+            PHAsset *testAsset;
+            for (PHAsset *asset in self.assetsFetchResults)
+            {
+                if (asset.representsBurst)
+                {
+                    testAsset = asset;
+                }
+            }
             NSLog(@"testAsset : %@", testAsset);
-            // Make sure the remaining assets are still found in the burst collection
+            
+            if (!testAsset)
+            {
+                NSLog(@"For whatever reason, non of the members of this burst represent the burst.  Popping back to root view controller");
+                [self.navigationController popToRootViewControllerAnimated:NO];
+            }
+            
+            // Make sure the remaining assets are still found in the burst collection  //NOTE: THIS WILL FAIL UNLESS THE TEST ASSET is the REPRESENTATIVE BURST
             if (![burstCollectionFetch containsObject:testAsset])
             {
                 NSLog(@"User or application has broken up the selected burst.  Popping back to root view controller");
+                NSLog(@"Specifically: burstCollectionFetch does not containsObject testAsset");
+                NSLog(@"But First, we gonna iterate through all and check manually:");
+                for (PHAsset *asset in burstCollectionFetch)
+                {
+                    NSLog(@"burstCollectionFetch Asset.LocalID = %@ testAsset.LocalID = %@", asset.localIdentifier, testAsset.localIdentifier);
+                    NSLog(@"burstCollectionFetch Asset.BurstID = %@ testAsset.BurstID = %@", asset.burstIdentifier, testAsset.burstIdentifier);
+                    NSLog(@".....");
+                }
                 [self.navigationController popToRootViewControllerAnimated:NO];
                 return;
             }
@@ -543,10 +579,10 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         
         UICollectionView *collectionView = self.collectionView;
         
-        if (![collectionChanges hasIncrementalChanges] || [collectionChanges hasMoves]) {
+        if (![fetchResultChanges hasIncrementalChanges] || [fetchResultChanges hasMoves]) {
             // Reload the collection view if the incremental diffs are not available
             [collectionView reloadData];
-            NSLog(@"collectionChanges is not nil, but not has incremental changes -> reloadData called");
+            NSLog(@"fetchResultChanges is not nil, but not has incremental changes -> reloadData called");
             
         } else {
             /*
@@ -554,21 +590,21 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
              have incremental diffs.
              */
             [collectionView performBatchUpdates:^{
-                NSIndexSet *removedIndexes = [collectionChanges removedIndexes];
+                NSIndexSet *removedIndexes = [fetchResultChanges removedIndexes];
                 if ([removedIndexes count] > 0) {
                     [collectionView deleteItemsAtIndexPaths:[removedIndexes aapl_indexPathsFromIndexesWithSection:0]];
                     NSLog(@"deleting items");
                     NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
-                NSIndexSet *insertedIndexes = [collectionChanges insertedIndexes];
+                NSIndexSet *insertedIndexes = [fetchResultChanges insertedIndexes];
                 if ([insertedIndexes count] > 0) {
                     [collectionView insertItemsAtIndexPaths:[insertedIndexes aapl_indexPathsFromIndexesWithSection:0]];
                     NSLog(@"inserting items");
                     NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
-                NSIndexSet *changedIndexes = [collectionChanges changedIndexes];
+                NSIndexSet *changedIndexes = [fetchResultChanges changedIndexes];
                 if ([changedIndexes count] > 0) {
                     [collectionView reloadItemsAtIndexPaths:[changedIndexes aapl_indexPathsFromIndexesWithSection:0]];
                     NSLog(@"reloading items");
