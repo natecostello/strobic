@@ -13,11 +13,13 @@
 
 @interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate>
 
+@property (weak, nonatomic) IBOutlet UIProgressView *downloadProgressBar;
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
 @property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
 @property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
+@property Boolean userNotifiedOfDownload;
 
 @property (nonatomic) CIContext *ciContext;
 
@@ -43,6 +45,9 @@
         //Set up ciContext
         NSDictionary *options = @{};
         self.ciContext = [CIContext contextWithOptions:options];
+        
+        // Initialize Download Notification
+        self.userNotifiedOfDownload = NO;
     }
     return self;
 }
@@ -62,6 +67,7 @@
     // Do any additional setup after loading the view from its nib.
     // Note: The assignments below had to happend in viewDidLoad to work
     self.progressBar.hidden = YES;
+    self.downloadProgressBar.hidden = YES;
     self.stampScrollView.delegate = self;
     self.stampScrollView.maximumZoomScale = 10.0;
     self.stampScrollView.minimumZoomScale = 1;
@@ -257,6 +263,66 @@
         [alert addAction:defaultAction];
         
         [self presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+- (void)downloadProgressAt:(float)progress
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        if (progress > 99.9)
+        {
+            self.downloadProgressBar.hidden = YES;
+            [self.downloadProgressBar setProgress:0.0];
+            
+        } else {
+            self.downloadProgressBar.hidden = NO;
+            [self.downloadProgressBar setProgress:progress];
+        }
+        
+        NSLog(@"downloadProgressAt called");
+        
+        if (!self.userNotifiedOfDownload)
+        {
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Required."
+                                                                           message:@"At least one selected image had requires iCloud download.  For faster performance use photos stored on local device."
+                                                                    preferredStyle:UIAlertControllerStyleAlert];
+            
+            UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                    style:UIAlertActionStyleDefault
+                                                                  handler:^(UIAlertAction * action) { }];
+            
+            [alert addAction:defaultAction];
+            
+            [self presentViewController:alert animated:YES completion:nil];
+            
+            self.userNotifiedOfDownload = YES;
+        }
+        
+        
+    });
+}
+
+- (void)downloadError:(NSError *)error
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        NSLog(@"downloadError called");
+        
+        
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Error."
+                                                                       message:@"The selected images could not be downloaded.  Please ensure your internet connection is available."
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        
+        UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                style:UIAlertActionStyleDefault
+                                                              handler:^(UIAlertAction * action) { }];
+        
+        [alert addAction:defaultAction];
+        
+        [self presentViewController:alert animated:YES completion:nil];
+        
+        [self.navigationController popToRootViewControllerAnimated:YES];
     });
 }
 

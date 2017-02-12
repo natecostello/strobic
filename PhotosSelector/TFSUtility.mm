@@ -432,62 +432,70 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     }
 }
 
-- (void)downloadRequired
-{
-    if (self.progressUser)
-    {
-        [self.progressUser downloadRequired];
-    }
-}
+//- (void)downloadRequired
+//{
+//    if (self.progressUser)
+//    {
+//        [self.progressUser downloadRequired];
+//    }
+//}
 
 - (void)downloadProgress:(double)progress
 {
     if (self.progressUser)
     {
-        [self.progressUser progressAt:progress];
+        [self.progressUser downloadProgressAt:progress];
     }
 }
 
-- (void)downloadComplete
+- (void)downloadError:(NSError *)error
 {
     if (self.progressUser)
     {
-        [self.progressUser downloadComplete];
+        [self.progressUser downloadError:error];
     }
 }
 
-- (void)statusDownload
-{
-    if (![TFSPhotoStore photoStore].downloadComplete)
-    {
-        // notify the progress user
-        if (self.progressUser)
-        {
-            [self.progressUser downloadRequired];
-        }
-    }
-    
-    while (![TFSPhotoStore photoStore].downloadComplete)
-    {
-        // status the user
-        float progress = [TFSPhotoStore photoStore].downloadProgress;
-        {
-            [self.progressUser progressAt:progress];
-        }
-        // sleep for half a second
-    }
-    
-    // notifiy user of completed download
-    if (self.progressUser)
-    {
-        [self.progressUser downloadComplete];
-    }
-    //TODO: Consider if shutdown in the middle of this
-    //TODO: Consider if there is no internet connection
-    //TODO: Consider if it takes too long and user wants to quit
-    //TODO: Cancel download button?
-    // Proceed to rest of pipeline
-}
+//- (void)downloadComplete
+//{
+//    if (self.progressUser)
+//    {
+//        [self.progressUser downloadComplete];
+//    }
+//}
+
+//- (void)statusDownload
+//{
+//    if (![TFSPhotoStore photoStore].downloadComplete)
+//    {
+//        // notify the progress user
+//        if (self.progressUser)
+//        {
+//            [self.progressUser downloadRequired];
+//        }
+//    }
+//    
+//    while (![TFSPhotoStore photoStore].downloadComplete)
+//    {
+//        // status the user
+//        float progress = [TFSPhotoStore photoStore].downloadProgress;
+//        {
+//            [self.progressUser progressAt:progress];
+//        }
+//        // sleep for half a second
+//    }
+//    
+//    // notifiy user of completed download
+//    if (self.progressUser)
+//    {
+//        [self.progressUser downloadComplete];
+//    }
+//    //TODO: Consider if shutdown in the middle of this
+//    //TODO: Consider if there is no internet connection
+//    //TODO: Consider if it takes too long and user wants to quit
+//    //TODO: Cancel download button?
+//    // Proceed to rest of pipeline
+//}
 
 - (void)computeScaleFactors
 {
@@ -1101,6 +1109,8 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
     float t;
     t = (double)cv::getTickCount();
     
+    [[TFSPhotoStore photoStore] cacheImages];
+    
     self.progress = 0.0;
     
     if (!self.validScaleFactors)
@@ -1133,6 +1143,12 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         self.averageImageProgressWeight = 0.66;
         self.maxDiffImageProgressWeight = 0.33;
         [self averageAllImagesForOutputResolution];
+        
+        if (!self.validOutputResolutionAverageImage)
+        {
+            NSLog(@"Something went wrong when computing average image");
+            return;
+        }
         [self computeMaxDifferenceForOutputResolution];
     }
     

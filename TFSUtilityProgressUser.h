@@ -15,6 +15,7 @@
 - (void)fullResolutionImageComplete;
 - (void)outputResolutionImageComplete;
 - (void)unrelatedImages;
-- (void)downloadRequired;
-- (void)downloadComplete;
+- (void)downloadProgressAt: (float)progress;
+- (void)downloadError: (NSError *)error;
+- (void)processingError: (NSError *)error;
 @end

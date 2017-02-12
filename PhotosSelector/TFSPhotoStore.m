@@ -49,6 +49,7 @@
         _requestOptions = [[PHImageRequestOptions alloc] init];
         _requestOptions.resizeMode = PHImageRequestOptionsResizeModeExact;
         _requestOptions.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat;
+        _requestOptions.version = PHImageRequestOptionsVersionUnadjusted;
         _requestOptions.synchronous = YES;
         _requestOptions.networkAccessAllowed = YES;
         _requestOptions.progressHandler = ^(double progress, NSError *error, BOOL *stop, NSDictionary *info)
@@ -57,6 +58,12 @@
             NSLog(@"ProgrossHandler info: %@", info);
             NSLog(@"ProgressHandler error: %@", error);
             
+            if (error)
+            {
+                [[TFSUtility utility] downloadError:error];
+            } else {
+                [[TFSUtility utility] downloadProgress:progress];
+            }
         };
         
         _assets = [self restoreAssets];
@@ -108,13 +115,17 @@
         
         // TODO: Test without network access
         //self.requestOptions.networkAccessAllowed = NO;
-        [self.imageManager startCachingImagesForAssets:self.assets targetSize:PHImageManagerMaximumSize contentMode:PHImageContentModeDefault options:self.requestOptions];
         
         
     } else {
         self.assets = nil;
         self.count = 0;
     }
+}
+
+- (void)cacheImages
+{
+    [self.imageManager startCachingImagesForAssets:self.assets targetSize:PHImageManagerMaximumSize contentMode:PHImageContentModeDefault options:self.requestOptions];
 }
 
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor

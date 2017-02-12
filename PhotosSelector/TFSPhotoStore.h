@@ -22,6 +22,7 @@
 - (CIImage *)scaledImageAtIndex:(NSUInteger)index scaleFactor:(NSNumber *)scaleFactor;
 - (CIImage *)imageAtIndex:(NSUInteger)index;
 - (UIImage *)thumbnailAtIndex:(NSUInteger)index thumbnailSize:(CGSize)size;
+- (void)cacheImages;
 
 - (BOOL)saveAssets; //archiving function
 
