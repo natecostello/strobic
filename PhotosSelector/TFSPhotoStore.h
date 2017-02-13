@@ -13,8 +13,8 @@
 @interface TFSPhotoStore : NSObject
 
 @property (nonatomic) NSUInteger count;
-@property (atomic) Boolean downloadComplete; // Only used by TFSUtility
-@property (atomic) double downloadProgress; // Only used by TFSUtility
+//@property (atomic) Boolean downloadComplete; // Only used by TFSUtility
+//@property (atomic) double downloadProgress; // Only used by TFSUtility
 
 + (instancetype)photoStore;
 
