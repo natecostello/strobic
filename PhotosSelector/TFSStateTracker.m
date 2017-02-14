@@ -35,43 +35,68 @@
     
     if (self)
     {
-        _demoHasBeenInstalled = [self restoreDemoHasBeenInstalled];
-        if (_demoHasBeenInstalled)
+        NSArray *state = [self restoreState];
+        
+        if (state)
         {
-            NSLog(@"initializing TFSStateTracker.demoHasBeenInstalled from archive");
+            NSLog(@"initializing TFSStateTracker from archive");
+            _demoHasBeenInstalled = [state[0] boolValue];
+            _userNotifiedOfDownload = [state[1] boolValue];
+            
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
-        }
-        
-        if (!_demoHasBeenInstalled)
-        {
-            NSLog(@"initializing TFSStateTracker.demoHasBeenInstalled fresh");
-            _demoHasBeenInstalled = NO;
-        }
-        
-        _userNotifiedOfDownload = [self restoreUserNotifiedOfDownload];
-        if (_userNotifiedOfDownload)
-        {
-            NSLog(@"initializing TFSStateTracker.userNotifiedOfDownload from archive");
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
-        }
-        
-        if (!_userNotifiedOfDownload)
-        {
-            NSLog(@"initializing TFSStateTracker.userNotifiedOfDownload fresh");
+        } else {
+            NSLog(@"initializing TFSStateTracker fresh");
+            _demoHasBeenInstalled = NO;
             _userNotifiedOfDownload = NO;
         }
     }
     return self;
 }
 
-- (Boolean)restoreDemoHasBeenInstalled
+
+#pragma mark - Archiving
+
+- (NSArray *)restoreState
 {
-    return YES;
+    NSLog(@"TFSStateTracker restoreState called");
+    NSString *path = [self stateTrackerStateArchivePath];
+    
+    NSArray *state = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
+    NSLog(@"TFSStateTracker restoreState: unarchived state NSArray = %@", state);
+    
+    // Not sure if this is really necessary.  I think it defaults to nil of it can't pull anything from NSKeyedUnarchiver
+    if (!state)
+    {
+        return nil;
+    }
+    else
+    {
+        return state;
+    }
 }
 
-- (Boolean)restoreUserNotifiedOfDownload
+- (BOOL)saveState
 {
-    return YES;
+    NSLog(@"TFSStateTracker saveState called");
+    NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
+    NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload]];
+    
+    NSString *path = [self stateTrackerStateArchivePath];
+    
+    //Returns YES on success
+    return [NSKeyedArchiver archiveRootObject:state toFile:path];
+    return true;
+}
+
+- (NSString *)stateTrackerStateArchivePath
+{
+    NSArray *documentDirectories = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    
+    NSString *documentDirectory = [documentDirectories firstObject];
+    
+    return [documentDirectory stringByAppendingPathComponent:@"stateTrackerState.archive"];
 }
 
 @end
