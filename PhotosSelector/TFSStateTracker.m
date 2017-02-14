@@ -10,6 +10,8 @@
 
 @implementation TFSStateTracker
 
+static int demoHasBeenInstalledIndex = 0;
+static int userNotifiedOfDownladIndex = 1;
 
 + (instancetype)stateTracker
 {
@@ -40,8 +42,8 @@
         if (state)
         {
             NSLog(@"initializing TFSStateTracker from archive");
-            _demoHasBeenInstalled = [state[0] boolValue];
-            _userNotifiedOfDownload = [state[1] boolValue];
+            _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
+            _userNotifiedOfDownload = [state[userNotifiedOfDownladIndex] boolValue];
             
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
