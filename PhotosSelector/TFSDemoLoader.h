@@ -10,6 +10,6 @@
 
 @interface TFSDemoLoader : NSObject
 
-- (void)createDemo;
-
++ (void)createDemo;
++ (void)createAlbum;
 @end
