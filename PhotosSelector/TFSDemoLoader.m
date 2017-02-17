@@ -7,6 +7,8 @@
 //
 
 #import "TFSDemoLoader.h"
+#import "TFSStateTracker.h"
+
 @import Photos;
 
 @implementation TFSDemoLoader
@@ -19,6 +21,8 @@
 
 + (void)createAlbum
 {
+    // Check to make sure there isn't already an asset with the title "Strobic Demo Album"
+    
     __block NSString *demoAlbumLocalID;
     
     // Create Demo Album
@@ -30,6 +34,12 @@
     
     } completionHandler:^(BOOL success, NSError *error) {
         NSLog(@"Finished creating PHAssetCollection (album), maybe = %@", (success ? @"Success" : error));
+        
+        // Not sure how this completion handler is useful
+        
+        // Save the localID for later checking and set that it has been installed
+        [TFSStateTracker stateTracker].demoAlbumLocalIdentifier = demoAlbumLocalID;
+        [TFSStateTracker stateTracker].demoHasBeenInstalled = YES;
     }];
     
     // Add image

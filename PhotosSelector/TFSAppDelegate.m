@@ -10,6 +10,7 @@
 #import "TFSPhotoSourceViewController.h"
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
+#import "TFSDemoLoader.h"
 
 @interface TFSAppDelegate ()
 
@@ -26,6 +27,10 @@
      //Initialize our singletons
      [TFSPhotoStore photoStore];
      [TFSUtility utility];
+     
+     //Try and create demo here
+     NSLog(@"About to call the demo album creator");
+     [TFSDemoLoader createAlbum];
      return YES;
  }
  

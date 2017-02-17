@@ -12,6 +12,7 @@
 
 static int demoHasBeenInstalledIndex = 0;
 static int userNotifiedOfDownladIndex = 1;
+static int demoAlbumLocalIdentifierIndex = 2;
 
 + (instancetype)stateTracker
 {
@@ -44,13 +45,17 @@ static int userNotifiedOfDownladIndex = 1;
             NSLog(@"initializing TFSStateTracker from archive");
             _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
             _userNotifiedOfDownload = [state[userNotifiedOfDownladIndex] boolValue];
+            _demoAlbumLocalIdentifier = state[demoHasBeenInstalledIndex];
             
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+            NSLog(@"self.demoAlbumLocalIdentifier = %@", self.demoAlbumLocalIdentifier);
+            
         } else {
             NSLog(@"initializing TFSStateTracker fresh");
             _demoHasBeenInstalled = NO;
             _userNotifiedOfDownload = NO;
+            _demoAlbumLocalIdentifier = nil;
         }
     }
     return self;
@@ -83,7 +88,9 @@ static int userNotifiedOfDownladIndex = 1;
     NSLog(@"TFSStateTracker saveState called");
     NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
     NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
-    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload]];
+    NSLog(@"self.demoAlbumLocalIdentifier = %@", self.demoAlbumLocalIdentifier);
+    
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoAlbumLocalIdentifier];
     
     NSString *path = [self stateTrackerStateArchivePath];
     
