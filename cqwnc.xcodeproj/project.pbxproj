@@ -87,6 +87,7 @@
 		7C99BE751E11D640009358AA /* TFSThresholdView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C99BE6C1E11D640009358AA /* TFSThresholdView.xib */; };
 		7C99BE761E11D640009358AA /* TFSThresholdView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE6E1E11D640009358AA /* TFSThresholdView.m */; };
 		7C99BE771E11D640009358AA /* TFSTimeStampBarButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */; };
+		7CAFC38A1E588F920000F69B /* TFSAuthorizationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CAFC3891E588F920000F69B /* TFSAuthorizationViewController.m */; };
 		7CCAA98E1E5146A100547DFA /* TFSStateTracker.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CCAA98D1E5146A100547DFA /* TFSStateTracker.m */; };
 		7CCAA9911E51470F00547DFA /* TFSDemoLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CCAA9901E51470F00547DFA /* TFSDemoLoader.m */; };
 		7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */; };
@@ -231,6 +232,8 @@
 		7C99BE6E1E11D640009358AA /* TFSThresholdView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSThresholdView.m; sourceTree = "<group>"; };
 		7C99BE6F1E11D640009358AA /* TFSTimeStampBarButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSTimeStampBarButton.h; sourceTree = "<group>"; };
 		7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSTimeStampBarButton.m; sourceTree = "<group>"; };
+		7CAFC3881E588F920000F69B /* TFSAuthorizationViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSAuthorizationViewController.h; sourceTree = "<group>"; };
+		7CAFC3891E588F920000F69B /* TFSAuthorizationViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSAuthorizationViewController.m; sourceTree = "<group>"; };
 		7CCAA98C1E5146A100547DFA /* TFSStateTracker.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSStateTracker.h; sourceTree = "<group>"; };
 		7CCAA98D1E5146A100547DFA /* TFSStateTracker.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSStateTracker.m; sourceTree = "<group>"; };
 		7CCAA98F1E51470F00547DFA /* TFSDemoLoader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSDemoLoader.h; sourceTree = "<group>"; };
@@ -411,6 +414,8 @@
 			children = (
 				7CD377091D3D063A00BBFEA7 /* TFSAppDelegate.h */,
 				7CD3770A1D3D063A00BBFEA7 /* TFSAppDelegate.m */,
+				7CAFC3881E588F920000F69B /* TFSAuthorizationViewController.h */,
+				7CAFC3891E588F920000F69B /* TFSAuthorizationViewController.m */,
 				7CD377171D3D093600BBFEA7 /* TFSPhotoSourceViewController.h */,
 				7CD377181D3D093600BBFEA7 /* TFSPhotoSourceViewController.m */,
 				7CD3771A1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.h */,
@@ -686,6 +691,7 @@
 				7CD3771D1D3D0A9100BBFEA7 /* TFSBurstSelectGridViewController.m in Sources */,
 				7C89D6971D4E5E02000B5247 /* TSImageCorners.mm in Sources */,
 				7C32F41A1E3CD41E00403A64 /* TSNormalizedDiffColorFilter.m in Sources */,
+				7CAFC38A1E588F920000F69B /* TFSAuthorizationViewController.m in Sources */,
 				7C32F3EA1E36FD5D00403A64 /* TSDiffColorFilter.m in Sources */,
 				7C89D6981D4E5E02000B5247 /* TSHomography.m in Sources */,
 				7C89D6A01D4E5E02000B5247 /* TSCountNonBlackFilter.m in Sources */,

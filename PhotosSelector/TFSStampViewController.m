@@ -11,6 +11,7 @@
 #import "TFSUtilityProgressUser.h"
 #import "TFSPhotoSelectCollectionViewCell.h"
 #import "TFSPhotoStore.h"
+#import "TFSStateTracker.h"
 
 @interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource, UINavigationControllerDelegate>
 
@@ -397,6 +398,62 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
         
         [alert addAction:defaultAction];
         
+        [self presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+- (void)downloadProgressAt:(float)progress
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        if (progress > 99.9)
+        {
+            [self.progressBar setProgress:0.0];
+            
+        } else {
+            self.progressBar.hidden = NO;
+            [self.progressBar setProgress:progress];
+        }
+        
+        NSLog(@"downloadProgressAt called");
+        
+        if (![TFSStateTracker stateTracker].userNotifiedOfDownload)
+        {
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Required."
+                                                                           message:@"At least one selected image had requires iCloud download.  For faster performance use photos stored on local device."
+                                                                    preferredStyle:UIAlertControllerStyleAlert];
+            
+            UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                    style:UIAlertActionStyleDefault
+                                                                  handler:^(UIAlertAction * action) { }];
+            
+            [alert addAction:defaultAction];
+            
+            [self presentViewController:alert animated:YES completion:nil];
+            
+            [TFSStateTracker stateTracker].userNotifiedOfDownload = YES;
+        }
+    });
+}
+
+- (void)downloadError:(NSError *)error
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        
+        NSLog(@"downloadError called");
+        
+        
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Error."
+                                                                       message:@"The selected images could not be downloaded.  Please ensure your internet connection is available."
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        
+        UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
+                                                                style:UIAlertActionStyleDefault
+                                                              handler:^(UIAlertAction * action) {
+                                                                  [self.navigationController popToRootViewControllerAnimated:YES];
+                                                              }];
+        
+        [alert addAction:defaultAction];
         [self presentViewController:alert animated:YES completion:nil];
     });
 }

@@ -10,6 +10,7 @@
 #import "TFSUtility.h"
 #import "TFSUtilityProgressUser.h"
 #import "TFSStampViewController.h"
+#import "TFSStateTracker.h"
 
 @interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate>
 
@@ -282,7 +283,7 @@
         
         NSLog(@"downloadProgressAt called");
         
-        if (!self.userNotifiedOfDownload)
+        if (![TFSStateTracker stateTracker].userNotifiedOfDownload)
         {
             UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Required."
                                                                            message:@"At least one selected image had requires iCloud download.  For faster performance use photos stored on local device."
@@ -296,10 +297,8 @@
             
             [self presentViewController:alert animated:YES completion:nil];
             
-            self.userNotifiedOfDownload = YES;
+            [TFSStateTracker stateTracker].userNotifiedOfDownload = YES;
         }
-        
-        
     });
 }
 
@@ -316,13 +315,12 @@
         
         UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
                                                                 style:UIAlertActionStyleDefault
-                                                              handler:^(UIAlertAction * action) { }];
+                                                              handler:^(UIAlertAction * action) {
+                                                                  [self.navigationController popToRootViewControllerAnimated:YES];
+                                                              }];
         
         [alert addAction:defaultAction];
-        
         [self presentViewController:alert animated:YES completion:nil];
-        
-        [self.navigationController popToRootViewControllerAnimated:YES];
     });
 }
 

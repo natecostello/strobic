@@ -12,7 +12,6 @@
 
 @property (nonatomic) Boolean demoHasBeenInstalled;
 @property (nonatomic) Boolean userNotifiedOfDownload;
-@property (nonatomic) NSString *demoAlbumLocalIdentifier;
 
 + (instancetype)stateTracker;
 

@@ -13,6 +13,7 @@
 #import "TFSPhotoSourceViewController.h"
 #import "TFSBurstSelectGridViewController.h"
 #import "TFSPhotoSelectGridViewController.h"
+#import "TFSAuthorizationViewController.h"
 
 @import Photos;
 
@@ -46,46 +47,48 @@ static int burstRow = 0;
         self.restorationIdentifier = NSStringFromClass([self class]);
         self.restorationClass = [self class];
         
-        // setup for dynamic type
-        
-        // setup photo fetches
-        
-        // only static images are desired, but that will be a later view controller's
-        // fetch option
-        PHFetchResult *bursts = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
-                                                                         subtype:PHAssetCollectionSubtypeSmartAlbumBursts
-                                                                         options:nil];
-        
-        PHFetchResult *cameraRoll = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
-                                                                             subtype:PHAssetCollectionSubtypeSmartAlbumUserLibrary
-                                                                             options:nil];
-        
-        PHFetchResult *recentlyAdded = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
-                                                                                subtype:PHAssetCollectionSubtypeSmartAlbumRecentlyAdded
-                                                                                options:nil];
-        
-        PHFetchResult *favorites = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
-                                                                            subtype:PHAssetCollectionSubtypeSmartAlbumFavorites
-                                                                            options:nil];
-        
-        NSArray *smartAlbums = @[bursts, cameraRoll, recentlyAdded, favorites];
-        
-        // debug
-        NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
-        
-        PHFetchResult *topLevelUserCollections = [PHCollectionList fetchTopLevelUserCollectionsWithOptions:nil];
-        
-        self.sectionFetchResults = @[smartAlbums, topLevelUserCollections];
-        self.sectionLocalizedTitles = @[NSLocalizedString(@"Smart Albums", @""), NSLocalizedString(@"Albums", @"")];
-        
-        [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
-        
         // Get rid of tableView lines
         self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
         
     }
     
     return self;
+}
+
+- (void)loadModel
+{
+    // setup photo fetches
+    
+    // only static images are desired, but that will be a later view controller's
+    // fetch option
+    PHFetchResult *bursts = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
+                                                                     subtype:PHAssetCollectionSubtypeSmartAlbumBursts
+                                                                     options:nil];
+    
+    PHFetchResult *cameraRoll = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
+                                                                         subtype:PHAssetCollectionSubtypeSmartAlbumUserLibrary
+                                                                         options:nil];
+    
+    PHFetchResult *recentlyAdded = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
+                                                                            subtype:PHAssetCollectionSubtypeSmartAlbumRecentlyAdded
+                                                                            options:nil];
+    
+    PHFetchResult *favorites = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeSmartAlbum
+                                                                        subtype:PHAssetCollectionSubtypeSmartAlbumFavorites
+                                                                        options:nil];
+    
+    NSArray *smartAlbums = @[bursts, cameraRoll, recentlyAdded, favorites];
+    
+    // debug
+    NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
+    
+    PHFetchResult *topLevelUserCollections = [PHCollectionList fetchTopLevelUserCollectionsWithOptions:nil];
+    
+    self.sectionFetchResults = @[smartAlbums, topLevelUserCollections];
+    self.sectionLocalizedTitles = @[NSLocalizedString(@"Smart Albums", @""), NSLocalizedString(@"Albums", @"")];
+    
+    [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
+    
 }
 
 - (void)dealloc
@@ -112,8 +115,16 @@ static int burstRow = 0;
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
+    
+    // Prior to calling super (which will start calling tableview methods
+    // it needs to check for accesss and either request it or load the model
+    PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
+    if (status == PHAuthorizationStatusAuthorized)
+    {
+        [self loadModel];
+    }
     [super viewWillAppear:animated];
-    //TODO Delete: //self.navigationController.delegate = self;
     self.navigationController.delegate = self;
     self.title = @"Strobic";
 }
@@ -122,12 +133,12 @@ static int burstRow = 0;
 {
     [super viewDidAppear:animated];
     
-    //Prompt for photos access if you don't have it
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
     if (status != PHAuthorizationStatusAuthorized)
     {
-        NSLog(@"Not Authorized");
-        [self requestAuthorizationWithRedirectionToSettings];
+        // Get status using AuthorizationViewController
+        TFSAuthorizationViewController *avc = [[TFSAuthorizationViewController alloc] init];
+        [self.navigationController presentViewController:avc animated:NO completion:nil];
         return;
     }
 }
@@ -145,11 +156,13 @@ static int burstRow = 0;
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     return self.sectionFetchResults.count;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     PHFetchResult *fetchResult = self.sectionFetchResults[section];
     return fetchResult.count;
 }

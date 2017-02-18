@@ -10,7 +10,7 @@
 #import "TFSPhotoSourceViewController.h"
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
-#import "TFSDemoLoader.h"
+#import "TFSStateTracker.h"
 
 @interface TFSAppDelegate ()
 
@@ -28,9 +28,6 @@
      [TFSPhotoStore photoStore];
      [TFSUtility utility];
      
-     //Try and create demo here
-     NSLog(@"About to call the demo album creator");
-     [TFSDemoLoader createAlbum];
      return YES;
  }
  
@@ -98,6 +95,15 @@
     else
     {
         NSLog(@"Failed to save utility");
+    }
+    
+    success = [[TFSStateTracker stateTracker] saveState];
+    if (success) {
+        NSLog(@"Saved state");
+    }
+    else
+    {
+        NSLog(@"Failed to save state");
     }
 }
 
