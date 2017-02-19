@@ -97,6 +97,15 @@
     navItem.rightBarButtonItem = timeStampButton;
     navItem.rightBarButtonItem.enabled = NO;
     
+    self.automaticallyAdjustsScrollViewInsets = NO;
+    
+    // Start with nav and toolbar visible
+    self.navigationController.navigationBar.hidden = NO;
+    self.toolBar.hidden = NO;
+    
+    // Still want to reinforce this here for restoration purposes.
+    self.navigationController.delegate = self;
+    
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
         NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
@@ -109,14 +118,6 @@
         [self timeStamp];
     }
     
-    self.automaticallyAdjustsScrollViewInsets = NO;
-    
-    // Start with nav and toolbar visible
-    self.navigationController.navigationBar.hidden = NO;
-    self.toolBar.hidden = NO;
-    
-    // Still want to reinforce this here for restoration purposes.
-    self.navigationController.delegate = self;
 }
 
 - (void)didReceiveMemoryWarning {
@@ -281,12 +282,12 @@
             [self.downloadProgressBar setProgress:progress];
         }
         
-        NSLog(@"downloadProgressAt called");
+        NSLog(@"TFSDisplayViewController downloadProgressAt called");
         
-        if (![TFSStateTracker stateTracker].userNotifiedOfDownload)
+        if ((![TFSStateTracker stateTracker].userNotifiedOfDownload) && (progress > 0.2)) //TODO: Find a better way to avoid simultaneous presentation of UIAlertControllers (HACK)
         {
             UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Required."
-                                                                           message:@"At least one selected image had requires iCloud download.  For faster performance use photos stored on local device."
+                                                                           message:@"At least one selected image requires iCloud download.  For faster performance use photos stored on local device."
                                                                     preferredStyle:UIAlertControllerStyleAlert];
             
             UIAlertAction *defaultAction = [UIAlertAction actionWithTitle:@"OK"
@@ -296,7 +297,6 @@
             [alert addAction:defaultAction];
             
             [self presentViewController:alert animated:YES completion:nil];
-            
             [TFSStateTracker stateTracker].userNotifiedOfDownload = YES;
         }
     });
@@ -306,7 +306,7 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"downloadError called");
+        NSLog(@"TFSDisplayViewController downloadError called");
         
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Error."
@@ -320,7 +320,9 @@
                                                               }];
         
         [alert addAction:defaultAction];
+        
         [self presentViewController:alert animated:YES completion:nil];
+        
     });
 }
 
