@@ -47,7 +47,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // This is the designated initializer
 - (instancetype)init
 {
-    NSLog(@"TFSStampViewController init called");
+    //NSLog(@"TFSStampViewController init called");
     self = [super initWithNibName:@"TFSStampViewController" bundle:nil];
     
     if (self)
@@ -73,7 +73,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)viewDidLoad {
     [super viewDidLoad];
     // Do any additional setup after loading the view from its nib.
-    NSLog(@"TFSStampViewController viewDidLoad called");
+    //NSLog(@"TFSStampViewController viewDidLoad called");
     // Note: The below assignments had to happen in viewDidLoad to work
     self.progressBar.hidden = YES;
     self.stampScrollView.delegate = self;
@@ -103,7 +103,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    NSLog(@"TFSStampViewController viewWillAppear called");
+    //NSLog(@"TFSStampViewController viewWillAppear called");
     
     //set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
@@ -129,7 +129,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     // Determine whether valid images are available or need to be recomputed
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
-        NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
+        //NSLog(@"validDisplayResolutionImage found in TFSStampVC viewWillAppear!");
         [self showImage];
     } else {
         // This branch should never happen
@@ -154,13 +154,13 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
-    NSLog(@"TFSStampViewController viewDidAppear called");
+    //NSLog(@"TFSStampViewController viewDidAppear called");
 }
 
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
-    NSLog(@"TFSStampViewController viewWillDisappear called");
+    //NSLog(@"TFSStampViewController viewWillDisappear called");
     self.stampImageView.image = nil;
 }
 
@@ -171,7 +171,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    //NSLog(@"%s called", __PRETTY_FUNCTION__);
     return UIInterfaceOrientationPortrait;
 }
 
@@ -195,7 +195,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 #pragma mark - Save and Restore TFSUtility Parameters
 - (void)saveUtilityParameters
 {
-    NSLog(@"TFSStampViewController saveUtilityParameters called");
+    //NSLog(@"TFSStampViewController saveUtilityParameters called");
     self.savedStartOpacity = [TFSUtility utility].startOpacity;
     self.savedEndOpacity = [TFSUtility utility].endOpacity;
     self.savedThreshold = [TFSUtility utility].threshold;
@@ -204,23 +204,23 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (BOOL)unchangedUtilityParameters
 {
-    NSLog(@"TFSStampViewController unchangedUtilityParameters called");
+    //NSLog(@"TFSStampViewController unchangedUtilityParameters called");
     if (self.savedStartOpacity == [TFSUtility utility].startOpacity &&
         self.savedEndOpacity == [TFSUtility utility].endOpacity &&
         self.savedThreshold == [TFSUtility utility].threshold &&
         self.savedSelectedImageIndexes == [TFSUtility utility].selectedImageIndexes)
     {
-        NSLog(@"unchangedUtilityParameters is returning YES");
+        //NSLog(@"unchangedUtilityParameters is returning YES");
         return YES;
     }
     
-    NSLog(@"unchangedUtilityParameters is returning NO");
+    //NSLog(@"unchangedUtilityParameters is returning NO");
     return NO;
 }
 
 - (void)restoreUtilityParameters
 {
-    NSLog(@"TFSStampViewController restoreUtilityParameters called");
+    //NSLog(@"TFSStampViewController restoreUtilityParameters called");
     [TFSUtility utility].startOpacity = self.savedStartOpacity;
     [TFSUtility utility].endOpacity = self.savedEndOpacity;
     [TFSUtility utility].threshold = self.savedThreshold;
@@ -249,7 +249,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)timeStamp
 {
-    NSLog(@"TFSStampViewController timeStamp called");
+    //NSLog(@"TFSStampViewController timeStamp called");
     // Clear images
     self.stampImageView.image = nil;
     
@@ -267,7 +267,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)showImage
 {
-    NSLog(@"TFSStampViewController showImage called");
+    //NSLog(@"TFSStampViewController showImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
@@ -284,7 +284,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)showInvertedImage
 {
-    NSLog(@"TFSStampViewController showInvertedImage called");
+    //NSLog(@"TFSStampViewController showInvertedImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImageInverted;
@@ -352,7 +352,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     // This is needed since the message comes from a non-main thread
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.progressBar setProgress:percentComplete];
-        NSLog(@"Percent Complete: %f", percentComplete);
+        //NSLog(@"Percent Complete: %f", percentComplete);
     });
 }
 
@@ -360,18 +360,18 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 //UNUSED
 - (void)displayResolutionImageComplete
 {
-    NSLog(@"TFSStampViewController displayResolutionImageComplete called");
+    //NSLog(@"TFSStampViewController displayResolutionImageComplete called");
 }
 
 //UNUSED
 - (void)fullResolutionImageComplete
 {
-    NSLog(@"TFSStampViewController fullResolutionImageComplete called");
+    //NSLog(@"TFSStampViewController fullResolutionImageComplete called");
 }
 
 - (void)outputResolutionImageComplete
 {
-    NSLog(@"TFSStampViewController outputResolutionImageComplete called");
+    //NSLog(@"TFSStampViewController outputResolutionImageComplete called");
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
         self.doneButton.enabled = YES;
@@ -384,7 +384,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     // Return to main queue  
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+        //NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
                                                                        message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
@@ -415,7 +415,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
             [self.progressBar setProgress:progress];
         }
         
-        NSLog(@"downloadProgressAt called");
+        //NSLog(@"downloadProgressAt called");
         
         if (![TFSStateTracker stateTracker].userNotifiedOfDownload)
         {
@@ -440,7 +440,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"downloadError called");
+        //NSLog(@"downloadError called");
         
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Error."
@@ -461,7 +461,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
-    NSLog(@"TFSStampViewController viewControllerWithRestorationIdentifierPath called");
+    //NSLog(@"TFSStampViewController viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
@@ -470,20 +470,20 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 // Uncomment this method to specify if the specified item should be selected
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"TFSStampVC collectionView:shouldSelectItemAtIndexPath called");
+    //NSLog(@"TFSStampVC collectionView:shouldSelectItemAtIndexPath called");
     return YES;
 }
 
 - (BOOL)collectionView:(UICollectionView *)collectionView shouldDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"TFSStampVC collectionView:shouldDeselectItemAtIndexPath called");
+    //NSLog(@"TFSStampVC collectionView:shouldDeselectItemAtIndexPath called");
     return YES;
 }
 
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"TFSStampVC collectionView:didSelectItemAtIndexPath called");
+    //NSLog(@"TFSStampVC collectionView:didSelectItemAtIndexPath called");
     NSInteger index = indexPath.item;
     [[TFSUtility utility] selectImageIndex:index];
     [self showInvertedImage];
@@ -492,7 +492,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)collectionView:(UICollectionView *)collectionView didDeselectItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSLog(@"TFSStampVC collectionView:didDeselectItemAtIndexPath called");
+    //NSLog(@"TFSStampVC collectionView:didDeselectItemAtIndexPath called");
     NSInteger index = indexPath.item;
     [[TFSUtility utility] deselectImageIndex:index];
     [self showInvertedImage];
@@ -532,19 +532,19 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 #pragma mark - UICollectionViewDataSource
 
 - (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
-    NSLog(@"TFSStampVC numberOfSectionsInCollectionView called");
+    //NSLog(@"TFSStampVC numberOfSectionsInCollectionView called");
     return 1;
 }
 
 
 - (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
-    NSLog(@"TFSStampVC collectionView:numberOfItemsInSection called");
+    //NSLog(@"TFSStampVC collectionView:numberOfItemsInSection called");
     return [TFSUtility utility].imageIndexes.count;
 }
 
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
-    NSLog(@"TFSStampVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
+    //NSLog(@"TFSStampVC collectionView:cellForItemAtIndexPath called - indexPath = %ld", (long)indexPath.item);
     
     if (self.gridThumbnailSize.height == 0 || self.gridThumbnailSize.width == 0)
     {
@@ -578,12 +578,12 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    //NSLog(@"%s called", __PRETTY_FUNCTION__);
     if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
     {
-        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        //NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
         UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
-        NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
+        //NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
         navigationController.delegate = vc;
     }
 }

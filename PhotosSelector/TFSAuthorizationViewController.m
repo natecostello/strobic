@@ -53,14 +53,14 @@
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     [super viewWillAppear:animated];
 }
 
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // Request access
     [PHPhotoLibrary requestAuthorization:^(PHAuthorizationStatus status) {
@@ -87,13 +87,13 @@
 #pragma mark - Notification Handling
 
 - (void)appplicationIsActive:(NSNotification *)notification {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
-    NSLog(@"Application Did Become Active");
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"Application Did Become Active");
 }
 
 - (void)applicationEnteredForeground:(NSNotification *)notification {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
-    NSLog(@"Application Entered Foreground");
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"Application Entered Foreground");
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
     if (status == PHAuthorizationStatusAuthorized)
     {
@@ -111,7 +111,7 @@
 
 #pragma mark - Photo's Authorization
 - (void)requestAuthorizationWithRedirectionToSettings {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
     if (status == PHAuthorizationStatusAuthorized)
     {
@@ -128,7 +128,7 @@
                 NSString *accessDescription = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"NSPhotoLibraryUsageDescription"];
                 UIAlertController * alertController = [UIAlertController alertControllerWithTitle:accessDescription message:@"To grant access: Select 'Change Settings' and set Strobic access to Photos to 'On'" preferredStyle:UIAlertControllerStyleAlert];
                 
-                NSLog(@"SettingsURL: %@", UIApplicationOpenSettingsURLString);
+                //NSLog(@"SettingsURL: %@", UIApplicationOpenSettingsURLString);
                 UIAlertAction *settingsAction = [UIAlertAction actionWithTitle:@"Change Settings" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
                     [[UIApplication sharedApplication] openURL:[NSURL URLWithString:UIApplicationOpenSettingsURLString]];
                 }];
@@ -142,7 +142,7 @@
 
 #pragma mark - Demo Notification
 -(void)notifyUserOfDemoInstallation {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     //install demo album
     [TFSDemoLoader createAlbum];
@@ -152,7 +152,7 @@
     
     UIAlertController * alertController = [UIAlertController alertControllerWithTitle:alertTitle message:alertMessage preferredStyle:UIAlertControllerStyleAlert];
     
-    NSLog(@"SettingsURL: %@", UIApplicationOpenSettingsURLString);
+    //NSLog(@"SettingsURL: %@", UIApplicationOpenSettingsURLString);
     UIAlertAction *dismissAction = [UIAlertAction actionWithTitle:@"Dismiss" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
         //dismiss the authorization view controller
         [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];

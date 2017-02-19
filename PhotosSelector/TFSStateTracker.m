@@ -41,15 +41,15 @@ static int userNotifiedOfDownladIndex = 1;
         
         if (state)
         {
-            NSLog(@"initializing TFSStateTracker from archive");
+            //NSLog(@"initializing TFSStateTracker from archive");
             _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
             _userNotifiedOfDownload = [state[userNotifiedOfDownladIndex] boolValue];
             
-            NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
-            NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+            //NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
+            //NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
             
         } else {
-            NSLog(@"initializing TFSStateTracker fresh");
+            //NSLog(@"initializing TFSStateTracker fresh");
             _demoHasBeenInstalled = NO;
             _userNotifiedOfDownload = NO;
         }
@@ -62,11 +62,11 @@ static int userNotifiedOfDownladIndex = 1;
 
 - (NSArray *)restoreState
 {
-    NSLog(@"TFSStateTracker restoreState called");
+    //NSLog(@"TFSStateTracker restoreState called");
     NSString *path = [self stateTrackerStateArchivePath];
     
     NSArray *state = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
-    NSLog(@"TFSStateTracker restoreState: unarchived state NSArray = %@", state);
+    //NSLog(@"TFSStateTracker restoreState: unarchived state NSArray = %@", state);
     
     // Not sure if this is really necessary.  I think it defaults to nil of it can't pull anything from NSKeyedUnarchiver
     if (!state)
@@ -81,9 +81,9 @@ static int userNotifiedOfDownladIndex = 1;
 
 - (BOOL)saveState
 {
-    NSLog(@"TFSStateTracker saveState called");
-    NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
-    NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+    //NSLog(@"TFSStateTracker saveState called");
+    //NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
+    //NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
     NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload]];
     

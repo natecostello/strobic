@@ -129,7 +129,7 @@
 {
     cv::Mat test;
     
-    NSLog(@"Number of elements in cvMat is: %d", (int)cvMat.elemSize());
+    //NSLog(@"Number of elements in cvMat is: %d", (int)cvMat.elemSize());
     
     CGColorSpaceRef colorSpace;
     if (cvMat.elemSize() == 1) {
@@ -139,7 +139,7 @@
         colorSpace = CGColorSpaceCreateDeviceRGB();
         cv::cvtColor(cvMat, test, CV_RGB2RGBA);
         
-        NSLog(@"Number of elements in cvMat is: %d", (int)cvMat.elemSize());
+        //NSLog(@"Number of elements in cvMat is: %d", (int)cvMat.elemSize());
         
     }
     
@@ -154,7 +154,7 @@
 //    }
     
 //    CGDataProviderRef provider = CGDataProviderCreateWithCFData((__bridge CFDataRef)data);
-//    NSLog(@"Pixel Element Size is : %d", (int)cvMat.elemSize());
+//    //NSLog(@"Pixel Element Size is : %d", (int)cvMat.elemSize());
 //    // Creating CGImage from cv::Mat
 //    CGImageRef imageRef = CGImageCreate(cvMat.cols,                                 //width
 //                                        cvMat.rows,                                 //height
@@ -169,7 +169,7 @@
 //                                        kCGRenderingIntentDefault                   //intent
 //                                        );
     CGDataProviderRef provider = CGDataProviderCreateWithCFData((__bridge CFDataRef)data);
-    NSLog(@"Pixel Element Size is : %d", (int)test.elemSize());
+    //NSLog(@"Pixel Element Size is : %d", (int)test.elemSize());
     // Creating CGImage from cv::Mat
     CGImageRef imageRef = CGImageCreate(test.cols,                                 //width
                                         test.rows,                                 //height

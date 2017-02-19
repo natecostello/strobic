@@ -35,7 +35,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 // This is the designated initializer
 - (instancetype)init
 {
-    NSLog(@"TFSBurstSelectGVC init called");
+    //NSLog(@"TFSBurstSelectGVC init called");
     self = [super initWithNibName:@"TFSBurstSelectGridViewController" bundle:nil];
     
     if (self)
@@ -63,7 +63,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    NSLog(@"TFSBurstSelectGVC viewDidLoad called");
+    //NSLog(@"TFSBurstSelectGVC viewDidLoad called");
     // Uncomment the following line to preserve selection between presentations
     // self.clearsSelectionOnViewWillAppear = NO;
     
@@ -88,8 +88,8 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     self.collectionViewSpacing = 1.0;
     
     CGSize screenSize = [TFSBurstSelectGridViewController screenSizeOrientationIndependent];
-    NSLog(@"screenSize.width = %f", screenSize.width);
-    NSLog(@"screenSize.height = %f", screenSize.height);
+    //NSLog(@"screenSize.width = %f", screenSize.width);
+    //NSLog(@"screenSize.height = %f", screenSize.height);
     
     CGFloat scale = [UIScreen mainScreen].scale;
     CGFloat screenWidth = screenSize.width;
@@ -107,7 +107,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    NSLog(@"TFSBurstSelectGVC viewWillAppear called");
+    //NSLog(@"TFSBurstSelectGVC viewWillAppear called");
     
     // Set the item spacing property
     //self.collectionViewSpacing = 2.0;
@@ -144,10 +144,10 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     {
         if ([self.collectionView numberOfItemsInSection:0] > 0)
         {
-            NSLog(@"Number of items in collectionView = %li", [self.collectionView numberOfItemsInSection:0]);
+            //NSLog(@"Number of items in collectionView = %li", [self.collectionView numberOfItemsInSection:0]);
             NSUInteger lastItemNumber = [self collectionView:self.collectionView numberOfItemsInSection:0] - 1;
             NSIndexPath *lastPath = [NSIndexPath indexPathForItem:lastItemNumber inSection:0];
-            NSLog(@"Path for last item = %@", lastPath);
+            //NSLog(@"Path for last item = %@", lastPath);
             [self.collectionView scrollToItemAtIndexPath:lastPath atScrollPosition:UICollectionViewScrollPositionTop animated:NO];
         }
     }
@@ -155,7 +155,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    NSLog(@"TFSBurstSelectGVC viewDidAppear called");
+    //NSLog(@"TFSBurstSelectGVC viewDidAppear called");
     // Begin caching assets in and around collection view's visible rect.
     //[self updateCachedAssets];
 }
@@ -363,11 +363,11 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 
 #pragma mark - PHPhotoLibraryChangeObserver
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
-    NSLog(@"TFSBurstSelectGVC photoLibraryDidChange called");
+    //NSLog(@"TFSBurstSelectGVC photoLibraryDidChange called");
     // Check if there are changes to the assets we are showing.
     PHFetchResultChangeDetails *collectionChanges = [changeInstance changeDetailsForFetchResult:self.burstFetchResult];
     if (collectionChanges == nil) {
-        NSLog(@"collectionChanges is nil");
+        //NSLog(@"collectionChanges is nil");
         return;
     }
     
@@ -382,7 +382,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
         // Check to see if any fetched assets remain if not, pop back
         if (self.burstFetchResult.count < 1)
         {
-            NSLog(@"User or Application has deleted all of the assets contained in this fetch, and is almost an asshat.  Popping back one view controller");
+            //NSLog(@"User or Application has deleted all of the assets contained in this fetch, and is almost an asshat.  Popping back one view controller");
             [self.navigationController popViewControllerAnimated:NO];
         }
         
@@ -391,7 +391,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
         if (![collectionChanges hasIncrementalChanges] || [collectionChanges hasMoves]) {
             // Reload the collection view if the incremental diffs are not available
             [collectionView reloadData];
-            NSLog(@"collectionChanges is not nil, but not has incremental changes -> reloadData called");
+            //NSLog(@"collectionChanges is not nil, but not has incremental changes -> reloadData called");
             
         } else {
             /*
@@ -402,22 +402,22 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
                 NSIndexSet *removedIndexes = [collectionChanges removedIndexes];
                 if ([removedIndexes count] > 0) {
                     [collectionView deleteItemsAtIndexPaths:[removedIndexes aapl_indexPathsFromIndexesWithSection:0]];
-                    NSLog(@"deleting items");
-                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                    //NSLog(@"deleting items");
+                    //NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
                 NSIndexSet *insertedIndexes = [collectionChanges insertedIndexes];
                 if ([insertedIndexes count] > 0) {
                     [collectionView insertItemsAtIndexPaths:[insertedIndexes aapl_indexPathsFromIndexesWithSection:0]];
-                    NSLog(@"inserting items");
-                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                    //NSLog(@"inserting items");
+                    //NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
                 
                 NSIndexSet *changedIndexes = [collectionChanges changedIndexes];
                 if ([changedIndexes count] > 0) {
                     [collectionView reloadItemsAtIndexPaths:[changedIndexes aapl_indexPathsFromIndexesWithSection:0]];
-                    NSLog(@"reloading items");
-                    NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
+                    //NSLog(@"reloading items");
+                    //NSLog(@"UICollectionViewSelectedIndexPaths %@", [self.collectionView indexPathsForSelectedItems]);
                 }
             } completion:NULL];
         }
@@ -434,10 +434,10 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    //NSLog(@"%s called", __PRETTY_FUNCTION__);
     if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
     {
-        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        //NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
         UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
         navigationController.delegate = vc;
     }
@@ -467,7 +467,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
-    NSLog(@"TFSBurstSelectGVC viewControllerWithRestorationIdentifierPath called");
+    //NSLog(@"TFSBurstSelectGVC viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
@@ -475,7 +475,7 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
 {
     [super encodeRestorableStateWithCoder:coder];
     
-    NSLog(@"TFSBurstSelectGVC encodeRestorableStateWithCoder called");
+    //NSLog(@"TFSBurstSelectGVC encodeRestorableStateWithCoder called");
     
     // encode assetCollection
     NSString *assetCollectionLocalID = [self.burstCollection localIdentifier];
@@ -486,21 +486,21 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     NSValue *contentOffsetValue = [NSValue valueWithCGPoint:contentOffset];
     [coder encodeObject:contentOffsetValue forKey:@"contentOffset"];
     
-    NSLog(@"restorabe state of TFSBurstSelectGVC encoded");
+    //NSLog(@"restorabe state of TFSBurstSelectGVC encoded");
 }
 
 - (void)decodeRestorableStateWithCoder:(NSCoder *)coder
 {
     [super decodeRestorableStateWithCoder:coder];
     
-    NSLog(@"TFSBurstSelectGVC decodeRestorableStateWithCoder called");
+    //NSLog(@"TFSBurstSelectGVC decodeRestorableStateWithCoder called");
     
     // decode assetCollection
     NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
     PHFetchResult *assetCollectionFetchResult = [PHAssetCollection fetchAssetCollectionsWithLocalIdentifiers:@[assetCollectionLocalID] options:nil];
     if (assetCollectionFetchResult.count < 1)
     {
-        NSLog(@"No burstCollection was fetched in decodeRestorable...  We have a problem.");
+        //NSLog(@"No burstCollection was fetched in decodeRestorable...  We have a problem.");
         // Popping to root VC
         dispatch_async(dispatch_get_main_queue(), ^{
             [self.navigationController popToRootViewControllerAnimated:NO];
@@ -515,12 +515,12 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     self.burstFetchResult = [PHAsset fetchAssetsInAssetCollection:self.burstCollection options:fetchOptions];
     
     // decode collectionView content offset
-    NSLog(@"setting CollectionView Content Offset");
+    //NSLog(@"setting CollectionView Content Offset");
     NSValue *contentOffsetValue = [coder decodeObjectForKey:@"contentOffset"];
     CGPoint contentOffset = [contentOffsetValue CGPointValue];
     [self.collectionView setContentOffset:contentOffset animated:NO];
     
-    NSLog(@"restorabe state of TFSBurstSelectGVC decoded");
+    //NSLog(@"restorabe state of TFSBurstSelectGVC decoded");
 }
 
 @end

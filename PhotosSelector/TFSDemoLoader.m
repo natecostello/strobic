@@ -34,11 +34,11 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
     PHFetchOptions *options = [[PHFetchOptions alloc] init];
     options.predicate = [NSPredicate predicateWithFormat:@"(localizedTitle == %@)", demoAlbumTitle];
     PHFetchResult *fetchResult = [PHAssetCollection fetchAssetCollectionsWithType:PHAssetCollectionTypeAlbum subtype:PHAssetCollectionSubtypeAny options:options];
-    NSLog(@"Number of albums with demoAlbumTitle = %lu", (unsigned long)fetchResult.count);
+    //NSLog(@"Number of albums with demoAlbumTitle = %lu", (unsigned long)fetchResult.count);
     
     if (fetchResult.count > 0)
     {
-        NSLog(@"Album with demoAlbumTitle already exists, so skipping creation");
+        //NSLog(@"Album with demoAlbumTitle already exists, so skipping creation");
         
         // Save state that demo has been installed
         [TFSStateTracker stateTracker].demoHasBeenInstalled = YES;
@@ -118,7 +118,7 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
         
     
     } completionHandler:^(BOOL success, NSError *error) {
-        NSLog(@"Finished creating PHAssetCollection (album), maybe = %@", (success ? @"Success" : error));
+        //NSLog(@"Finished creating PHAssetCollection (album), maybe = %@", (success ? @"Success" : error));
         
         // Not sure how this completion handler is useful
         
@@ -142,7 +142,7 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
 //        [demoAlbumChangeRequest addAssets:@[assetplaceholder]];
 //        
 //    } completionHandler:^(BOOL success, NSError *error) {
-//        NSLog(@"Finished adding PHAsset (f15), maybe = %@", (success ? @"Success" : error));
+//        //NSLog(@"Finished adding PHAsset (f15), maybe = %@", (success ? @"Success" : error));
 //    }];
 }
 

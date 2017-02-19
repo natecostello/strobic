@@ -132,7 +132,7 @@
 @synthesize outputResolution = _outputResolution;
 - (void)setOutputResolution:(NSNumber *)outputResolution
 {
-    NSLog(@"TFSUtility setOutputResolution (synthesized setter) called");
+    //NSLog(@"TFSUtility setOutputResolution (synthesized setter) called");
     _outputResolution = outputResolution;
     
     //Side Effects
@@ -152,7 +152,7 @@
 
 - (void)setSelectedImageIndexes:(NSArray *)selectedImageIndexes
 {
-    NSLog(@"TFSUtility setSelectedImageIndexes (synthesized setter) called");
+    //NSLog(@"TFSUtility setSelectedImageIndexes (synthesized setter) called");
     _validDisplayResolutionAverageImage = NO;
     _validFullResolutionAverageImage = NO;
     _validOutputResolutionAverageImage = NO;
@@ -200,19 +200,19 @@
 
 - (void)selectImageIndex:(NSInteger)index
 {
-    NSLog(@"TFSUtility selectImageIndex called");
+    //NSLog(@"TFSUtility selectImageIndex called");
     
     NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
     
     // Test for membership
     if (![self.imageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was not found in imageIndexes");
+        //NSLog(@"Index was not found in imageIndexes");
         return;
     }
     if ([self.selectedImageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was already found in selectedImageIndexes");
+        //NSLog(@"Index was already found in selectedImageIndexes");
         return;
     }
     
@@ -225,19 +225,19 @@
 
 - (void)deselectImageIndex:(NSInteger)index
 {
-    NSLog(@"TFSUtility deselectImageIndex called");
+    //NSLog(@"TFSUtility deselectImageIndex called");
     
     NSNumber *indexNSNum = [NSNumber numberWithInteger:index];
     
     // Test for membership
     if (![self.imageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was not found in imageIndexes");
+        //NSLog(@"Index was not found in imageIndexes");
         return;
     }
     if (![self.selectedImageIndexes containsObject:indexNSNum])
     {
-        NSLog(@"Index was already not found in selectedImageIndexes");
+        //NSLog(@"Index was already not found in selectedImageIndexes");
         return;
     }
     
@@ -289,7 +289,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (instancetype)initPrivate
 {
-    NSLog(@"TFSUtility initPrivate called");
+    //NSLog(@"TFSUtility initPrivate called");
     self = [super init];
     
     if (self)
@@ -299,7 +299,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (archive)
         {
-            NSLog(@"initializing TFSUtility from archive");
+            //NSLog(@"initializing TFSUtility from archive");
             _warpedCornersComplete = archive.warpedCornersComplete;
             _startOpacity = archive.startOpacity;
             _endOpacity = archive.endOpacity;
@@ -346,7 +346,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         }
         else
         {
-            NSLog(@"initializing TFSUtility fresh");
+            //NSLog(@"initializing TFSUtility fresh");
             
             // Set minimum number of photos that can be stamped
             _minimumPhotoNumber = [NSNumber numberWithInt:4];
@@ -499,7 +499,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeScaleFactors
 {
-    NSLog(@"TFSUtility computeScaleFactors called");
+    //NSLog(@"TFSUtility computeScaleFactors called");
     
     @autoreleasepool {
         
@@ -524,7 +524,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
             image = nil;
         } else {
             //Handle fact that this failed
-            NSLog(@"Retrieved key image is nil");
+            //NSLog(@"Retrieved key image is nil");
             return;
         }
     }
@@ -533,7 +533,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)computeWarpedCorners
 {
-    NSLog(@"TFSUtility computeWarpedCorners called");
+    //NSLog(@"TFSUtility computeWarpedCorners called");
     
     @autoreleasepool {
         // Allocate semi-persistant/reused structures
@@ -689,7 +689,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
 
 - (void)averageAllImagesForOutputResolution
 {
-    NSLog(@"TFSUtility averageAllImagesForOutputResolution called");
+    //NSLog(@"TFSUtility averageAllImagesForOutputResolution called");
     
     @autoreleasepool {
         
@@ -1034,7 +1034,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 }
                 
                 // Update opacity
-                NSLog(@"Opacity for this iteration is %f", opacity);
+                //NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 t1 = (double)cv::getTickCount();
@@ -1119,7 +1119,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeScaleFactors];
         if (!self.validScaleFactors)
         {
-            NSLog(@"Something went wrong when computing scale factors");
+            //NSLog(@"Something went wrong when computing scale factors");
             return;
         }
     }
@@ -1132,7 +1132,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         [self computeWarpedCorners];
         if (!self.validWarpedCorners)
         {
-            NSLog(@"Something went wrong when computing warped corners");
+            //NSLog(@"Something went wrong when computing warped corners");
             return;
         }
         
@@ -1146,7 +1146,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         if (!self.validOutputResolutionAverageImage)
         {
-            NSLog(@"Something went wrong when computing average image");
+            //NSLog(@"Something went wrong when computing average image");
             return;
         }
         [self computeMaxDifferenceForOutputResolution];
@@ -1717,7 +1717,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 //std::cout << "Time set opacity into maxDiffFilter: " << t1 << " milliseconds." << '\n';
                 
                 // Update opacity
-                //NSLog(@"Opacity for this iteration is %f", opacity);
+                ////NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 t1 = (double)cv::getTickCount();
@@ -1860,7 +1860,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
                 [maxDiffFilter setValue:[NSNumber numberWithFloat:opacity] forKey:@"inputOpacity"];
                 
                 // Update opacity
-                NSLog(@"Opacity for this iteration is %f", opacity);
+                //NSLog(@"Opacity for this iteration is %f", opacity);
                 opacity += incrementForOpacity;
                 
                 // Feed the output of the diff filter back into the image accumulator
@@ -1890,7 +1890,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // TODO: create inverted displayResolutionImage
         
-        NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
+        //NSLog(@"DisplayScaleFactor = %@", self.displayScaleFactor);
         // TODO: See if this improves VM Memory Usage: (did not)
         //CIContext *altCIContext = [CIContext contextWithOptions:@{}];
         
@@ -1910,7 +1910,7 @@ static float defaultMaxDiffImageProgressWeight = 1.0;
         
         // Check the retain count of cgImage (show 2)
         //CFIndex count = CFGetRetainCount(cgImage);
-        //NSLog(@"retain count on cgImage= %ld", count);
+        ////NSLog(@"retain count on cgImage= %ld", count);
         
         //cgImage = nil; //TODO: See if this works
         //CGImageRelease(cgImage);

@@ -80,7 +80,7 @@ static int burstRow = 0;
     NSArray *smartAlbums = @[bursts, cameraRoll, recentlyAdded, favorites];
     
     // debug
-    NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
+    //NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
     
     PHFetchResult *topLevelUserCollections = [PHCollectionList fetchTopLevelUserCollectionsWithOptions:nil];
     
@@ -115,7 +115,7 @@ static int burstRow = 0;
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // Prior to calling super (which will start calling tableview methods
     // it needs to check for accesss and either request it or load the model
@@ -156,13 +156,13 @@ static int burstRow = 0;
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     return self.sectionFetchResults.count;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+    //NSLog(@"%s", __PRETTY_FUNCTION__);
     PHFetchResult *fetchResult = self.sectionFetchResults[section];
     return fetchResult.count;
 }
@@ -180,12 +180,12 @@ static int burstRow = 0;
         NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
         PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
         collection = [smartAlbumFetchResult firstObject];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+        //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
         
     } else {
         PHFetchResult *userAlbumFetchResult = self.sectionFetchResults[indexPath.section];
         collection = userAlbumFetchResult[indexPath.row];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+        //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
     }
     cell.textLabel.text = collection.localizedTitle;
     cell.textLabel.textAlignment = NSTextAlignmentCenter;
@@ -310,7 +310,7 @@ static int burstRow = 0;
 #pragma mark - PHPhotoLibraryChangeObserver
 
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
-    NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
+    //NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
      main queue before acting on the change as we'll be updating the UI.
@@ -359,10 +359,10 @@ static int burstRow = 0;
 
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+    //NSLog(@"%s called", __PRETTY_FUNCTION__);
     if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
     {
-        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+        //NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
         UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
         navigationController.delegate = vc;
     }
