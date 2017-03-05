@@ -53,18 +53,24 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
         PHObjectPlaceholder *demoAlbumRequestPlaceholder = [demoAlbumRequest placeholderForCreatedAssetCollection];
         demoAlbumLocalID = demoAlbumRequestPlaceholder.localIdentifier;
         
-        //TODO: Swap these for the real photos
-        UIImage *demoImage00 = [UIImage imageNamed:@"IMG_6884.jpg"];
-        UIImage *demoImage01 = [UIImage imageNamed:@"IMG_6886.jpg"];
-        UIImage *demoImage02 = [UIImage imageNamed:@"IMG_6888.jpg"];
-        UIImage *demoImage03 = [UIImage imageNamed:@"IMG_6890.jpg"];
-        UIImage *demoImage04 = [UIImage imageNamed:@"IMG_6892.jpg"];
-        UIImage *demoImage05 = [UIImage imageNamed:@"IMG_6894.jpg"];
-        UIImage *demoImage06 = [UIImage imageNamed:@"IMG_6896.jpg"];
-        UIImage *demoImage07 = [UIImage imageNamed:@"IMG_6898.jpg"];
-        UIImage *demoImage08 = [UIImage imageNamed:@"IMG_6900.jpg"];
-        UIImage *demoImage09 = [UIImage imageNamed:@"IMG_6902.jpg"];
-        UIImage *demoImage10 = [UIImage imageNamed:@"IMG_6904.jpg"];
+        UIImage *demoImage00 = [UIImage imageNamed:@"IMG_6956.jpg"];
+        UIImage *demoImage01 = [UIImage imageNamed:@"IMG_6957.jpg"];
+        UIImage *demoImage02 = [UIImage imageNamed:@"IMG_6958.jpg"];
+        UIImage *demoImage03 = [UIImage imageNamed:@"IMG_6959.jpg"];
+        UIImage *demoImage04 = [UIImage imageNamed:@"IMG_6960.jpg"];
+        UIImage *demoImage05 = [UIImage imageNamed:@"IMG_6961.jpg"];
+        UIImage *demoImage06 = [UIImage imageNamed:@"IMG_6962.jpg"];
+        UIImage *demoImage07 = [UIImage imageNamed:@"IMG_6963.jpg"];
+        UIImage *demoImage08 = [UIImage imageNamed:@"IMG_6964.jpg"];
+        UIImage *demoImage09 = [UIImage imageNamed:@"IMG_6965.jpg"];
+        UIImage *demoImage10 = [UIImage imageNamed:@"IMG_6966.jpg"];
+        UIImage *demoImage11 = [UIImage imageNamed:@"IMG_6967.jpg"];
+        UIImage *demoImage12 = [UIImage imageNamed:@"IMG_6968.jpg"];
+        UIImage *demoImage13 = [UIImage imageNamed:@"IMG_6969.jpg"];
+        UIImage *demoImage14 = [UIImage imageNamed:@"IMG_6970.jpg"];
+        UIImage *demoImage15 = [UIImage imageNamed:@"IMG_6971.jpg"];
+        UIImage *demoImage16 = [UIImage imageNamed:@"IMG_6972.jpg"];
+        UIImage *demoImage17 = [UIImage imageNamed:@"IMG_6973.jpg"];
         
         
         PHAssetChangeRequest *assetRequest00 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage00];
@@ -78,18 +84,32 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
         PHAssetChangeRequest *assetRequest08 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage08];
         PHAssetChangeRequest *assetRequest09 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage09];
         PHAssetChangeRequest *assetRequest10 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage10];
+        PHAssetChangeRequest *assetRequest11 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage11];
+        PHAssetChangeRequest *assetRequest12 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage12];
+        PHAssetChangeRequest *assetRequest13 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage13];
+        PHAssetChangeRequest *assetRequest14 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage14];
+        PHAssetChangeRequest *assetRequest15 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage15];
+        PHAssetChangeRequest *assetRequest16 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage16];
+        PHAssetChangeRequest *assetRequest17 = [PHAssetChangeRequest creationRequestForAssetFromImage:demoImage17];
         
-        assetRequest00.creationDate = [NSDate dateWithTimeIntervalSinceNow:-10];
-        assetRequest01.creationDate = [NSDate dateWithTimeIntervalSinceNow:-9];
-        assetRequest02.creationDate = [NSDate dateWithTimeIntervalSinceNow:-8];
-        assetRequest03.creationDate = [NSDate dateWithTimeIntervalSinceNow:-7];
-        assetRequest04.creationDate = [NSDate dateWithTimeIntervalSinceNow:-6];
-        assetRequest05.creationDate = [NSDate dateWithTimeIntervalSinceNow:-5];
-        assetRequest06.creationDate = [NSDate dateWithTimeIntervalSinceNow:-4];
-        assetRequest07.creationDate = [NSDate dateWithTimeIntervalSinceNow:-3];
-        assetRequest08.creationDate = [NSDate dateWithTimeIntervalSinceNow:-2];
-        assetRequest09.creationDate = [NSDate dateWithTimeIntervalSinceNow:-1];
-        assetRequest10.creationDate = [NSDate dateWithTimeIntervalSinceNow:0];
+        assetRequest00.creationDate = [NSDate dateWithTimeIntervalSinceNow:-18];
+        assetRequest01.creationDate = [NSDate dateWithTimeIntervalSinceNow:-17];
+        assetRequest02.creationDate = [NSDate dateWithTimeIntervalSinceNow:-16];
+        assetRequest03.creationDate = [NSDate dateWithTimeIntervalSinceNow:-15];
+        assetRequest04.creationDate = [NSDate dateWithTimeIntervalSinceNow:-14];
+        assetRequest05.creationDate = [NSDate dateWithTimeIntervalSinceNow:-13];
+        assetRequest06.creationDate = [NSDate dateWithTimeIntervalSinceNow:-12];
+        assetRequest07.creationDate = [NSDate dateWithTimeIntervalSinceNow:-11];
+        assetRequest08.creationDate = [NSDate dateWithTimeIntervalSinceNow:-10];
+        assetRequest09.creationDate = [NSDate dateWithTimeIntervalSinceNow:-9];
+        assetRequest10.creationDate = [NSDate dateWithTimeIntervalSinceNow:-8];
+        assetRequest11.creationDate = [NSDate dateWithTimeIntervalSinceNow:-7];
+        assetRequest12.creationDate = [NSDate dateWithTimeIntervalSinceNow:-6];
+        assetRequest13.creationDate = [NSDate dateWithTimeIntervalSinceNow:-5];
+        assetRequest14.creationDate = [NSDate dateWithTimeIntervalSinceNow:-4];
+        assetRequest15.creationDate = [NSDate dateWithTimeIntervalSinceNow:-3];
+        assetRequest16.creationDate = [NSDate dateWithTimeIntervalSinceNow:-2];
+        assetRequest17.creationDate = [NSDate dateWithTimeIntervalSinceNow:-1];
         
         
         PHObjectPlaceholder *assetplaceholder00 = [assetRequest00 placeholderForCreatedAsset];
@@ -103,6 +123,13 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
         PHObjectPlaceholder *assetplaceholder08 = [assetRequest08 placeholderForCreatedAsset];
         PHObjectPlaceholder *assetplaceholder09 = [assetRequest09 placeholderForCreatedAsset];
         PHObjectPlaceholder *assetplaceholder10 = [assetRequest10 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder11 = [assetRequest11 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder12 = [assetRequest12 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder13 = [assetRequest13 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder14 = [assetRequest14 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder15 = [assetRequest15 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder16 = [assetRequest16 placeholderForCreatedAsset];
+        PHObjectPlaceholder *assetplaceholder17 = [assetRequest17 placeholderForCreatedAsset];
         
         [demoAlbumRequest addAssets:@[assetplaceholder00,
                                       assetplaceholder01,
@@ -114,7 +141,14 @@ static NSString *demoAlbumTitle = @"Strobic Demo Album";
                                       assetplaceholder07,
                                       assetplaceholder08,
                                       assetplaceholder09,
-                                      assetplaceholder10]];
+                                      assetplaceholder10,
+                                      assetplaceholder11,
+                                      assetplaceholder12,
+                                      assetplaceholder13,
+                                      assetplaceholder14,
+                                      assetplaceholder15,
+                                      assetplaceholder16,
+                                      assetplaceholder17]];
         
     
     } completionHandler:^(BOOL success, NSError *error) {
