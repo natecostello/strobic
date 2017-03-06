@@ -127,6 +127,35 @@ static int burstRow = 0;
     [super viewWillAppear:animated];
     self.navigationController.delegate = self;
     self.title = @"Strobic";
+    
+    //Different then all the other views?
+    [self.navigationController setToolbarHidden:NO animated:NO];
+    
+    //Set up tool bar
+    //CGFloat toolbarHeight = 44;
+    
+    //UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.bounds.size.width, toolbarHeight)];
+    //toolbar.tintColor = self.navigationController.navigationBar.tintColor;
+    //toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    //[self.view addSubview:toolbar];
+    
+    //Set collection view to account for tool bar
+    //self.tableView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
+    
+    // instantiate spacer and button
+    UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
+    //toolbar.items = @[flexSpacer, emailButton];
+    //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
+    //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    
+}
+    
+- (void)emailDeveloper
+{
+        
 }
 
 - (void)viewDidAppear:(BOOL)animated

@@ -122,15 +122,32 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     //self.assetGridThumbnailSize = CGSizeMake(cellWidth * scale, cellWidth * scale);
     
     //Set up tool bar
-    CGFloat toolbarHeight = 44;
+    [self.navigationController setToolbarHidden:NO animated:NO]; //Hide the navigation controller toolbar
     
-    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.bounds.size.width, toolbarHeight)];
-    toolbar.tintColor = self.navigationController.navigationBar.tintColor;
-    toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
-    [self.view addSubview:toolbar];
+    //CGFloat toolbarHeight = 44;
+    
+    
+    //UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.bounds.size.width, toolbarHeight)];
+    //toolbar.tintColor = self.navigationController.navigationBar.tintColor;
+    //toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    
+    // instantiate spacer and button
+    UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
+    
+    [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    
+    //toolbar.items = @[flexSpacer, emailButton, flexSpacer];
+    //NSLog(@"Toolbar width = %f", toolbar.frame.size.width);
+    //NSLog(@"flexSpacer width = %f", flexSpacer.width);
+    
+    //[self.view addSubview:toolbar];
+    //NSLog(@"Subviews = %@", self.view.subviews);
     
     //Set collection view to account for tool bar
-    self.collectionView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
+    //self.collectionView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
+    
     
     // Set title
     self.title = self.burstCollection.localizedTitle;

@@ -99,9 +99,17 @@
     
     self.automaticallyAdjustsScrollViewInsets = NO;
     
+    // Set up lower toolbar
+    [self.navigationController setToolbarHidden:NO animated:NO]; //Hide the navigation controller toolbar
+    UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
+    [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    
+    
     // Start with nav and toolbar visible
     self.navigationController.navigationBar.hidden = NO;
-    self.toolBar.hidden = NO;
+    self.toolBar.hidden = YES; //always keep this hidden because we don't use it. TODO: Delete the whole thing
     
     // Still want to reinforce this here for restoration purposes.
     self.navigationController.delegate = self;
@@ -338,7 +346,8 @@
 {
     NSLog(@"Tap Registered");
     self.navigationController.navigationBar.hidden = !self.navigationController.navigationBar.hidden;
-    self.toolBar.hidden = !self.toolBar.hidden;
+    self.navigationController.toolbar.hidden = !self.navigationController.toolbar.hidden;
+    //self.toolBar.hidden = !self.toolBar.hidden;
 }
 
 #pragma mark - UINavigationControllerDelegate

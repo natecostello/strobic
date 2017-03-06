@@ -142,21 +142,28 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"Number of selected items is %ld", (unsigned long)self.selectedPHAssets.count);
     
     //Set up tool bar
-    CGFloat toolbarHeight = 44;
-    UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.bounds.size.width, toolbarHeight)];
-    toolbar.tintColor = self.navigationController.navigationBar.tintColor;
-    toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
-    [self.view addSubview:toolbar];
+    [self.navigationController setToolbarHidden:NO animated:NO]; //Don't Hide the navigation controller toolbar
+    
+    //CGFloat toolbarHeight = 44;
+    //UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height-toolbarHeight, self.view.frame.size.width, toolbarHeight)];
+    //toolbar.tintColor = self.navigationController.navigationBar.tintColor;
+    //toolbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    //[self.view addSubview:toolbar];
     
     //Set collectionview to account for tool bar
-    self.collectionView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
+    //self.collectionView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
     
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
     [timeStampButton addTarget:self action:@selector(pushDisplayViewController) forControlEvents:UIControlEventTouchUpInside];
     UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
-    toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer];
+    [timeStampButton setTintColor:[self.navigationController.navigationBar tintColor]];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
+    //toolbar.items = @[flexSpacer, emailButton];
+    [self setToolbarItems:@[flexSpacer, timeStampBarButton, flexSpacer, emailButton] animated:NO];
+    //toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer, emailButton];
     
     //Set title
     self.title = self.assetCollection.localizedTitle;
