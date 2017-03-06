@@ -334,6 +334,13 @@
     });
 }
 
+#pragma mark - email
+    
+- (void)emailDeveloper
+{
+        
+}
+
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {

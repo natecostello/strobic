@@ -481,6 +481,13 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     return self.collectionViewSpacing;
 }
 
+#pragma mark - email
+    
+- (void)emailDeveloper
+{
+        
+}
+    
 #pragma mark - UIViewControllerRestoration methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {

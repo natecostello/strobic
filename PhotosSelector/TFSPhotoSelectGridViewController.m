@@ -718,6 +718,13 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return self.collectionViewSpacing;
 }
 
+#pragma mark - email
+    
+- (void)emailDeveloper
+{
+        
+}
+
 #pragma mark - UIViewControllerRestoration
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
