@@ -145,7 +145,6 @@ static int burstRow = 0;
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
-    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
     //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];

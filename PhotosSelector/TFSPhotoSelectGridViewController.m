@@ -158,12 +158,8 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
     [timeStampButton addTarget:self action:@selector(pushDisplayViewController) forControlEvents:UIControlEventTouchUpInside];
     UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
-    [timeStampButton setTintColor:[self.navigationController.navigationBar tintColor]];
     UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
-    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
-    //toolbar.items = @[flexSpacer, emailButton];
     [self setToolbarItems:@[flexSpacer, timeStampBarButton, flexSpacer, emailButton] animated:NO];
-    //toolbar.items = @[flexSpacer, timeStampBarButton, flexSpacer, emailButton];
     
     //Set title
     self.title = self.assetCollection.localizedTitle;

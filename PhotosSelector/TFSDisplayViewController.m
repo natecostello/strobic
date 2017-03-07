@@ -18,8 +18,8 @@
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
 @property (weak, nonatomic) IBOutlet UIImageView *stampImageView;
 @property (weak, nonatomic) IBOutlet UIScrollView *stampScrollView;
-@property (weak, nonatomic) IBOutlet UIToolbar *toolBar;
-@property (weak, nonatomic) IBOutlet UIBarButtonItem *actionButton;
+@property (nonatomic) UIBarButtonItem *actionButton;
+@property (nonatomic) UIBarButtonItem *emailButton;
 @property Boolean userNotifiedOfDownload;
 
 @property (nonatomic) CIContext *ciContext;
@@ -100,16 +100,15 @@
     self.automaticallyAdjustsScrollViewInsets = NO;
     
     // Set up lower toolbar
-    [self.navigationController setToolbarHidden:NO animated:NO]; //Hide the navigation controller toolbar
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
-    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
-    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
-    [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    self.emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
+    self.actionButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAction target:self action:@selector(actionButtonPress:)];
+    [self setToolbarItems:@[self.actionButton, flexSpacer, self.emailButton] animated:NO];
     
     
     // Start with nav and toolbar visible
     self.navigationController.navigationBar.hidden = NO;
-    self.toolBar.hidden = YES; //always keep this hidden because we don't use it. TODO: Delete the whole thing
+    [self.navigationController setToolbarHidden:NO animated:NO]; //UnHide the navigation controller toolbar
     
     // Still want to reinforce this here for restoration purposes.
     self.navigationController.delegate = self;
@@ -119,10 +118,13 @@
         NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
         [self showImage];
         self.actionButton.enabled = YES;
+        self.emailButton.enabled = YES;
         self.navigationItem.rightBarButtonItem.enabled = YES;
     } else {
         NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
-        
+        self.actionButton.enabled = NO;
+        self.emailButton.enabled = NO;
+        self.navigationItem.rightBarButtonItem.enabled = NO;
         [self timeStamp];
     }
     
@@ -214,6 +216,10 @@
     }
 }
 
+- (IBAction)emailDeveloper:(id)sender
+{
+    
+}
 - (void)pushStampViewController
 {
     NSLog(@"TFSDisplayViewController pushStampViewController called");
@@ -336,10 +342,7 @@
 
 #pragma mark - email
     
-- (void)emailDeveloper
-{
-        
-}
+
 
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder

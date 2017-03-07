@@ -134,7 +134,6 @@ static NSString * const restorationIdentifierString = @"BurstSelectCollectionVie
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
-    [emailButton setTintColor:[self.navigationController.navigationBar tintColor]];
     
     [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
     

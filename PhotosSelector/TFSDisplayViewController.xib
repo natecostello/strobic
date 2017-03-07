@@ -10,12 +10,10 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="TFSDisplayViewController">
             <connections>
-                <outlet property="actionButton" destination="bxN-yK-J7h" id="004-zJ-Kqs"/>
                 <outlet property="downloadProgressBar" destination="1Gx-f0-cmE" id="xYb-Br-6Wg"/>
                 <outlet property="progressBar" destination="YqP-UJ-RHQ" id="ZE7-1C-Hf3"/>
                 <outlet property="stampImageView" destination="Pat-4e-5Pt" id="pYx-58-3ue"/>
                 <outlet property="stampScrollView" destination="5XC-HB-naj" id="yh0-SX-aww"/>
-                <outlet property="toolBar" destination="TYu-YP-ixp" id="RKA-Ru-v9k"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
         </placeholder>
@@ -28,7 +26,7 @@
                     <rect key="frame" x="0.0" y="0.0" width="320" height="524"/>
                     <subviews>
                         <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="1Gx-f0-cmE">
-                            <rect key="frame" x="85" y="238.5" width="150" height="2"/>
+                            <rect key="frame" x="85" y="239" width="150" height="2"/>
                             <color key="tintColor" red="1" green="0.0" blue="0.029831843470767616" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                             <constraints>
                                 <constraint firstAttribute="height" constant="2" id="Nbi-ld-l1d"/>
@@ -36,7 +34,7 @@
                             </constraints>
                         </progressView>
                         <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="YqP-UJ-RHQ">
-                            <rect key="frame" x="84.5" y="260.5" width="150" height="2"/>
+                            <rect key="frame" x="85" y="261" width="150" height="2"/>
                             <color key="tintColor" cocoaTouchSystemColor="darkTextColor"/>
                             <constraints>
                                 <constraint firstAttribute="width" constant="150" id="Kb1-fu-yGI"/>
@@ -68,34 +66,18 @@
                         <constraint firstItem="Pat-4e-5Pt" firstAttribute="centerY" secondItem="5XC-HB-naj" secondAttribute="centerY" id="nRE-Kt-LpC"/>
                     </constraints>
                 </scrollView>
-                <toolbar opaque="NO" clearsContextBeforeDrawing="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="TYu-YP-ixp">
-                    <rect key="frame" x="0.0" y="524" width="320" height="44"/>
-                    <constraints>
-                        <constraint firstAttribute="height" constant="44" id="sll-Ey-UUS"/>
-                    </constraints>
-                    <items>
-                        <barButtonItem systemItem="action" id="bxN-yK-J7h">
-                            <connections>
-                                <action selector="actionButtonPress:" destination="-1" id="e2I-sQ-9Pi"/>
-                            </connections>
-                        </barButtonItem>
-                    </items>
-                </toolbar>
             </subviews>
             <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
             <color key="tintColor" cocoaTouchSystemColor="darkTextColor"/>
             <constraints>
-                <constraint firstItem="TYu-YP-ixp" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="1KP-aO-6b6"/>
-                <constraint firstItem="TYu-YP-ixp" firstAttribute="top" secondItem="3ZD-x6-cFr" secondAttribute="bottom" id="2w4-Hu-G2z"/>
                 <constraint firstItem="5XC-HB-naj" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="50G-FN-YFr"/>
                 <constraint firstAttribute="bottom" secondItem="5XC-HB-naj" secondAttribute="bottom" id="B40-QB-T2H"/>
-                <constraint firstAttribute="trailing" secondItem="TYu-YP-ixp" secondAttribute="trailing" id="BCN-hw-uBS"/>
                 <constraint firstAttribute="trailing" secondItem="5XC-HB-naj" secondAttribute="trailing" id="INW-Es-kR7"/>
                 <constraint firstItem="3ZD-x6-cFr" firstAttribute="leading" secondItem="i5M-Pr-FkT" secondAttribute="leading" id="Kg5-zo-Etb"/>
                 <constraint firstItem="5XC-HB-naj" firstAttribute="top" secondItem="i5M-Pr-FkT" secondAttribute="top" id="P2b-7S-5Ri"/>
                 <constraint firstAttribute="trailing" secondItem="3ZD-x6-cFr" secondAttribute="trailing" id="Ure-7K-9XB"/>
+                <constraint firstAttribute="bottom" secondItem="3ZD-x6-cFr" secondAttribute="bottom" constant="44" id="i7S-nA-1rr"/>
                 <constraint firstItem="3ZD-x6-cFr" firstAttribute="top" secondItem="i5M-Pr-FkT" secondAttribute="top" id="i7U-gy-ATR"/>
-                <constraint firstAttribute="bottom" secondItem="TYu-YP-ixp" secondAttribute="bottom" id="y2R-jI-VcJ"/>
             </constraints>
         </view>
     </objects>

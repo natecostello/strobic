@@ -47,6 +47,7 @@
         
         // Set the tint color of the navigation bar
         navController.navigationBar.tintColor = [UIColor darkTextColor];
+        navController.toolbar.tintColor = [UIColor darkTextColor];
         
         //Persistance: Give the navigation controller a restoration identifier
         navController.restorationIdentifier = NSStringFromClass([navController class]);
@@ -142,6 +143,7 @@
     // Create a new navigation controller
     UINavigationController *vc = [[UINavigationController alloc] init];
     vc.navigationBar.tintColor = [UIColor darkTextColor];
+    vc.toolbar.tintColor = [UIColor darkTextColor];
     // The last object in the path array is the restoration itentifier
     // for this view controller
     vc.restorationIdentifier = [identifierComponents lastObject];
