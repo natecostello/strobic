@@ -15,8 +15,9 @@
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
 #import "TFSTimeStampBarButton.h"
+#import <MessageUI/MessageUI.h>
 
-@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout>
+@interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout, MFMailComposeViewControllerDelegate>
 
 @property (nonatomic, strong) PHCachingImageManager *imageManager;
 @property CGRect previousPreheatRect;
@@ -158,7 +159,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
     [timeStampButton addTarget:self action:@selector(pushDisplayViewController) forControlEvents:UIControlEventTouchUpInside];
     UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
-    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
     [self setToolbarItems:@[flexSpacer, timeStampBarButton, flexSpacer, emailButton] animated:NO];
     
     //Set title
@@ -716,9 +717,57 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 #pragma mark - email
     
-- (void)emailDeveloper
+//TODO: Single this up in a single utility class
+- (IBAction)emailDeveloper:(id)sender
 {
-        
+    // Email Subject
+    NSString *emailTitle = @"Strobic Feedback";
+    // Email Content
+    NSString *osVersion = [UIDevice currentDevice].systemVersion;
+    NSString *deviceType = [[UIDevice currentDevice] model];
+    
+    NSString *messageBody = [NSString stringWithFormat:@"Running %@ on a %@.\n\n  [please attach any relevent photos]", osVersion, deviceType];
+    // To address
+    NSArray *toRecipents = [NSArray arrayWithObject:@"EMAIL_REMOVED"];
+    
+    MFMailComposeViewController *mc = [[MFMailComposeViewController alloc] init];
+    mc.mailComposeDelegate = self;
+    [mc setSubject:emailTitle];
+    [mc setMessageBody:messageBody isHTML:NO];
+    [mc setToRecipients:toRecipents];
+    
+    if (![MFMailComposeViewController canSendMail]) {
+        NSLog(@"Mail services are not available.");
+        return;
+    }
+    // Present mail view controller on screen
+    [self presentViewController:mc animated:YES completion:NULL];
+}
+
+#pragma mark - MFMailComposeViewControllerDelegate
+
+- (void) mailComposeController:(MFMailComposeViewController *)controller didFinishWithResult:(MFMailComposeResult)result error:(NSError *)error
+{
+    switch (result)
+    {
+        case MFMailComposeResultCancelled:
+            NSLog(@"Mail cancelled");
+            break;
+        case MFMailComposeResultSaved:
+            NSLog(@"Mail saved");
+            break;
+        case MFMailComposeResultSent:
+            NSLog(@"Mail sent");
+            break;
+        case MFMailComposeResultFailed:
+            NSLog(@"Mail sent failure: %@", [error localizedDescription]);
+            break;
+        default:
+            break;
+    }
+    
+    // Close the Mail Interface
+    [self dismissViewControllerAnimated:YES completion:NULL];
 }
 
 #pragma mark - UIViewControllerRestoration

@@ -14,10 +14,11 @@
 #import "TFSBurstSelectGridViewController.h"
 #import "TFSPhotoSelectGridViewController.h"
 #import "TFSAuthorizationViewController.h"
+#import <MessageUI/MessageUI.h>
 
 @import Photos;
 
-@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver>
+@interface TFSPhotoSourceViewController () <PHPhotoLibraryChangeObserver, MFMailComposeViewControllerDelegate>
 
 //@property (nonatomic, strong) PHFetchResult *burstsFetch;
 //@property (nonatomic, strong) PHFetchResult *cameraRollFetch;
@@ -144,7 +145,7 @@ static int burstRow = 0;
     
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
-    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper)];
+    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
     //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];
@@ -399,6 +400,61 @@ static int burstRow = 0;
 - (UIInterfaceOrientation)navigationControllerPreferredInterfaceOrientationForPresentation:(UINavigationController *)navigationController
 {
     return [self preferredInterfaceOrientationForPresentation];
+}
+
+#pragma mark - email
+
+//TODO: Single this up in a single utility class
+- (IBAction)emailDeveloper:(id)sender
+{
+    // Email Subject
+    NSString *emailTitle = @"Strobic Feedback";
+    // Email Content
+    NSString *osVersion = [UIDevice currentDevice].systemVersion;
+    NSString *deviceType = [[UIDevice currentDevice] model];
+    
+    NSString *messageBody = [NSString stringWithFormat:@"Running %@ on a %@.\n\n  [please attach any relevent photos]", osVersion, deviceType];
+    // To address
+    NSArray *toRecipents = [NSArray arrayWithObject:@"EMAIL_REMOVED"];
+    
+    MFMailComposeViewController *mc = [[MFMailComposeViewController alloc] init];
+    mc.mailComposeDelegate = self;
+    [mc setSubject:emailTitle];
+    [mc setMessageBody:messageBody isHTML:NO];
+    [mc setToRecipients:toRecipents];
+    
+    if (![MFMailComposeViewController canSendMail]) {
+        NSLog(@"Mail services are not available.");
+        return;
+    }
+    // Present mail view controller on screen
+    [self presentViewController:mc animated:YES completion:NULL];
+}
+
+#pragma mark - MFMailComposeViewControllerDelegate
+
+- (void) mailComposeController:(MFMailComposeViewController *)controller didFinishWithResult:(MFMailComposeResult)result error:(NSError *)error
+{
+    switch (result)
+    {
+        case MFMailComposeResultCancelled:
+            NSLog(@"Mail cancelled");
+            break;
+        case MFMailComposeResultSaved:
+            NSLog(@"Mail saved");
+            break;
+        case MFMailComposeResultSent:
+            NSLog(@"Mail sent");
+            break;
+        case MFMailComposeResultFailed:
+            NSLog(@"Mail sent failure: %@", [error localizedDescription]);
+            break;
+        default:
+            break;
+    }
+    
+    // Close the Mail Interface
+    [self dismissViewControllerAnimated:YES completion:NULL];
 }
 
 #pragma mark - ViewControllerRestoration methods

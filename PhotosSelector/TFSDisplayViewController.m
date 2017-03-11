@@ -11,8 +11,10 @@
 #import "TFSUtilityProgressUser.h"
 #import "TFSStampViewController.h"
 #import "TFSStateTracker.h"
+#import <MessageUI/MessageUI.h>
 
-@interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate>
+
+@interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate, MFMailComposeViewControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet UIProgressView *downloadProgressBar;
 @property (weak, nonatomic) IBOutlet UIProgressView *progressBar;
@@ -216,10 +218,33 @@
     }
 }
 
+//TODO: Single this up in a single utility class
 - (IBAction)emailDeveloper:(id)sender
 {
+    // Email Subject
+    NSString *emailTitle = @"Strobic Feedback";
+    // Email Content
+    NSString *osVersion = [UIDevice currentDevice].systemVersion;
+    NSString *deviceType = [[UIDevice currentDevice] model];
     
+    NSString *messageBody = [NSString stringWithFormat:@"Running %@ on a %@.\n\n  [please attach any relevent photos]", osVersion, deviceType];
+    // To address
+    NSArray *toRecipents = [NSArray arrayWithObject:@"EMAIL_REMOVED"];
+    
+    MFMailComposeViewController *mc = [[MFMailComposeViewController alloc] init];
+    mc.mailComposeDelegate = self;
+    [mc setSubject:emailTitle];
+    [mc setMessageBody:messageBody isHTML:NO];
+    [mc setToRecipients:toRecipents];
+    
+    if (![MFMailComposeViewController canSendMail]) {
+        NSLog(@"Mail services are not available.");
+        return;
+    }
+    // Present mail view controller on screen
+    [self presentViewController:mc animated:YES completion:NULL];
 }
+
 - (void)pushStampViewController
 {
     NSLog(@"TFSDisplayViewController pushStampViewController called");
@@ -340,8 +365,32 @@
     });
 }
 
-#pragma mark - email
+#pragma mark - MFMailComposeViewControllerDelegate
+
+- (void) mailComposeController:(MFMailComposeViewController *)controller didFinishWithResult:(MFMailComposeResult)result error:(NSError *)error
+{
+    switch (result)
+    {
+        case MFMailComposeResultCancelled:
+            NSLog(@"Mail cancelled");
+            break;
+        case MFMailComposeResultSaved:
+            NSLog(@"Mail saved");
+            break;
+        case MFMailComposeResultSent:
+            NSLog(@"Mail sent");
+            break;
+        case MFMailComposeResultFailed:
+            NSLog(@"Mail sent failure: %@", [error localizedDescription]);
+            break;
+        default:
+            break;
+    }
     
+    // Close the Mail Interface
+    [self dismissViewControllerAnimated:YES completion:NULL];
+}
+
 
 
 #pragma mark - UIViewControllerRestoration protocol methods
