@@ -15,6 +15,7 @@
 #import "TFSPhotoSelectGridViewController.h"
 #import "TFSAuthorizationViewController.h"
 #import <MessageUI/MessageUI.h>
+#import "TFSDemoLoader.h"
 
 @import Photos;
 
@@ -146,16 +147,12 @@ static int burstRow = 0;
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
+    UIBarButtonItem *tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
     //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];
-    [self setToolbarItems:@[flexSpacer, emailButton] animated:NO];
+    [self setToolbarItems:@[tutorialButton, flexSpacer, emailButton] animated:NO];
     
-}
-    
-- (void)emailDeveloper
-{
-        
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -429,6 +426,28 @@ static int burstRow = 0;
     }
     // Present mail view controller on screen
     [self presentViewController:mc animated:YES completion:NULL];
+}
+
+#pragma mark - TutorialRelated Items
+
+- (IBAction)launchTutorial:(id)sender
+{
+    NSLog(@"%s", __PRETTY_FUNCTION__);
+    PHAssetCollection *demoAssetCollection = [TFSDemoLoader getDemoCollection];
+    NSLog(@"demoAssetColletion = %@", demoAssetCollection);
+    NSLog(@"demoAssetCollection size = %@", demoAssetCollection);
+    
+    PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+    fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+    NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
+    fetchOptions.predicate = excludeBurstPredicate;
+    
+    PHFetchResult *demoAssetCollectionAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:demoAssetCollection options:fetchOptions];
+    
+    TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+    photoSelectGVC.assetsFetchResults = demoAssetCollectionAssetFetchResult;
+    photoSelectGVC.assetCollection = demoAssetCollection;
+    [self.navigationController pushViewController:photoSelectGVC animated:YES];
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate

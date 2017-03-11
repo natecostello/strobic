@@ -7,9 +7,13 @@
 //
 
 #import <Foundation/Foundation.h>
+@import Photos;
 
 @interface TFSDemoLoader : NSObject
 
-+ (void)createDemo;
+typedef void(^completionHandler)(BOOL);
+
++ (void)createDemoAlbum:(completionHandler)completionBlock;
 + (void)createAlbum;
++ (PHAssetCollection *)getDemoCollection;
 @end
