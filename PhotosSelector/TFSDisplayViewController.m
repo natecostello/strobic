@@ -227,7 +227,7 @@
     NSString *osVersion = [UIDevice currentDevice].systemVersion;
     NSString *deviceType = [[UIDevice currentDevice] model];
     
-    NSString *messageBody = [NSString stringWithFormat:@"Running %@ on a %@.\n\n  [please attach any relevent photos]", osVersion, deviceType];
+    NSString *messageBody = [NSString stringWithFormat:@"Running %@ on a %@.\n\n    ", osVersion, deviceType];
     // To address
     NSArray *toRecipents = [NSArray arrayWithObject:@"EMAIL_REMOVED"];
     
