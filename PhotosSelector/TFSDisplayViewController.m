@@ -282,6 +282,7 @@
         [self showImage];
         self.actionButton.enabled = YES;
         self.navigationItem.rightBarButtonItem.enabled = YES;
+        self.emailButton.enabled = YES;
     });
 }
 
