@@ -433,21 +433,8 @@ static int burstRow = 0;
 - (IBAction)launchTutorial:(id)sender
 {
     NSLog(@"%s", __PRETTY_FUNCTION__);
-    PHAssetCollection *demoAssetCollection = [TFSDemoLoader getDemoCollection];
-    NSLog(@"demoAssetColletion = %@", demoAssetCollection);
-    NSLog(@"demoAssetCollection size = %@", demoAssetCollection);
-    
-    PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
-    fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
-    NSPredicate *excludeBurstPredicate = [NSPredicate predicateWithFormat:@"burstIdentifier == nil"];
-    fetchOptions.predicate = excludeBurstPredicate;
-    
-    PHFetchResult *demoAssetCollectionAssetFetchResult = [PHAsset fetchAssetsInAssetCollection:demoAssetCollection options:fetchOptions];
-    
-    TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
-    photoSelectGVC.assetsFetchResults = demoAssetCollectionAssetFetchResult;
-    photoSelectGVC.assetCollection = demoAssetCollection;
-    [self.navigationController pushViewController:photoSelectGVC animated:YES];
+    [TFSDemoLoader createDemoAlbum:nil];
+    //[self.navigationController pushViewController:photoSelectGVC animated:YES];
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate

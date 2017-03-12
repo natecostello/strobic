@@ -18,6 +18,9 @@
 @property (nonatomic) Boolean photoSelectVCTutorialNotComplete;
 @property (nonatomic) Boolean displayVCTutorialNotComplete;
 @property (nonatomic) Boolean stampingVCTutorialNotComplete;
+@property (nonatomic, copy) NSArray *demoImageFileNames;
+@property (nonatomic) NSMutableDictionary *demoImageLocalIDsByFileName;
+@property (nonatomic, copy) NSDictionary *timeByFileName;
 
 + (instancetype)stateTracker;
 

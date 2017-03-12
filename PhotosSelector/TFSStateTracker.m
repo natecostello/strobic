@@ -37,6 +37,44 @@ static int userNotifiedOfDownladIndex = 1;
     
     if (self)
     {
+        _demoImageFileNames =  @[@"0.jpg",
+                                 @"1.jpg",
+                                 @"2.jpg",
+                                 @"3.jpg",
+                                 @"4.jpg",
+                                 @"5.jpg",
+                                 @"6.jpg",
+                                 @"7.jpg",
+                                 @"8.jpg",
+                                 @"9.jpg",
+                                 @"10.jpg",
+                                 @"11.jpg",
+                                 @"12.jpg",
+                                 @"13.jpg",
+                                 @"14.jpg",
+                                 @"15.jpg",
+                                 @"16.jpg",
+                                 @"17.jpg"];
+        
+        _timeByFileName = @{@"0.jpg" : [NSNumber numberWithInteger:0],
+                            @"1.jpg" : [NSNumber numberWithInteger:1],
+                            @"2.jpg" : [NSNumber numberWithInteger:2],
+                            @"3.jpg" : [NSNumber numberWithInteger:3],
+                            @"4.jpg" : [NSNumber numberWithInteger:4],
+                            @"5.jpg" : [NSNumber numberWithInteger:5],
+                            @"6.jpg" : [NSNumber numberWithInteger:6],
+                            @"7.jpg" : [NSNumber numberWithInteger:7],
+                            @"8.jpg" : [NSNumber numberWithInteger:8],
+                            @"9.jpg" : [NSNumber numberWithInteger:9],
+                            @"10.jpg" : [NSNumber numberWithInteger:10],
+                            @"11.jpg" : [NSNumber numberWithInteger:11],
+                            @"12.jpg" : [NSNumber numberWithInteger:12],
+                            @"13.jpg" : [NSNumber numberWithInteger:13],
+                            @"14.jpg" : [NSNumber numberWithInteger:14],
+                            @"15.jpg" : [NSNumber numberWithInteger:15],
+                            @"16.jpg" : [NSNumber numberWithInteger:16],
+                            @"17.jpg" : [NSNumber numberWithInteger:17]};
+        
         NSArray *state = [self restoreState];
         
         if (state)
@@ -52,6 +90,7 @@ static int userNotifiedOfDownladIndex = 1;
             NSLog(@"initializing TFSStateTracker fresh");
             _demoHasBeenInstalled = NO;
             _userNotifiedOfDownload = NO;
+            _demoImageLocalIDsByFileName = [[NSMutableDictionary alloc] init];
         }
     }
     return self;
