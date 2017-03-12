@@ -46,7 +46,6 @@ static int numberOfDemoPhotos = 18;
                 [[TFSStateTracker stateTracker].demoImageLocalIDsByFileName removeObjectForKey:demoImageFileName];
                 [fileNamesToCreateAssets addObject:demoImageFileName];
             }
-            
         } else {
             // add key to filenames to create
             [fileNamesToCreateAssets addObject:demoImageFileName];
