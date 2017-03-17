@@ -27,6 +27,8 @@
 @property (nonatomic, strong) NSArray *sectionFetchResults;
 @property (nonatomic, strong) NSArray *sectionLocalizedTitles;
 
+@property (nonatomic, copy) void (^completionBlock) (Boolean);
+
 @end
 
 @implementation TFSPhotoSourceViewController
@@ -433,8 +435,47 @@ static int burstRow = 0;
 - (IBAction)launchTutorial:(id)sender
 {
     NSLog(@"%s", __PRETTY_FUNCTION__);
-    [TFSDemoLoader createDemoAlbum:nil];
+    
+    self.completionBlock = ^ (Boolean success){
+        
+        NSLog(@"Completion Block Test");
+        NSLog(@"[self class] = %@", NSStringFromClass([self class]));
+        if (success)
+        {
+            NSLog(@"caller to completion block successful");
+            //call next step of tutorial
+            [self continueTutorial];
+        } else
+        {
+            NSLog(@"caller to completion block unsuccessful");
+            //inform of error
+        }
+    };
+    
+    
+    [TFSDemoLoader createDemoAlbum:self.completionBlock];
     //[self.navigationController pushViewController:photoSelectGVC animated:YES];
+}
+
+- (void)tutorialFailed
+{
+    
+}
+
+- (void)continueTutorial
+{
+    NSLog(@"%s", __PRETTY_FUNCTION__);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // Note that this is tutorial via state tracker
+        PHAssetCollection *demoCollection = [TFSDemoLoader retrieveDemoCollection];
+        PHFetchResult *demoFetchResult = [PHAsset fetchAssetsInAssetCollection:demoCollection options:nil];
+        TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
+        photoSelectGVC.assetsFetchResults = demoFetchResult;
+        NSLog(@"demoFetchResult = %@", demoFetchResult);
+        NSLog(@"demoCollection = %@", demoCollection);
+        photoSelectGVC.assetCollection = demoCollection;
+        [self.navigationController pushViewController:photoSelectGVC animated:YES];
+    });
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate

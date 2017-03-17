@@ -13,6 +13,7 @@
 static int demoHasBeenInstalledIndex = 0;
 static int userNotifiedOfDownladIndex = 1;
 static int demoImageLocalIDsByFileNameIndex = 2;
+static int demoAssetLocalIDsIndex = 3;
 
 + (instancetype)stateTracker
 {
@@ -84,16 +85,19 @@ static int demoImageLocalIDsByFileNameIndex = 2;
             _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
             _userNotifiedOfDownload = [state[userNotifiedOfDownladIndex] boolValue];
             _demoImageLocalIDsByFileName = state[demoImageLocalIDsByFileNameIndex];
+            _demoAssetLocalIDs = state[demoAssetLocalIDsIndex];
             
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
             NSLog(@"self.demoImageLocalIDsByFileName = %@", self.demoImageLocalIDsByFileName);
+            NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
             
         } else {
             NSLog(@"initializing TFSStateTracker fresh");
             _demoHasBeenInstalled = NO;
             _userNotifiedOfDownload = NO;
             _demoImageLocalIDsByFileName = [[NSMutableDictionary alloc] init];
+            _demoAssetLocalIDs = [[NSMutableArray alloc] init];
         }
     }
     return self;
@@ -127,7 +131,7 @@ static int demoImageLocalIDsByFileNameIndex = 2;
     NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
     NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
-    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName];
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs];
     
     NSString *path = [self stateTrackerStateArchivePath];
     

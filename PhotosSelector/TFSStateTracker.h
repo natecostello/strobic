@@ -12,8 +12,7 @@
 
 @property (nonatomic) Boolean demoHasBeenInstalled;
 @property (nonatomic) Boolean userNotifiedOfDownload;
-@property (nonatomic, copy) NSString *demoAlbumLocalID;
-@property (nonatomic, copy) NSArray *demoAssetLocalIDs;
+@property (nonatomic, copy) NSMutableArray *demoAssetLocalIDs;
 @property (nonatomic) Boolean inTutorialMode;
 @property (nonatomic) Boolean photoSelectVCTutorialNotComplete;
 @property (nonatomic) Boolean displayVCTutorialNotComplete;

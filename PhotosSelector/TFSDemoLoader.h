@@ -11,9 +11,9 @@
 
 @interface TFSDemoLoader : NSObject
 
-typedef void(^completionHandler)(BOOL);
+typedef void(^completionHandler)(Boolean);
 
 + (void)createDemoAlbum:(completionHandler)completionBlock;
 + (void)createAlbum;
-+ (PHAssetCollection *)getDemoCollection;
++ (PHAssetCollection *)retrieveDemoCollection;
 @end

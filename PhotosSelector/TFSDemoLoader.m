@@ -62,13 +62,32 @@ static int numberOfDemoPhotos = 18;
             assetChangeRequest.creationDate = [NSDate dateWithTimeIntervalSinceReferenceDate:[[[TFSStateTracker stateTracker].timeByFileName objectForKey:demoImageFileName] integerValue]];
             PHObjectPlaceholder *assetPlaceHolder = [assetChangeRequest placeholderForCreatedAsset];
             [[TFSStateTracker stateTracker].demoImageLocalIDsByFileName setObject:assetPlaceHolder.localIdentifier forKey:demoImageFileName];
+            [[TFSStateTracker stateTracker].demoAssetLocalIDs addObject:assetPlaceHolder.localIdentifier];
         }
         
     } completionHandler:^(BOOL success, NSError *error) {
         NSLog(@"Finished adding demo assets, maybe = %@", (success ? @"Success" : error));
+        completionBlock(success);
     }];
 }
 
++ (PHAssetCollection *)retrieveDemoCollection
+{
+    NSLog(@"%s", __PRETTY_FUNCTION__);
+    NSLog(@"[TFSStateTracker stateTracker].demoAssetLocalIDs = %@", [TFSStateTracker stateTracker].demoAssetLocalIDs);
+    
+    NSMutableArray *demoPHAssetArray = [[NSMutableArray alloc] init];
+    NSArray *demoLocalIDs = [TFSStateTracker stateTracker].demoAssetLocalIDs;
+    
+    PHFetchResult *demoAssetFetch = [PHAsset fetchAssetsWithLocalIdentifiers:[TFSStateTracker stateTracker].demoAssetLocalIDs options:nil];
+    for (PHAsset *asset in demoAssetFetch)
+    {
+        [demoPHAssetArray addObject:asset];
+    }
+    
+    PHAssetCollection *demoCollection = [PHAssetCollection transientAssetCollectionWithAssets:demoPHAssetArray title:@"Strobic Demo"];
+    return demoCollection;
+}
 
 + (void)createAlbum
 {
