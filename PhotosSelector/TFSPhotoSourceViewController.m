@@ -16,6 +16,7 @@
 #import "TFSAuthorizationViewController.h"
 #import <MessageUI/MessageUI.h>
 #import "TFSDemoLoader.h"
+#import "TFSStateTracker.h"
 
 @import Photos;
 
@@ -28,6 +29,10 @@
 @property (nonatomic, strong) NSArray *sectionLocalizedTitles;
 
 @property (nonatomic, copy) void (^completionBlock) (Boolean);
+@property (nonatomic, strong) UIView *loadingView;
+@property (nonatomic, strong) UIView *backgroundLoadingView;
+@property (nonatomic, strong) UIActivityIndicatorView *spinner;
+@property (nonatomic, strong) UILabel *loadingLabel;
 
 @end
 
@@ -121,6 +126,9 @@ static int burstRow = 0;
 {
     NSLog(@"%s", __PRETTY_FUNCTION__);
     
+    // Anytime we pop to this View Controller, we end the tutorial/demo
+    [TFSStateTracker stateTracker].inTutorialMode = NO;
+    
     // Prior to calling super (which will start calling tableview methods
     // it needs to check for accesss and either request it or load the model
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
@@ -147,6 +155,7 @@ static int burstRow = 0;
     //self.tableView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
     
     // instantiate spacer and button
+    // TODO: Make these properties so they can be disabled during tutorial loading
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
     UIBarButtonItem *tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
@@ -436,8 +445,9 @@ static int burstRow = 0;
 {
     NSLog(@"%s", __PRETTY_FUNCTION__);
     
+    // Setup the completion block to run after the demoPhotos are installed.
+    //TODO: Fix warning about retention cycle
     self.completionBlock = ^ (Boolean success){
-        
         NSLog(@"Completion Block Test");
         NSLog(@"[self class] = %@", NSStringFromClass([self class]));
         if (success)
@@ -454,6 +464,7 @@ static int burstRow = 0;
     
     
     [TFSDemoLoader createDemoAlbum:self.completionBlock];
+    [self setTutorialLoadingScreen];
     //[self.navigationController pushViewController:photoSelectGVC animated:YES];
 }
 
@@ -466,16 +477,81 @@ static int burstRow = 0;
 {
     NSLog(@"%s", __PRETTY_FUNCTION__);
     dispatch_async(dispatch_get_main_queue(), ^{
+        
+        [self unsetTutorialLoadingScreen];
+        
         // Note that this is tutorial via state tracker
+        [TFSStateTracker stateTracker].inTutorialMode = YES;
+        
+        //PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
+        PHFetchOptions *fetchOptions = [PHFetchOptions new];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+        
+        
         PHAssetCollection *demoCollection = [TFSDemoLoader retrieveDemoCollection];
-        PHFetchResult *demoFetchResult = [PHAsset fetchAssetsInAssetCollection:demoCollection options:nil];
+        NSLog(@"demoCollection = %@", demoCollection);
+        
+        //IOS Bug?  using fetchAssetsInAssetCollection produces a type PHManualFetchResult which appears to ignore the fetch options and has count = 0.
+        //PHFetchResult *demoFetchResult = [PHAsset fetchAssetsInAssetCollection:demoCollection options:fetchOptions];
+        PHFetchResult *demoFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:[[TFSStateTracker stateTracker].demoAssetLocalIDs copy] options:fetchOptions];
+        NSLog(@"demoFetchResult = %@", demoFetchResult);
+        
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = demoFetchResult;
-        NSLog(@"demoFetchResult = %@", demoFetchResult);
-        NSLog(@"demoCollection = %@", demoCollection);
+        NSLog(@"Asset 0 = %@", [demoFetchResult objectAtIndex:0]);
+        NSLog(@"Asset 1 = %@", [demoFetchResult objectAtIndex:1]);
+        NSLog(@"Asset 2 = %@", [demoFetchResult objectAtIndex:2]);
+        NSLog(@"Asset 3 = %@", [demoFetchResult objectAtIndex:3]);
+        NSLog(@"Asset 4 = %@", [demoFetchResult objectAtIndex:4]);
+        NSLog(@"Asset 5 = %@", [demoFetchResult objectAtIndex:5]);
         photoSelectGVC.assetCollection = demoCollection;
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
     });
+}
+
+- (void)setTutorialLoadingScreen
+{
+    // Set the background loading view up
+    self.backgroundLoadingView = [[UIView alloc] initWithFrame:self.tableView.frame];
+    self.backgroundLoadingView.backgroundColor = self.tableView.backgroundColor;
+    
+    // Set the loading view up
+    CGFloat width = 200;
+    CGFloat height = 30;
+    CGFloat x = (self.tableView.frame.size.width/2) - width/2;
+    CGFloat y = (self.tableView.frame.size.height/2) - height/2 - self.navigationController.navigationBar.frame.size.height - self.navigationController.toolbar.frame.size.height;
+    self.loadingView = [[UIView alloc] initWithFrame:CGRectMake(x, y, width, height)];
+    
+    // Set loading text
+    self.loadingLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 170, 30)];
+    self.loadingLabel.textAlignment = NSTextAlignmentRight;
+    self.loadingLabel.text = @"Tutorial Loading...";
+    self.loadingLabel.textColor = [UIColor grayColor];
+    [self.loadingLabel setHidden:NO];
+    
+    // Set spinner
+    self.spinner = [[UIActivityIndicatorView alloc] initWithFrame:CGRectMake(0, 0, 30, 30)];
+    self.spinner.activityIndicatorViewStyle = UIActivityIndicatorViewStyleGray;
+    [self.spinner setHidden:NO];
+    [self.spinner startAnimating];
+    
+    // Add text and spinner to view
+    [self.loadingView addSubview:self.spinner];
+    [self.loadingView addSubview:self.loadingLabel];
+    
+    // Add loading view to background view
+    [self.backgroundLoadingView addSubview:self.loadingView];
+    
+    // Add background loading view to table view
+    [self.tableView addSubview:self.backgroundLoadingView];
+}
+
+- (void)unsetTutorialLoadingScreen
+{
+    [self.spinner stopAnimating];
+    [self.spinner setHidden:YES];
+    [self.loadingLabel setHidden:YES];
+    [self.backgroundLoadingView removeFromSuperview];
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate

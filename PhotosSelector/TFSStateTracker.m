@@ -11,9 +11,10 @@
 @implementation TFSStateTracker
 
 static int demoHasBeenInstalledIndex = 0;
-static int userNotifiedOfDownladIndex = 1;
+static int userNotifiedOfDownloadIndex = 1;
 static int demoImageLocalIDsByFileNameIndex = 2;
 static int demoAssetLocalIDsIndex = 3;
+static int inTutorialModeIndex = 4;
 
 + (instancetype)stateTracker
 {
@@ -83,14 +84,16 @@ static int demoAssetLocalIDsIndex = 3;
         {
             NSLog(@"initializing TFSStateTracker from archive");
             _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
-            _userNotifiedOfDownload = [state[userNotifiedOfDownladIndex] boolValue];
+            _userNotifiedOfDownload = [state[userNotifiedOfDownloadIndex] boolValue];
             _demoImageLocalIDsByFileName = state[demoImageLocalIDsByFileNameIndex];
             _demoAssetLocalIDs = state[demoAssetLocalIDsIndex];
+            _inTutorialMode = [state[inTutorialModeIndex] boolValue];
             
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
             NSLog(@"self.demoImageLocalIDsByFileName = %@", self.demoImageLocalIDsByFileName);
             NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
+            NSLog(@"self.inTutorialMode = %hhu", self.inTutorialMode);
             
         } else {
             NSLog(@"initializing TFSStateTracker fresh");
@@ -98,6 +101,7 @@ static int demoAssetLocalIDsIndex = 3;
             _userNotifiedOfDownload = NO;
             _demoImageLocalIDsByFileName = [[NSMutableDictionary alloc] init];
             _demoAssetLocalIDs = [[NSMutableArray alloc] init];
+            _inTutorialMode = NO;
         }
     }
     return self;
@@ -131,7 +135,7 @@ static int demoAssetLocalIDsIndex = 3;
     NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
     NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
-    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs];
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs, [NSNumber numberWithBool:self.inTutorialMode]];
     
     NSString *path = [self stateTrackerStateArchivePath];
     

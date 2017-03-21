@@ -259,6 +259,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // Configure the cell
     PHAsset *asset = self.assetsFetchResults[indexPath.item];
+    NSLog(@"Asset creation date = %@", asset.creationDate);
     
     cell.representedAssetIdentifier = asset.localIdentifier;
     
@@ -813,6 +814,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     NSLog(@"TFSPhotoSelectGVC decodeRestorableStateWithCoder called");
     
+    //if inTutorialMode
+    
+    
     // decode assetCollection
     NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
     NSLog(@"assetCollectionLocalID = %@", assetCollectionLocalID);
@@ -886,9 +890,6 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         
         self.assetsFetchResults = [PHAsset fetchAssetsInAssetCollection:self.assetCollection options:fetchOptions];
     }
-    
-    // decode gridThumbnailSize
-    //self.assetGridThumbnailSize = [coder decodeCGSizeForKey:@"assetGridThumbnailSize"];
     
     NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
     
