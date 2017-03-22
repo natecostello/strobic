@@ -132,6 +132,19 @@
     
 }
 
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    
+    // Keep this code last in view Did Appear
+    if ([TFSStateTracker stateTracker].inTutorialMode && [TFSStateTracker stateTracker].displayVCTutorialNotComplete)
+    {
+        [self setupTooltipsForTutorial];
+        [TFSStateTracker stateTracker].displayVCTutorialNotComplete = NO;
+    }
+}
+
+
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
     // Dispose of any resources that can be recreated.

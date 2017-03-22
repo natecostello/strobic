@@ -132,6 +132,10 @@ static int burstRow = 0;
     
     // Anytime we pop to this View Controller, we end the tutorial/demo
     [TFSStateTracker stateTracker].inTutorialMode = NO;
+    [TFSStateTracker stateTracker].photoSelectVCTutorialNotComplete = NO;
+    [TFSStateTracker stateTracker].displayVCTutorialNotComplete = NO;
+    [TFSStateTracker stateTracker].stampingVCTutorialNotComplete = NO;
+    
     
     // Prior to calling super (which will start calling tableview methods
     // it needs to check for accesss and either request it or load the model
@@ -183,6 +187,7 @@ static int burstRow = 0;
         return;
     }
     
+    //Keep this code LAST in viewDidAppear
     if ([TFSStateTracker stateTracker].isFirstRun)
     {
         //set up first run popups
@@ -495,6 +500,12 @@ static int burstRow = 0;
         
         // Note that this is tutorial via state tracker
         [TFSStateTracker stateTracker].inTutorialMode = YES;
+        
+        // Reset all the view controller tutorial booleans to reflect not complete
+        [TFSStateTracker stateTracker].photoSelectVCTutorialNotComplete = YES;
+        [TFSStateTracker stateTracker].displayVCTutorialNotComplete = YES;
+        [TFSStateTracker stateTracker].stampingVCTutorialNotComplete = YES;
+        
         
         //PHFetchOptions *fetchOptions = [[PHFetchOptions alloc] init];
         PHFetchOptions *fetchOptions = [PHFetchOptions new];

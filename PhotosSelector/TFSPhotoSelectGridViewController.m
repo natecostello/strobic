@@ -16,6 +16,7 @@
 #import "TFSUtility.h"
 #import "TFSTimeStampBarButton.h"
 #import <MessageUI/MessageUI.h>
+#import "TFSStateTracker.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout, MFMailComposeViewControllerDelegate>
 
@@ -180,6 +181,18 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
         }
     }
     NSLog(@"Top Visible Index Path is %@", topPath);
+}
+
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    
+    // Keep this code last in view Did Appear
+    if ([TFSStateTracker stateTracker].inTutorialMode && [TFSStateTracker stateTracker].photoSelectVCTutorialNotComplete)
+    {
+        [self setupTooltipsForTutorial];
+        [TFSStateTracker stateTracker].photoSelectVCTutorialNotComplete = NO;
+    }
 }
 
 - (void)didReceiveMemoryWarning {

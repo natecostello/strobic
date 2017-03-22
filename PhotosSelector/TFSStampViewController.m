@@ -146,15 +146,22 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     //trying to solve problem of calls to cell for item prior to view will appear
 }
 
-- (void)didReceiveMemoryWarning {
-    [super didReceiveMemoryWarning];
-    // Dispose of any resources that can be recreated.
-}
-
 - (void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
-    NSLog(@"TFSStampViewController viewDidAppear called");
+    
+    // Keep this code last in view Did Appear
+    if ([TFSStateTracker stateTracker].inTutorialMode && [TFSStateTracker stateTracker].stampingVCTutorialNotComplete)
+    {
+        [self setupTooltipsForTutorial];
+        [TFSStateTracker stateTracker].stampingVCTutorialNotComplete = NO;
+    }
+}
+
+
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    // Dispose of any resources that can be recreated.
 }
 
 - (void)viewWillDisappear:(BOOL)animated
