@@ -176,11 +176,14 @@ static int burstRow = 0;
 
 - (void)viewDidAppear:(BOOL)animated
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     [super viewDidAppear:animated];
     
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
+    NSLog(@"Status = %ld, StatusAuthorized = %ld", (long)status, (long)PHAuthorizationStatusAuthorized);
     if (status != PHAuthorizationStatusAuthorized)
     {
+        NSLog(@"Based on status not authorized, launching authorization view controller");
         // Get status using AuthorizationViewController
         TFSAuthorizationViewController *avc = [[TFSAuthorizationViewController alloc] init];
         [self.navigationController presentViewController:avc animated:NO completion:nil];

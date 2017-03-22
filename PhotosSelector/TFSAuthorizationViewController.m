@@ -68,7 +68,20 @@
         {
             [self requestAuthorizationWithRedirectionToSettings];
         }
+        
+        // have access so pop to root
+        NSLog(@"Have photo library access so popping to root");
+        [self.presentingViewController dismissViewControllerAnimated:NO completion:^{}];
     }];
+    
+    
+    // Not clear why this is needed
+    PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
+    if (status == PHAuthorizationStatusAuthorized)
+    {
+        [self.presentingViewController dismissViewControllerAnimated:NO completion:^{}];
+        return;
+    }
 }
 
 
@@ -100,7 +113,8 @@
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
     if (status == PHAuthorizationStatusAuthorized)
     {
-        //We have permission. Do whatever is needed
+        //We have permission.
+        return;
     }
     else
     {
