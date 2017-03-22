@@ -468,7 +468,7 @@ static int burstRow = 0;
     };
     
     
-    [TFSDemoLoader createDemoAlbum:self.completionBlock];
+    [TFSDemoLoader createDemoAssets:self.completionBlock];
     [self setTutorialLoadingScreen];
     //[self.navigationController pushViewController:photoSelectGVC animated:YES];
 }

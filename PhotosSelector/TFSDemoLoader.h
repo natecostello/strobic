@@ -13,7 +13,6 @@
 
 typedef void(^completionHandler)(Boolean);
 
-+ (void)createDemoAlbum:(completionHandler)completionBlock;
-+ (void)createAlbum;
++ (void)createDemoAssets:(completionHandler)completionBlock;
 + (PHAssetCollection *)retrieveDemoCollection;
 @end
