@@ -10,12 +10,16 @@
 
 @implementation TFSStateTracker
 
+//TODO: make this an enum perhaps?
 static int demoHasBeenInstalledIndex = 0; //TODO: remove no longer used
 static int userNotifiedOfDownloadIndex = 1;
 static int demoImageLocalIDsByFileNameIndex = 2;
 static int demoAssetLocalIDsIndex = 3;
 static int inTutorialModeIndex = 4;
 static int isFirstRunIndex = 5;
+static int photoSelectVCTutorialNotCompleteIndex = 6;
+static int displayVCTutorialNotCompleteIndex = 7;
+static int stampingVCTutorialNotCompleteIndex = 8;
 
 + (instancetype)stateTracker
 {
@@ -90,6 +94,10 @@ static int isFirstRunIndex = 5;
             _demoAssetLocalIDs = state[demoAssetLocalIDsIndex];
             _inTutorialMode = [state[inTutorialModeIndex] boolValue];
             _isFirstRun = [state[isFirstRunIndex] boolValue];
+            _photoSelectVCTutorialNotComplete = [state[photoSelectVCTutorialNotCompleteIndex] boolValue];
+            _displayVCTutorialNotComplete = [state[displayVCTutorialNotCompleteIndex] boolValue];
+            _stampingVCTutorialNotComplete = [state[stampingVCTutorialNotCompleteIndex] boolValue];
+            
             
             NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
@@ -97,6 +105,9 @@ static int isFirstRunIndex = 5;
             NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
             NSLog(@"self.inTutorialMode = %hhu", self.inTutorialMode);
             NSLog(@"self.isFirstRun = %hhu", self.isFirstRun);
+            NSLog(@"self.photoSelectVCTutorialNotComplete = %hhu", self.photoSelectVCTutorialNotComplete);
+            NSLog(@"self.displayVCTutorialNotComplete = %hhu", self.displayVCTutorialNotComplete);
+            NSLog(@"self.stampingVCTutorialNotComplete = %hhu", self.stampingVCTutorialNotComplete);
             
             
         } else {
@@ -107,6 +118,9 @@ static int isFirstRunIndex = 5;
             _demoAssetLocalIDs = [[NSMutableArray alloc] init];
             _inTutorialMode = NO;
             _isFirstRun = NO;
+            _photoSelectVCTutorialNotComplete = YES;
+            _displayVCTutorialNotComplete = YES;
+            _stampingVCTutorialNotComplete = YES;
         }
     }
     return self;
@@ -140,7 +154,15 @@ static int isFirstRunIndex = 5;
     NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
     NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
-    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs, [NSNumber numberWithBool:self.inTutorialMode], [NSNumber numberWithBool:self.isFirstRun]];
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled],
+                       [NSNumber numberWithBool:self.userNotifiedOfDownload],
+                       self.demoImageLocalIDsByFileName,
+                       self.demoAssetLocalIDs,
+                       [NSNumber numberWithBool:self.inTutorialMode],
+                       [NSNumber numberWithBool:self.isFirstRun],
+                       [NSNumber numberWithBool:self.photoSelectVCTutorialNotComplete],
+                       [NSNumber numberWithBool:self.displayVCTutorialNotComplete],
+                       [NSNumber numberWithBool:self.stampingVCTutorialNotComplete]];
     
     NSString *path = [self stateTrackerStateArchivePath];
     
