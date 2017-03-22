@@ -593,4 +593,11 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     return [self preferredInterfaceOrientationForPresentation];
 }
 
+#pragma mark - Tutorial Releated
+
+- (void)setupTooltipsForTutorial
+{
+    
+}
+
 @end

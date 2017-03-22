@@ -435,5 +435,11 @@
     return [self preferredInterfaceOrientationForPresentation];
 }
 
+#pragma mark - Tutorial Releated
+
+- (void)setupTooltipsForTutorial
+{
+    
+}
 
 @end

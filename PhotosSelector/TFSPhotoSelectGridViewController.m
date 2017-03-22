@@ -959,4 +959,11 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     return [assets copy];
 }
 
+#pragma mark - Tutorial Releated
+
+- (void)setupTooltipsForTutorial
+{
+    
+}
+
 @end
