@@ -161,6 +161,7 @@ static int burstRow = 0;
     // instantiate spacer and button
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     self.emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
+    //TODO: Replace with a proper tutorial icon
     self.tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
@@ -180,6 +181,13 @@ static int burstRow = 0;
         TFSAuthorizationViewController *avc = [[TFSAuthorizationViewController alloc] init];
         [self.navigationController presentViewController:avc animated:NO completion:nil];
         return;
+    }
+    
+    if ([TFSStateTracker stateTracker].isFirstRun)
+    {
+        //set up first run popups
+        [self setupTooltipsForInitialRun];
+        [TFSStateTracker stateTracker].isFirstRun = NO;
     }
 }
 - (void)didReceiveMemoryWarning {
@@ -560,6 +568,11 @@ static int burstRow = 0;
     //enable buttons
     [self.emailButton setEnabled:YES];
     [self.tutorialButton setEnabled:YES];
+}
+
+- (void)setupTooltipsForInitialRun
+{
+    
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate

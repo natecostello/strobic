@@ -14,6 +14,7 @@
 @property (nonatomic) Boolean userNotifiedOfDownload;
 @property (nonatomic, copy) NSMutableArray *demoAssetLocalIDs;
 @property (nonatomic) Boolean inTutorialMode;
+@property (nonatomic) Boolean isFirstRun;
 @property (nonatomic) Boolean photoSelectVCTutorialNotComplete;
 @property (nonatomic) Boolean displayVCTutorialNotComplete;
 @property (nonatomic) Boolean stampingVCTutorialNotComplete;

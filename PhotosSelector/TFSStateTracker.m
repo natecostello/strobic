@@ -10,11 +10,12 @@
 
 @implementation TFSStateTracker
 
-static int demoHasBeenInstalledIndex = 0;
+static int demoHasBeenInstalledIndex = 0; //TODO: remove no longer used
 static int userNotifiedOfDownloadIndex = 1;
 static int demoImageLocalIDsByFileNameIndex = 2;
 static int demoAssetLocalIDsIndex = 3;
 static int inTutorialModeIndex = 4;
+static int isFirstRunIndex = 5;
 
 + (instancetype)stateTracker
 {
@@ -83,25 +84,29 @@ static int inTutorialModeIndex = 4;
         if (state)
         {
             NSLog(@"initializing TFSStateTracker from archive");
-            _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue];
+            _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue]; //TODO: remove no longer used
             _userNotifiedOfDownload = [state[userNotifiedOfDownloadIndex] boolValue];
             _demoImageLocalIDsByFileName = state[demoImageLocalIDsByFileNameIndex];
             _demoAssetLocalIDs = state[demoAssetLocalIDsIndex];
             _inTutorialMode = [state[inTutorialModeIndex] boolValue];
+            _isFirstRun = [state[isFirstRunIndex] boolValue];
             
-            NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
+            NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
             NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
             NSLog(@"self.demoImageLocalIDsByFileName = %@", self.demoImageLocalIDsByFileName);
             NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
             NSLog(@"self.inTutorialMode = %hhu", self.inTutorialMode);
+            NSLog(@"self.isFirstRun = %hhu", self.isFirstRun);
+            
             
         } else {
             NSLog(@"initializing TFSStateTracker fresh");
-            _demoHasBeenInstalled = NO;
+            _demoHasBeenInstalled = NO; //TODO: remove no longer used
             _userNotifiedOfDownload = NO;
             _demoImageLocalIDsByFileName = [[NSMutableDictionary alloc] init];
             _demoAssetLocalIDs = [[NSMutableArray alloc] init];
             _inTutorialMode = NO;
+            _isFirstRun = NO;
         }
     }
     return self;
@@ -132,10 +137,10 @@ static int inTutorialModeIndex = 4;
 - (BOOL)saveState
 {
     NSLog(@"TFSStateTracker saveState called");
-    NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled);
+    NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
     NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
-    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs, [NSNumber numberWithBool:self.inTutorialMode]];
+    NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled], [NSNumber numberWithBool:self.userNotifiedOfDownload], self.demoImageLocalIDsByFileName, self.demoAssetLocalIDs, [NSNumber numberWithBool:self.inTutorialMode], [NSNumber numberWithBool:self.isFirstRun]];
     
     NSString *path = [self stateTrackerStateArchivePath];
     
