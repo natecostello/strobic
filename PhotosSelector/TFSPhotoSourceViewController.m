@@ -34,6 +34,10 @@
 @property (nonatomic, strong) UIActivityIndicatorView *spinner;
 @property (nonatomic, strong) UILabel *loadingLabel;
 
+@property (nonatomic, strong) UIBarButtonItem *emailButton;
+@property (nonatomic, strong) UIBarButtonItem *tutorialButton;
+
+
 @end
 
 @implementation TFSPhotoSourceViewController
@@ -155,14 +159,13 @@ static int burstRow = 0;
     //self.tableView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
     
     // instantiate spacer and button
-    // TODO: Make these properties so they can be disabled during tutorial loading
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
-    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
-    UIBarButtonItem *tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
+    self.emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
+    self.tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
     //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];
-    [self setToolbarItems:@[tutorialButton, flexSpacer, emailButton] animated:NO];
+    [self setToolbarItems:@[self.tutorialButton, flexSpacer, self.emailButton] animated:NO];
     
 }
 
@@ -446,15 +449,17 @@ static int burstRow = 0;
     NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // Setup the completion block to run after the demoPhotos are installed.
-    //TODO: Fix warning about retention cycle
+    //Fix warning about retention cycle
+    __weak typeof(self) weakSelf = self;
     self.completionBlock = ^ (Boolean success){
         NSLog(@"Completion Block Test");
-        NSLog(@"[self class] = %@", NSStringFromClass([self class]));
+        __strong typeof(self) strongSelf = weakSelf;
+        //NSLog(@"[self class] = %@", NSStringFromClass([self class]));
         if (success)
         {
             NSLog(@"caller to completion block successful");
             //call next step of tutorial
-            [self continueTutorial];
+            [strongSelf continueTutorial];
         } else
         {
             NSLog(@"caller to completion block unsuccessful");
@@ -470,7 +475,7 @@ static int burstRow = 0;
 
 - (void)tutorialFailed
 {
-    
+    //popup to notify user
 }
 
 - (void)continueTutorial
@@ -498,12 +503,7 @@ static int burstRow = 0;
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = demoFetchResult;
-        NSLog(@"Asset 0 = %@", [demoFetchResult objectAtIndex:0]);
-        NSLog(@"Asset 1 = %@", [demoFetchResult objectAtIndex:1]);
-        NSLog(@"Asset 2 = %@", [demoFetchResult objectAtIndex:2]);
-        NSLog(@"Asset 3 = %@", [demoFetchResult objectAtIndex:3]);
-        NSLog(@"Asset 4 = %@", [demoFetchResult objectAtIndex:4]);
-        NSLog(@"Asset 5 = %@", [demoFetchResult objectAtIndex:5]);
+        
         photoSelectGVC.assetCollection = demoCollection;
         [self.navigationController pushViewController:photoSelectGVC animated:YES];
     });
@@ -544,6 +544,10 @@ static int burstRow = 0;
     
     // Add background loading view to table view
     [self.tableView addSubview:self.backgroundLoadingView];
+    
+    //disable buttons
+    [self.emailButton setEnabled:NO];
+    [self.tutorialButton setEnabled:NO];
 }
 
 - (void)unsetTutorialLoadingScreen
@@ -552,6 +556,10 @@ static int burstRow = 0;
     [self.spinner setHidden:YES];
     [self.loadingLabel setHidden:YES];
     [self.backgroundLoadingView removeFromSuperview];
+    
+    //enable buttons
+    [self.emailButton setEnabled:YES];
+    [self.tutorialButton setEnabled:YES];
 }
 
 #pragma mark - MFMailComposeViewControllerDelegate
