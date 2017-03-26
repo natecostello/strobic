@@ -17,6 +17,7 @@
 #import "TFSTimeStampBarButton.h"
 #import <MessageUI/MessageUI.h>
 #import "TFSStateTracker.h"
+#import "TFSTutorial.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout, MFMailComposeViewControllerDelegate>
 
@@ -27,6 +28,10 @@
 @property CGSize assetGridThumbnailSize;
 @property CGFloat collectionViewSpacing;
 @property PHImageRequestOptions *requestOptions;
+@property (nonatomic, strong) UIBarButtonItem *emailButton;
+@property (nonatomic, strong) UIBarButtonItem *timeStampBarButton;
+@property (nonatomic, strong) TFSTutorial *tutorial;
+
 @end
 
 @implementation TFSPhotoSelectGridViewController
@@ -159,9 +164,9 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     TFSTimeStampBarButton *timeStampButton = [[TFSTimeStampBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
     [timeStampButton addTarget:self action:@selector(pushDisplayViewController) forControlEvents:UIControlEventTouchUpInside];
-    UIBarButtonItem *timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
-    UIBarButtonItem *emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
-    [self setToolbarItems:@[flexSpacer, timeStampBarButton, flexSpacer, emailButton] animated:NO];
+    self.timeStampBarButton = [[UIBarButtonItem alloc] initWithCustomView:timeStampButton];
+    self.emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
+    [self setToolbarItems:@[flexSpacer, self.timeStampBarButton, flexSpacer, self.emailButton] animated:NO];
     
     //Set title
     self.title = self.assetCollection.localizedTitle;
@@ -976,7 +981,36 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
 
 - (void)setupTooltipsForTutorial
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     
+    //Grab a visible cell - For some reason using an index path would not put the tool tip anywhere but the upper right corner.
+    //I'm not sure how deterministic this method is.
+    //NSSortDescriptor *sort = [NSSortDescriptor sortDescriptorWithKey:@"item" ascending:YES];
+    //NSArray *sortedVisibleIndexPaths = [[self.collectionView indexPathsForVisibleItems] sortedArrayUsingDescriptors:@[sort]];
+    //UICollectionViewCell *targetCell = [self collectionView:self.collectionView cellForItemAtIndexPath:[sortedVisibleIndexPaths objectAtIndex:10]];
+    UICollectionViewCell *targetCell = [[self.collectionView visibleCells] objectAtIndex:3];
+    
+    NSLog(@"Target cell = %@", targetCell);
+    
+    // setup array of text for tool tips
+    NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
+    [tooltipTextArray addObject:@"Tap source images to select them for processing.  Select at least four source images."];
+    [tooltipTextArray addObject:@"This button will process the selected images to produce a Strobic image."];
+    
+    // setup array of tool tip target view
+    NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
+    [tooltipTargetArray addObject:targetCell];
+    [tooltipTargetArray addObject:self.timeStampBarButton];
+    
+    // setup array of tool tip arrow direction
+    NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionUp]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    
+    // call TFSTutorial
+    self.tutorial = [[TFSTutorial alloc] init];
+    [self.tutorial doTutorial:tooltipTextArray tooltipTargetArray:tooltipTargetArray tooltipArrowArray:tooltipArrowArray
+        tooltipPresentingView:self.navigationController.view];
 }
 
 @end
