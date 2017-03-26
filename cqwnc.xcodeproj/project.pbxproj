@@ -106,7 +106,7 @@
 
 /* Begin PBXFileReference section */
 		71D2D21E4348554A6492FB89 /* Pods_PhotosSelector.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PhotosSelector.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = TFSUtilityProgressUser.h; path = ../TFSUtilityProgressUser.h; sourceTree = "<group>"; };
+		7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSUtilityProgressUser.h; sourceTree = "<group>"; };
 		7C32F3B61E35032100403A64 /* diffMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = diffMask.cikernel; sourceTree = "<group>"; };
 		7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSDiffMaskFilter.h; sourceTree = "<group>"; };
 		7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSDiffMaskFilter.m; sourceTree = "<group>"; };
