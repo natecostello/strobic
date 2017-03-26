@@ -21,6 +21,8 @@ static int photoSelectVCTutorialNotCompleteIndex = 6;
 static int displayVCTutorialNotCompleteIndex = 7;
 static int stampingVCTutorialNotCompleteIndex = 8;
 
+static int stateCount = 9;  // must always reflect the count of a properly populated state array
+
 + (instancetype)stateTracker
 {
     static TFSStateTracker *tracker;
@@ -144,7 +146,13 @@ static int stampingVCTutorialNotCompleteIndex = 8;
     }
     else
     {
-        return state;
+        // This is needed if saved state variables change over updates to force a fresh state
+        if ([state count] == stateCount)
+        {
+            return state;
+        } else {
+            return nil;
+        }
     }
 }
 

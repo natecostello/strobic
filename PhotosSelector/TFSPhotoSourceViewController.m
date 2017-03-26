@@ -202,7 +202,7 @@ static int burstRow = 0;
     {
         //set up first run popups
         [self setupTooltipsForInitialRun];
-        //[TFSStateTracker stateTracker].isFirstRun = NO;
+        [TFSStateTracker stateTracker].isFirstRun = NO;
     }
 }
 - (void)didReceiveMemoryWarning {
