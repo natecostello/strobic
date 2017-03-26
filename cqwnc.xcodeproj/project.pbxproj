@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7C0371451E8777B200C2A31D /* TFSTutorial.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C0371441E8777B200C2A31D /* TFSTutorial.m */; };
 		7C32F3B71E35032100403A64 /* diffMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3B61E35032100403A64 /* diffMask.cikernel */; };
 		7C32F3BA1E35038200403A64 /* TSDiffMaskFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C32F3B91E35038200403A64 /* TSDiffMaskFilter.m */; };
 		7C32F3BC1E3513F600403A64 /* andMask.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C32F3BB1E3513F600403A64 /* andMask.cikernel */; };
@@ -106,6 +107,8 @@
 
 /* Begin PBXFileReference section */
 		71D2D21E4348554A6492FB89 /* Pods_PhotosSelector.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PhotosSelector.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C0371431E8777B200C2A31D /* TFSTutorial.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSTutorial.h; sourceTree = "<group>"; };
+		7C0371441E8777B200C2A31D /* TFSTutorial.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSTutorial.m; sourceTree = "<group>"; };
 		7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSUtilityProgressUser.h; sourceTree = "<group>"; };
 		7C32F3B61E35032100403A64 /* diffMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = diffMask.cikernel; sourceTree = "<group>"; };
 		7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSDiffMaskFilter.h; sourceTree = "<group>"; };
@@ -402,6 +405,8 @@
 		7C89D66A1D4D94C3000B5247 /* BackEnd */ = {
 			isa = PBXGroup;
 			children = (
+				7C0371431E8777B200C2A31D /* TFSTutorial.h */,
+				7C0371441E8777B200C2A31D /* TFSTutorial.m */,
 				7CCBE4CA1D73149C004040C3 /* TFSUtility.h */,
 				7CCBE4CB1D73149C004040C3 /* TFSUtility.mm */,
 				7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */,
@@ -748,6 +753,7 @@
 				7C89D69A1D4E5E02000B5247 /* TSSize.m in Sources */,
 				7CCBE4CC1D73149C004040C3 /* TFSUtility.mm in Sources */,
 				7C32F3D11E35379300403A64 /* TSRoundToZeroFilter.m in Sources */,
+				7C0371451E8777B200C2A31D /* TFSTutorial.m in Sources */,
 				7CD377081D3D063A00BBFEA7 /* main.m in Sources */,
 				7C32F3BF1E35141700403A64 /* TSAndMaskFilter.m in Sources */,
 				7C89D69B1D4E5E02000B5247 /* stamping.cpp in Sources */,
