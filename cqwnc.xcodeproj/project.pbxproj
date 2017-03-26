@@ -102,9 +102,11 @@
 		7CD377231D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CD377211D3D0AC200BBFEA7 /* TFSPhotoSelectGridViewController.xib */; };
 		7CF408631DF4EE900054D326 /* TFSDisplayViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */; };
 		7CF408641DF4EE900054D326 /* TFSDisplayViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */; };
+		E233868FE11EB57F946CA7AF /* Pods_PhotosSelector.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 71D2D21E4348554A6492FB89 /* Pods_PhotosSelector.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		71D2D21E4348554A6492FB89 /* Pods_PhotosSelector.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PhotosSelector.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7C15D7261D76F9F0000CBB57 /* TFSUtilityProgressUser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = TFSUtilityProgressUser.h; path = ../TFSUtilityProgressUser.h; sourceTree = "<group>"; };
 		7C32F3B61E35032100403A64 /* diffMask.cikernel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = diffMask.cikernel; sourceTree = "<group>"; };
 		7C32F3B81E35038200403A64 /* TSDiffMaskFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TSDiffMaskFilter.h; sourceTree = "<group>"; };
@@ -258,6 +260,8 @@
 		7CF408601DF4EE900054D326 /* TFSDisplayViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSDisplayViewController.h; sourceTree = "<group>"; };
 		7CF408611DF4EE900054D326 /* TFSDisplayViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSDisplayViewController.m; sourceTree = "<group>"; };
 		7CF408621DF4EE900054D326 /* TFSDisplayViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSDisplayViewController.xib; sourceTree = "<group>"; };
+		971C4E2EE05E9B49E8458F5C /* Pods-PhotosSelector.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PhotosSelector.debug.xcconfig"; path = "Pods/Target Support Files/Pods-PhotosSelector/Pods-PhotosSelector.debug.xcconfig"; sourceTree = "<group>"; };
+		DDD6A1393D866C75B6D594E5 /* Pods-PhotosSelector.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PhotosSelector.release.xcconfig"; path = "Pods/Target Support Files/Pods-PhotosSelector/Pods-PhotosSelector.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -266,12 +270,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */,
+				E233868FE11EB57F946CA7AF /* Pods_PhotosSelector.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		25E4C55845DA409307837FF9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				71D2D21E4348554A6492FB89 /* Pods_PhotosSelector.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		7C32F3B51E3502C500403A64 /* CIFiltersExperimental */ = {
 			isa = PBXGroup;
 			children = (
@@ -487,6 +500,8 @@
 				7C89D66C1D4D9695000B5247 /* opencv2.framework */,
 				7CD377051D3D063A00BBFEA7 /* PhotosSelector */,
 				7CD377041D3D063A00BBFEA7 /* Products */,
+				F60416E68D5C0D15FC4F87B5 /* Pods */,
+				25E4C55845DA409307837FF9 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 			usesTabs = 0;
@@ -520,6 +535,15 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
+		F60416E68D5C0D15FC4F87B5 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				971C4E2EE05E9B49E8458F5C /* Pods-PhotosSelector.debug.xcconfig */,
+				DDD6A1393D866C75B6D594E5 /* Pods-PhotosSelector.release.xcconfig */,
+			);
+			name = Pods;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -527,10 +551,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7CD377141D3D063A00BBFEA7 /* Build configuration list for PBXNativeTarget "PhotosSelector" */;
 			buildPhases = (
+				B4CD168330E8164276EA88D8 /* [CP] Check Pods Manifest.lock */,
 				7CD376FF1D3D063A00BBFEA7 /* Sources */,
 				7CD377001D3D063A00BBFEA7 /* Frameworks */,
 				7CD377011D3D063A00BBFEA7 /* Resources */,
 				7C15D7271D7848CB000CBB57 /* ShellScript */,
+				665A0E0D5E0363AD92E52EDF /* [CP] Embed Pods Frameworks */,
+				610739E588986AB39620C0D0 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -623,6 +650,36 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		610739E588986AB39620C0D0 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-PhotosSelector/Pods-PhotosSelector-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		665A0E0D5E0363AD92E52EDF /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-PhotosSelector/Pods-PhotosSelector-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		7C15D7271D7848CB000CBB57 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -635,6 +692,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "TAGS=\"TODO:|FIXME:\"\nfind \"${SRCROOT}\" \\( -name \"*.cpp\" -or -name \"*.hpp\" -name \"*.h\" -or -name \"*.mm\" -or -name \"*.m\" -or -name \"*.swift\" \\) -print0 | xargs -0 egrep --with-filename --line-number --only-matching \"($TAGS).*\\$\" | perl -p -e \"s/($TAGS)/ warning: \\$1/\"\n";
+		};
+		B4CD168330E8164276EA88D8 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_ROOT}/../Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -810,6 +882,7 @@
 		};
 		7CD377151D3D063A00BBFEA7 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 971C4E2EE05E9B49E8458F5C /* Pods-PhotosSelector.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 53M39S38UX;
@@ -828,6 +901,7 @@
 		};
 		7CD377161D3D063A00BBFEA7 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DDD6A1393D866C75B6D594E5 /* Pods-PhotosSelector.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 53M39S38UX;
