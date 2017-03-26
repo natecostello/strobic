@@ -57,7 +57,6 @@
 		7C5977E41E342606003F5703 /* TFSSelectionIndicatorView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
 		7C85CECC1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */; };
-		7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C89D66C1D4D9695000B5247 /* opencv2.framework */; };
 		7C89D6751D4E5DC4000B5247 /* UIImage+Rotate.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */; };
 		7C89D6761D4E5DC4000B5247 /* UIImage+OpenCV.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6721D4E5DC4000B5247 /* UIImage+OpenCV.mm */; };
 		7C89D6771D4E5DC4000B5247 /* CIImage+OpenCV.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7C89D6741D4E5DC4000B5247 /* CIImage+OpenCV.mm */; };
@@ -185,7 +184,6 @@
 		7C85CEC81D4047F200504B5A /* TFSBurstSelectCollectionViewCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSBurstSelectCollectionViewCell.h; sourceTree = "<group>"; };
 		7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSBurstSelectCollectionViewCell.m; sourceTree = "<group>"; };
 		7C85CECA1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSBurstSelectCollectionViewCell.xib; sourceTree = "<group>"; };
-		7C89D66C1D4D9695000B5247 /* opencv2.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = opencv2.framework; sourceTree = "<group>"; };
 		7C89D66F1D4E5DC4000B5247 /* UIImage+Rotate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImage+Rotate.h"; sourceTree = "<group>"; };
 		7C89D6701D4E5DC4000B5247 /* UIImage+Rotate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIImage+Rotate.m"; sourceTree = "<group>"; };
 		7C89D6711D4E5DC4000B5247 /* UIImage+OpenCV.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIImage+OpenCV.h"; sourceTree = "<group>"; };
@@ -269,7 +267,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7C89D66D1D4D9695000B5247 /* opencv2.framework in Frameworks */,
 				E233868FE11EB57F946CA7AF /* Pods_PhotosSelector.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -497,7 +494,6 @@
 		7CD376FA1D3D063A00BBFEA7 = {
 			isa = PBXGroup;
 			children = (
-				7C89D66C1D4D9695000B5247 /* opencv2.framework */,
 				7CD377051D3D063A00BBFEA7 /* PhotosSelector */,
 				7CD377041D3D063A00BBFEA7 /* Products */,
 				F60416E68D5C0D15FC4F87B5 /* Pods */,
