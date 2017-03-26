@@ -11,6 +11,8 @@
 #import "TFSPhotoStore.h"
 #import "TFSUtility.h"
 #import "TFSStateTracker.h"
+#import <Fabric/Fabric.h>
+#import <Crashlytics/Crashlytics.h>
 
 @interface TFSAppDelegate ()
 
@@ -35,7 +37,7 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
     NSLog(@"TFSAppDelegate didFinishLaunchingWithOptions called");
-    
+    [Fabric with:@[[Crashlytics class]]];
     // If state restoration did not occur, set up VC hierarchy
     if (!self.window.rootViewController)
     {
