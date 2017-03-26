@@ -12,6 +12,7 @@
 #import "TFSPhotoSelectCollectionViewCell.h"
 #import "TFSPhotoStore.h"
 #import "TFSStateTracker.h"
+#import "TFSTutorial.h"
 
 @interface TFSStampViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UICollectionViewDelegate, UICollectionViewDataSource, UINavigationControllerDelegate>
 
@@ -29,7 +30,12 @@
 @property (weak, nonatomic) IBOutlet UICollectionView *collectionView;
 @property (nonatomic) CGSize gridThumbnailSize;
 @property (nonatomic) CIContext *ciContext;
+@property (weak, nonatomic) IBOutlet UIView *thresholdView;
+@property (weak, nonatomic) IBOutlet UIView *fadeOutView;
+@property (weak, nonatomic) IBOutlet UIView *fadeInView;
+@property (weak, nonatomic) IBOutlet UIBarButtonItem *timeStampBarButton;
 
+@property (nonatomic, strong) TFSTutorial *tutorial;
 //Initial TFSUtility Parameters
 @property (nonatomic) NSNumber *savedStartOpacity;
 @property (nonatomic) NSNumber *savedEndOpacity;
@@ -97,6 +103,10 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     self.collectionView.allowsMultipleSelection = YES;
     // CollectionView Persistance
     self.collectionView.restorationIdentifier = collectionViewRestorationIdentifierString;
+    
+    //Hidiing 3rd MysterySlider
+    [self.thresholdSlider setHidden:YES];
+    [self.thresholdView setHidden:YES];
     
 }
 
@@ -604,7 +614,37 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
 
 - (void)setupTooltipsForTutorial
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     
+    
+    // setup array of text for tool tips
+    NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
+    [tooltipTextArray addObject:@"Tap to deselect or reselect source images.  A minimum of four source images are required."];
+    [tooltipTextArray addObject:@"This slider will fade in the captured action from more to less transparent."];
+    [tooltipTextArray addObject:@"This slider will fade out the captured action from less to more transparent."];
+    [tooltipTextArray addObject:@"Use this button to reprocess the Strobic image after changing any settings."];
+    
+    // setup array of tool tip target view
+    NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
+    [tooltipTargetArray addObject:[[self.collectionView visibleCells] firstObject]];
+    [tooltipTargetArray addObject:self.fadeInView];
+    [tooltipTargetArray addObject:self.fadeOutView];
+    [tooltipTargetArray addObject:self.timeStampBarButton];
+    
+    
+    
+    
+    // setup array of tool tip arrow direction
+    NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    
+    // call TFSTutorial
+    self.tutorial = [[TFSTutorial alloc] init];
+    [self.tutorial doTutorial:tooltipTextArray tooltipTargetArray:tooltipTargetArray tooltipArrowArray:tooltipArrowArray
+        tooltipPresentingView:self.view];
 }
 
 @end

@@ -12,6 +12,7 @@
 #import "TFSStampViewController.h"
 #import "TFSStateTracker.h"
 #import <MessageUI/MessageUI.h>
+#import "TFSTutorial.h"
 
 
 @interface TFSDisplayViewController () <UIScrollViewDelegate, TFSUtilityProgressUser, UINavigationControllerDelegate, MFMailComposeViewControllerDelegate>
@@ -25,6 +26,8 @@
 @property Boolean userNotifiedOfDownload;
 
 @property (nonatomic) CIContext *ciContext;
+
+@property (nonatomic, strong) TFSTutorial *tutorial;
 
 @end
 
@@ -452,7 +455,28 @@
 
 - (void)setupTooltipsForTutorial
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
     
+    
+    // setup array of text for tool tips
+    NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
+    [tooltipTextArray addObject:@"This button will allow changing transparency and source images."];
+    [tooltipTextArray addObject:@"This button will bring up options to save or share the Strobic image."];
+    
+    // setup array of tool tip target view
+    NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
+    [tooltipTargetArray addObject:self.navigationItem.rightBarButtonItem];
+    [tooltipTargetArray addObject:self.actionButton];
+    
+    // setup array of tool tip arrow direction
+    NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionUp]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    
+    // call TFSTutorial
+    self.tutorial = [[TFSTutorial alloc] init];
+    [self.tutorial doTutorial:tooltipTextArray tooltipTargetArray:tooltipTargetArray tooltipArrowArray:tooltipArrowArray
+        tooltipPresentingView:self.navigationController.view];
 }
 
 @end
