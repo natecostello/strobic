@@ -17,6 +17,7 @@
 #import <MessageUI/MessageUI.h>
 #import "TFSDemoLoader.h"
 #import "TFSStateTracker.h"
+#import "TFSTutorial.h"
 
 @import Photos;
 
@@ -37,6 +38,7 @@
 @property (nonatomic, strong) UIBarButtonItem *emailButton;
 @property (nonatomic, strong) UIBarButtonItem *tutorialButton;
 
+@property (nonatomic, strong) TFSTutorial *tutorial;
 
 @end
 
@@ -195,7 +197,7 @@ static int burstRow = 0;
     {
         //set up first run popups
         [self setupTooltipsForInitialRun];
-        [TFSStateTracker stateTracker].isFirstRun = NO;
+        //[TFSStateTracker stateTracker].isFirstRun = NO;
     }
 }
 - (void)didReceiveMemoryWarning {
@@ -586,6 +588,27 @@ static int burstRow = 0;
 
 - (void)setupTooltipsForInitialRun
 {
+    NSLog(@"%s", __PRETTY_FUNCTION__);
+    
+    // setup array of text for tool tips
+    NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
+    [tooltipTextArray addObject:@"This button will launch a tutorial."];
+    [tooltipTextArray addObject:@"Use this button to email the developer directly with any feedback or questions"];
+    
+    // setup array of tool tip target view
+    NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
+    [tooltipTargetArray addObject:self.tutorialButton];
+    [tooltipTargetArray addObject:self.emailButton];
+    
+    // setup array of tool tip arrow direction
+    NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
+    
+    // call TFSTutorial
+    self.tutorial = [[TFSTutorial alloc] init];
+    [self.tutorial doTutorial:tooltipTextArray tooltipTargetArray:tooltipTargetArray tooltipArrowArray:tooltipArrowArray
+        tooltipPresentingView:self.navigationController.view];
     
 }
 
