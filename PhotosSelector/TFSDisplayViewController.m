@@ -39,7 +39,7 @@
 // This is the designated initializer
 - (instancetype)init
 {
-    NSLog(@"TFSDisplayViewController init called");
+   //NSLog(@"TFSDisplayViewController init called");
     self = [super initWithNibName:@"TFSDisplayViewController" bundle:nil];
     
     if (self)
@@ -69,7 +69,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     
-    NSLog(@"TFSDisplayViewController viewDidLoad called");
+   //NSLog(@"TFSDisplayViewController viewDidLoad called");
     // Do any additional setup after loading the view from its nib.
     // Note: The assignments below had to happend in viewDidLoad to work
     self.progressBar.hidden = YES;
@@ -90,7 +90,7 @@
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
-    NSLog(@"TFSDisplayViewController viewWillAppear called");
+   //NSLog(@"TFSDisplayViewController viewWillAppear called");
     
     // set self as progressUser to TFSUtility
     [TFSUtility utility].progressUser = self;
@@ -120,13 +120,13 @@
     
     if ([TFSUtility utility].validDisplayResolutionImage && [TFSUtility utility].validOutputResolutionImage)
     {
-        NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
+       //NSLog(@"validDisplayResolutionImage found in TFSDisplayVC viewWillAppear");
         [self showImage];
         self.actionButton.enabled = YES;
         self.emailButton.enabled = YES;
         self.navigationItem.rightBarButtonItem.enabled = YES;
     } else {
-        NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
+       //NSLog(@"validDisplayResolutionImage NOT found in TFSDisplayVC viewWillAppear");
         self.actionButton.enabled = NO;
         self.emailButton.enabled = NO;
         self.navigationItem.rightBarButtonItem.enabled = NO;
@@ -156,13 +156,13 @@
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
-    NSLog(@"TFSDisplayViewController viewWillDisappear called");
+   //NSLog(@"TFSDisplayViewController viewWillDisappear called");
     self.stampImageView.image = nil;
 }
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+   //NSLog(@"%s called", __PRETTY_FUNCTION__);
     return UIInterfaceOrientationMaskAllButUpsideDown;
 }
 
@@ -185,7 +185,7 @@
 #pragma mark - Stamping
 - (void)timeStamp
 {
-    NSLog(@"TFSDisplayViewController timeStamp called");
+   //NSLog(@"TFSDisplayViewController timeStamp called");
     // Clear images
     self.stampImageView.image = nil;
     
@@ -202,7 +202,7 @@
 
 - (void)showImage
 {
-    NSLog(@"TFSDisplayViewController showImage called");
+   //NSLog(@"TFSDisplayViewController showImage called");
     @autoreleasepool {
         TFSUtility *utility = [TFSUtility utility];
         CIImage *ciImage = utility.displayResolutionImage;
@@ -254,7 +254,7 @@
     [mc setToRecipients:toRecipents];
     
     if (![MFMailComposeViewController canSendMail]) {
-        NSLog(@"Mail services are not available.");
+       //NSLog(@"Mail services are not available.");
         return;
     }
     // Present mail view controller on screen
@@ -263,7 +263,7 @@
 
 - (void)pushStampViewController
 {
-    NSLog(@"TFSDisplayViewController pushStampViewController called");
+   //NSLog(@"TFSDisplayViewController pushStampViewController called");
     // Push the (edit) stampViewController
     TFSStampViewController *stampVC = [[TFSStampViewController alloc] init];
     //[self.navigationController pushViewController:stampVC animated:YES];
@@ -277,23 +277,23 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.progressBar setProgress:progress];
-        NSLog(@"Percent Complete: %f", progress);
+       //NSLog(@"Percent Complete: %f", progress);
     });
 }
 
 - (void)displayResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController displayResolutionImageComplete called");
+   //NSLog(@"TFSDisplayViewController displayResolutionImageComplete called");
 }
 
 - (void)fullResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController fullResolutionImageComplete called");
+   //NSLog(@"TFSDisplayViewController fullResolutionImageComplete called");
 }
 
 - (void)outputResolutionImageComplete
 {
-    NSLog(@"TFSDisplayViewController outputResolutionImageComplete called");
+   //NSLog(@"TFSDisplayViewController outputResolutionImageComplete called");
     dispatch_async(dispatch_get_main_queue(), ^{
         [self showImage];
         self.actionButton.enabled = YES;
@@ -306,7 +306,7 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
+       //NSLog(@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence.");
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Unrelated Images"
                                                                        message:@"At least one selected image had insufficient relation to others.  Ensure that all selected images are part of the same sequence."
@@ -338,7 +338,7 @@
             [self.downloadProgressBar setProgress:progress];
         }
         
-        NSLog(@"TFSDisplayViewController downloadProgressAt called");
+       //NSLog(@"TFSDisplayViewController downloadProgressAt called");
         
         if ((![TFSStateTracker stateTracker].userNotifiedOfDownload) && (progress > 0.2)) //TODO: Find a better way to avoid simultaneous presentation of UIAlertControllers (HACK)
         {
@@ -362,7 +362,7 @@
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         
-        NSLog(@"TFSDisplayViewController downloadError called");
+       //NSLog(@"TFSDisplayViewController downloadError called");
         
         
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Image Download Error."
@@ -389,16 +389,16 @@
     switch (result)
     {
         case MFMailComposeResultCancelled:
-            NSLog(@"Mail cancelled");
+           //NSLog(@"Mail cancelled");
             break;
         case MFMailComposeResultSaved:
-            NSLog(@"Mail saved");
+           //NSLog(@"Mail saved");
             break;
         case MFMailComposeResultSent:
-            NSLog(@"Mail sent");
+           //NSLog(@"Mail sent");
             break;
         case MFMailComposeResultFailed:
-            NSLog(@"Mail sent failure: %@", [error localizedDescription]);
+           //NSLog(@"Mail sent failure: %@", [error localizedDescription]);
             break;
         default:
             break;
@@ -413,14 +413,14 @@
 #pragma mark - UIViewControllerRestoration protocol methods
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder
 {
-    NSLog(@"TFSDisplayViewController viewControllerWithRestorationIdentifierPath called");
+   //NSLog(@"TFSDisplayViewController viewControllerWithRestorationIdentifierPath called");
     return [[self alloc] init];
 }
 
 #pragma mark - GestureResponses
 - (void)respondToTapGesture
 {
-    NSLog(@"Tap Registered");
+   //NSLog(@"Tap Registered");
     self.navigationController.navigationBar.hidden = !self.navigationController.navigationBar.hidden;
     self.navigationController.toolbar.hidden = !self.navigationController.toolbar.hidden;
     //self.toolBar.hidden = !self.toolBar.hidden;
@@ -435,12 +435,12 @@
 
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+   //NSLog(@"%s called", __PRETTY_FUNCTION__);
     if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
     {
-        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+       //NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
         UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
-        NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
+       //NSLog(@"[viewController navCSupportedInterfaceOrientations] = %lu", (unsigned long)[vc navigationControllerSupportedInterfaceOrientations:navigationController]);
         
         navigationController.delegate = vc;
     }
@@ -455,7 +455,7 @@
 
 - (void)setupTooltipsForTutorial
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     
     // setup array of text for tool tips

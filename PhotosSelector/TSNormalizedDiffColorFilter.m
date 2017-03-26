@@ -25,7 +25,7 @@ static CIColorKernel *normalizedDiffColorKernel = nil;
         
         //NSMutableArray *messageLog = [NSMutableArray array];
         //NSArray *kernels = [[CIColorKernel class] performSelector:@selector(kernelsWithString:messageLog:) withObject:code withObject:messageLog];
-        //if ( messageLog.count > 0) NSLog(@"Error: %@", messageLog.description);
+        //if ( messageLog.count > 0)//NSLog(@"Error: %@", messageLog.description);
         
         NSArray *kernels = [CIColorKernel kernelsWithString:code];
         normalizedDiffColorKernel = kernels[0];

@@ -89,7 +89,7 @@ static int stateCount = 9;  // must always reflect the count of a properly popul
         
         if (state)
         {
-            NSLog(@"initializing TFSStateTracker from archive");
+           //NSLog(@"initializing TFSStateTracker from archive");
             _demoHasBeenInstalled = [state[demoHasBeenInstalledIndex] boolValue]; //TODO: remove no longer used
             _userNotifiedOfDownload = [state[userNotifiedOfDownloadIndex] boolValue];
             _demoImageLocalIDsByFileName = state[demoImageLocalIDsByFileNameIndex];
@@ -101,19 +101,19 @@ static int stateCount = 9;  // must always reflect the count of a properly popul
             _stampingVCTutorialNotComplete = [state[stampingVCTutorialNotCompleteIndex] boolValue];
             
             
-            NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
-            NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
-            NSLog(@"self.demoImageLocalIDsByFileName = %@", self.demoImageLocalIDsByFileName);
-            NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
-            NSLog(@"self.inTutorialMode = %hhu", self.inTutorialMode);
-            NSLog(@"self.isFirstRun = %hhu", self.isFirstRun);
-            NSLog(@"self.photoSelectVCTutorialNotComplete = %hhu", self.photoSelectVCTutorialNotComplete);
-            NSLog(@"self.displayVCTutorialNotComplete = %hhu", self.displayVCTutorialNotComplete);
-            NSLog(@"self.stampingVCTutorialNotComplete = %hhu", self.stampingVCTutorialNotComplete);
+           //NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
+           //NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+           //NSLog(@"self.demoImageLocalIDsByFileName = %@", self.demoImageLocalIDsByFileName);
+           //NSLog(@"self.demoAssetLocalIDs = %@", self.demoAssetLocalIDs);
+           //NSLog(@"self.inTutorialMode = %hhu", self.inTutorialMode);
+           //NSLog(@"self.isFirstRun = %hhu", self.isFirstRun);
+           //NSLog(@"self.photoSelectVCTutorialNotComplete = %hhu", self.photoSelectVCTutorialNotComplete);
+           //NSLog(@"self.displayVCTutorialNotComplete = %hhu", self.displayVCTutorialNotComplete);
+           //NSLog(@"self.stampingVCTutorialNotComplete = %hhu", self.stampingVCTutorialNotComplete);
             
             
         } else {
-            NSLog(@"initializing TFSStateTracker fresh");
+           //NSLog(@"initializing TFSStateTracker fresh");
             _demoHasBeenInstalled = NO; //TODO: remove no longer used
             _userNotifiedOfDownload = NO;
             _demoImageLocalIDsByFileName = [[NSMutableDictionary alloc] init];
@@ -133,11 +133,11 @@ static int stateCount = 9;  // must always reflect the count of a properly popul
 
 - (NSArray *)restoreState
 {
-    NSLog(@"TFSStateTracker restoreState called");
+   //NSLog(@"TFSStateTracker restoreState called");
     NSString *path = [self stateTrackerStateArchivePath];
     
     NSArray *state = [NSKeyedUnarchiver unarchiveObjectWithFile:path];
-    NSLog(@"TFSStateTracker restoreState: unarchived state NSArray = %@", state);
+   //NSLog(@"TFSStateTracker restoreState: unarchived state NSArray = %@", state);
     
     // Not sure if this is really necessary.  I think it defaults to nil of it can't pull anything from NSKeyedUnarchiver
     if (!state)
@@ -158,9 +158,9 @@ static int stateCount = 9;  // must always reflect the count of a properly popul
 
 - (BOOL)saveState
 {
-    NSLog(@"TFSStateTracker saveState called");
-    NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
-    NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
+   //NSLog(@"TFSStateTracker saveState called");
+   //NSLog(@"self.demoHasBeenInstalled = %hhu", self.demoHasBeenInstalled); //TODO: remove no longer used
+   //NSLog(@"self.userNotifiedOfDownload = %hhu", self.userNotifiedOfDownload);
     
     NSArray *state = @[[NSNumber numberWithBool:self.demoHasBeenInstalled],
                        [NSNumber numberWithBool:self.userNotifiedOfDownload],
