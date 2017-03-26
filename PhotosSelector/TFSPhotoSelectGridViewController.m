@@ -18,6 +18,7 @@
 #import <MessageUI/MessageUI.h>
 #import "TFSStateTracker.h"
 #import "TFSTutorial.h"
+#import "TFSDemoLoader.h"
 
 @interface TFSPhotoSelectGridViewController () <PHPhotoLibraryChangeObserver, UIDataSourceModelAssociation, UINavigationControllerDelegate, UICollectionViewDelegateFlowLayout, MFMailComposeViewControllerDelegate>
 
@@ -833,7 +834,52 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     NSLog(@"TFSPhotoSelectGVC decodeRestorableStateWithCoder called");
     
     //if inTutorialMode
-    
+    if ([TFSStateTracker stateTracker].inTutorialMode)
+    {
+        //set value for self.assetCollection
+        PHAssetCollection *demoCollection = [TFSDemoLoader retrieveDemoCollection];
+        self.assetCollection = demoCollection;
+        
+        //set value for self.assetFetchResults
+        PHFetchOptions *fetchOptions = [PHFetchOptions new];
+        fetchOptions.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:YES]];
+        PHFetchResult *demoFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:[[TFSStateTracker stateTracker].demoAssetLocalIDs copy] options:fetchOptions];
+        self.assetsFetchResults = demoFetchResult;
+        
+        //set value for self.selectedAssets
+        NSArray *selectedLocalIdentifierStrings = [coder decodeObjectForKey:@"selectedAssetStrings"];
+        
+        self.selectedPHAssets = [[self convertArrayOfIdentifierStringsToArrayOfAssets:selectedLocalIdentifierStrings] mutableCopy];
+        
+        // Check that all selectedAssetStrings are still valid selections (ie haven't been deleted)
+        // Has to be done this way, because invalid strings won't ever result in a PHAsset in self.selectedPHAssets
+        // so a call to [self invalidSelectedAssets] will not catch it
+        
+        if ([self.selectedPHAssets count] != [selectedLocalIdentifierStrings count])
+        {
+            NSLog(@"decodeRestorableState:");
+            NSLog(@"User or Application has deleted one of the selected assets, and is an asshat.  Popping back to root view controller");
+            
+            // Getting main thread since this is a UI thing and I think decodeRestorable... is called on non-main thread.
+            // Doing this got rid of a console message:
+            //"http://stackoverflow.com/questions/6809593/unbalanced-calls-to-begin-end-appearance-transitions-for-firstviewcontroller-0"
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self.navigationController popToRootViewControllerAnimated:NO];
+            });
+            return;
+        }
+        
+        NSLog(@"self.assetsFetchResults = %@", self.assetsFetchResults);
+        
+        // decode collectionView content offset
+        NSLog(@"setting CollectionView Content Offset");
+        NSValue *contentOffsetValue = [coder decodeObjectForKey:@"contentOffset"];
+        CGPoint contentOffset = [contentOffsetValue CGPointValue];
+        [self.collectionView setContentOffset:contentOffset animated:NO];
+        
+        //last
+        return;
+    }
     
     // decode assetCollection
     NSString *assetCollectionLocalID = [coder decodeObjectForKey:@"assetCollectionLocalID"];
@@ -994,16 +1040,19 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // setup array of text for tool tips
     NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
-    [tooltipTextArray addObject:@"Tap source images to select them for processing.  Select at least four source images."];
+    [tooltipTextArray addObject:@"Use this button to email the developer directly with any feedback or questions"];
+    [tooltipTextArray addObject:@"Tap source images to select them for processing.  Select at least four source images. The more the merrier!"];
     [tooltipTextArray addObject:@"This button will process the selected images to produce a Strobic image."];
     
     // setup array of tool tip target view
     NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
+    [tooltipTargetArray addObject:self.emailButton];
     [tooltipTargetArray addObject:targetCell];
     [tooltipTargetArray addObject:self.timeStampBarButton];
     
     // setup array of tool tip arrow direction
     NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
+    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
     [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionUp]];
     [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
     

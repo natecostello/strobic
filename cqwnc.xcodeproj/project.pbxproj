@@ -54,6 +54,7 @@
 		7C4A9E9E1D6919CC001E9FC7 /* maxDifferenceTran.cikernel in Resources */ = {isa = PBXBuildFile; fileRef = 7C4A9E9D1D6919CC001E9FC7 /* maxDifferenceTran.cikernel */; };
 		7C4A9EA11D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */; };
 		7C54C3CC1D56078D00917570 /* TFSPhotoStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */; };
+		7C568F5B1E88312B00CD3A6F /* TFSTutorialBarButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C568F5A1E88312B00CD3A6F /* TFSTutorialBarButton.m */; };
 		7C5977E21E342576003F5703 /* TFSSelectionIndicatorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C5977E11E342576003F5703 /* TFSSelectionIndicatorView.m */; };
 		7C5977E41E342606003F5703 /* TFSSelectionIndicatorView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */; };
 		7C85CECB1D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C85CEC91D4047F200504B5A /* TFSBurstSelectCollectionViewCell.m */; };
@@ -181,6 +182,8 @@
 		7C4A9EA01D691A0E001E9FC7 /* TSMaxDifferenceTranFilter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TSMaxDifferenceTranFilter.m; sourceTree = "<group>"; };
 		7C54C3CA1D56078D00917570 /* TFSPhotoStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSPhotoStore.h; sourceTree = "<group>"; };
 		7C54C3CB1D56078D00917570 /* TFSPhotoStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSPhotoStore.m; sourceTree = "<group>"; };
+		7C568F591E88312B00CD3A6F /* TFSTutorialBarButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSTutorialBarButton.h; sourceTree = "<group>"; };
+		7C568F5A1E88312B00CD3A6F /* TFSTutorialBarButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSTutorialBarButton.m; sourceTree = "<group>"; };
 		7C5977E01E342576003F5703 /* TFSSelectionIndicatorView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TFSSelectionIndicatorView.h; sourceTree = "<group>"; };
 		7C5977E11E342576003F5703 /* TFSSelectionIndicatorView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TFSSelectionIndicatorView.m; sourceTree = "<group>"; };
 		7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = TFSSelectionIndicatorView.xib; sourceTree = "<group>"; };
@@ -487,6 +490,8 @@
 				7C99BE6C1E11D640009358AA /* TFSThresholdView.xib */,
 				7C99BE6D1E11D640009358AA /* TFSThresholdView.h */,
 				7C99BE6E1E11D640009358AA /* TFSThresholdView.m */,
+				7C568F591E88312B00CD3A6F /* TFSTutorialBarButton.h */,
+				7C568F5A1E88312B00CD3A6F /* TFSTutorialBarButton.m */,
 				7C99BE6F1E11D640009358AA /* TFSTimeStampBarButton.h */,
 				7C99BE701E11D640009358AA /* TFSTimeStampBarButton.m */,
 				7C5977E31E342606003F5703 /* TFSSelectionIndicatorView.xib */,
@@ -771,6 +776,7 @@
 				7C374F931D42E1860003B6C1 /* UICollectionView+Convenience.m in Sources */,
 				7C32F41F1E3CE25A00403A64 /* TSNormalizedColorFilter.m in Sources */,
 				7C89D6991D4E5E02000B5247 /* TSTranslationMatrix.m in Sources */,
+				7C568F5B1E88312B00CD3A6F /* TFSTutorialBarButton.m in Sources */,
 				7CCAA9911E51470F00547DFA /* TFSDemoLoader.m in Sources */,
 				7C89D6A21D4E5E02000B5247 /* TSMaxDifferenceFilter.m in Sources */,
 				7C89D6751D4E5DC4000B5247 /* UIImage+Rotate.m in Sources */,

@@ -619,7 +619,7 @@ static NSString * const collectionViewRestorationIdentifierString = @"StampColle
     
     // setup array of text for tool tips
     NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
-    [tooltipTextArray addObject:@"Tap to deselect or reselect source images.  A minimum of four source images are required."];
+    [tooltipTextArray addObject:@"Tap to deselect or reselect source images.  A minimum of four source images is required."];
     [tooltipTextArray addObject:@"This slider will fade in the captured action from more to less transparent."];
     [tooltipTextArray addObject:@"This slider will fade out the captured action from less to more transparent."];
     [tooltipTextArray addObject:@"Use this button to reprocess the Strobic image after changing any settings."];

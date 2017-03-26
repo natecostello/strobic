@@ -46,7 +46,8 @@
         UIBarButtonItem *targetBarButtonItem;
         Boolean targetIsView = NO;
         Boolean targetIsBarButtonItem = NO;
-        CGFloat width = 200.0f;
+        //CGFloat width = 200.0f;
+        CGFloat width = tooltipPresentingView.frame.size.width * 0.75f;
         
         if ([[self.tooltipTargetArray objectAtIndex:i] isKindOfClass:[UIBarButtonItem class]])
         {
@@ -84,6 +85,12 @@
                                                              width:width];
         }
     }
+    
+    // Set tooltip look and feel
+    [self.tooltipManager setBackgroundColourForAllTooltips:[UIColor blackColor]];
+    [self.tooltipManager setTextColourForAllTooltips:[UIColor whiteColor]];
+    [self.tooltipManager setFontForAllTooltips:[UIFont systemFontOfSize:20.0]];
+    
     NSLog(@"tooltips: %@",[self.tooltipManager tooltips]);
     [self.tooltipManager showNextTooltip];
 }

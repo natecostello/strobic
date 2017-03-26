@@ -18,6 +18,7 @@
 #import "TFSDemoLoader.h"
 #import "TFSStateTracker.h"
 #import "TFSTutorial.h"
+#import "TFSTutorialBarButton.h"
 
 @import Photos;
 
@@ -164,11 +165,15 @@ static int burstRow = 0;
     //Set collection view to account for tool bar
     //self.tableView.contentInset = UIEdgeInsetsMake(0.0, 0.0, toolbarHeight, 0.0);
     
-    // instantiate spacer and button
+    // instantiate spacer and buttons
     UIBarButtonItem *flexSpacer = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
     self.emailButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(emailDeveloper:)];
-    //TODO: Replace with a proper tutorial icon
-    self.tutorialButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemPlay target:self action:@selector(launchTutorial:)];
+    
+    TFSTutorialBarButton *tutorialBarButton = [[TFSTutorialBarButton alloc] initWithFrame:CGRectMake(0, 0, 45, 45)];
+    [tutorialBarButton addTarget:self action:@selector(launchTutorial:) forControlEvents:UIControlEventTouchUpInside];
+    self.tutorialButton = [[UIBarButtonItem alloc] initWithCustomView:tutorialBarButton];
+    
+    
     //toolbar.items = @[flexSpacer, emailButton];
     //self.navigationController.toolbar.items = @[flexSpacer, emailButton];
     //[self.navigationController setToolbarItems:@[flexSpacer, emailButton] animated:NO];
@@ -593,16 +598,13 @@ static int burstRow = 0;
     // setup array of text for tool tips
     NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
     [tooltipTextArray addObject:@"This button will launch a tutorial."];
-    [tooltipTextArray addObject:@"Use this button to email the developer directly with any feedback or questions"];
     
     // setup array of tool tip target view
     NSMutableArray *tooltipTargetArray = [[NSMutableArray alloc] init];
     [tooltipTargetArray addObject:self.tutorialButton];
-    [tooltipTargetArray addObject:self.emailButton];
     
     // setup array of tool tip arrow direction
     NSMutableArray *tooltipArrowArray = [[NSMutableArray alloc] init];
-    [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
     [tooltipArrowArray addObject:[NSNumber numberWithUnsignedInteger:tooltipArrowDirectionDown]];
     
     // call TFSTutorial
