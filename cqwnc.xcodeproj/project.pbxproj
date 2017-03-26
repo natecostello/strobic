@@ -554,6 +554,7 @@
 				7C15D7271D7848CB000CBB57 /* ShellScript */,
 				665A0E0D5E0363AD92E52EDF /* [CP] Embed Pods Frameworks */,
 				610739E588986AB39620C0D0 /* [CP] Copy Pods Resources */,
+				7C0371421E8775A700C2A31D /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -675,6 +676,19 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-PhotosSelector/Pods-PhotosSelector-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		7C0371421E8775A700C2A31D /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Fabric/run\" FABRIC_KEY_REMOVED FABRIC_KEY_REMOVED";
 		};
 		7C15D7271D7848CB000CBB57 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
