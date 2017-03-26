@@ -1040,7 +1040,7 @@ static NSString * const restorationIdentifierString = @"PhotoSelectCollectionVie
     
     // setup array of text for tool tips
     NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
-    [tooltipTextArray addObject:@"Use this button to email the developer directly with any feedback or questions"];
+    [tooltipTextArray addObject:@"Use this button to email the developer directly with any feedback or questions."];
     [tooltipTextArray addObject:@"Tap source images to select them for processing.  Select at least four source images. The more the merrier!"];
     [tooltipTextArray addObject:@"This button will process the selected images to produce a Strobic image."];
     
