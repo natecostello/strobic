@@ -16,34 +16,34 @@
     tt = (double)cv::getTickCount();
     CIContext *context = [CIContext contextWithOptions:NULL];
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CIContext: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CIContext: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGImageRef cgImg = [context createCGImage:self fromRect:self.extent];
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CGImageRef: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CGImageRef: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGColorSpaceRef colorSpace = CGImageGetColorSpace(cgImg);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CGColorSpaceRef: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CGColorSpaceRef: " << tt << " milliseconds." << '\n';
     
     //    CGFloat cols = self.size.width;
     tt = (double)cv::getTickCount();
     CGFloat cols = CGImageGetWidth(cgImg);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CGFloat width: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CGFloat width: " << tt << " milliseconds." << '\n';
     
     //    CGFloat rows = self.size.height;
     tt = (double)cv::getTickCount();
     CGFloat rows = CGImageGetHeight(cgImg);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CGFloat rows: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CGFloat rows: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     cv::Mat cvMat(rows, cols, CV_8UC4); // 8 bits per component, 4 channels
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create cv::Mat: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create cv::Mat: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGContextRef contextRef = CGBitmapContextCreate(cvMat.data,                 // Pointer to  data
@@ -55,22 +55,22 @@
                                                     kCGImageAlphaNoneSkipLast |
                                                     kCGBitmapByteOrderDefault); // Bitmap info flags
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to create CGContextRef: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to create CGContextRef: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGContextDrawImage(contextRef, CGRectMake(0, 0, cols, rows), cgImg);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to CGContextDrawImage: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to CGContextDrawImage: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGContextRelease(contextRef);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to CGContextRelease: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to CGContextRelease: " << tt << " milliseconds." << '\n';
     
     tt = (double)cv::getTickCount();
     CGImageRelease(cgImg);
     tt = 1000*((double)cv::getTickCount() - tt)/cv::getTickFrequency();
-    std::cout << "Time to CGImageRelease: " << tt << " milliseconds." << '\n';
+    //std::cout << "Time to CGImageRelease: " << tt << " milliseconds." << '\n';
     
     return cvMat;
 }
