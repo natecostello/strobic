@@ -96,7 +96,7 @@ static int burstRow = 0;
     NSArray *smartAlbums = @[bursts, cameraRoll, recentlyAdded, favorites];
     
     // debug
-    NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
+   //NSLog(@"in initializer, smartAlbums = %@", smartAlbums);
     
     PHFetchResult *topLevelUserCollections = [PHCollectionList fetchTopLevelUserCollectionsWithOptions:nil];
     
@@ -131,7 +131,7 @@ static int burstRow = 0;
 
 - (void)viewWillAppear:(BOOL)animated
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // Anytime we pop to this View Controller, we end the tutorial/demo
     [TFSStateTracker stateTracker].inTutorialMode = NO;
@@ -183,14 +183,14 @@ static int burstRow = 0;
 
 - (void)viewDidAppear:(BOOL)animated
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     [super viewDidAppear:animated];
     
     PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
-    NSLog(@"Status = %ld, StatusAuthorized = %ld", (long)status, (long)PHAuthorizationStatusAuthorized);
+   //NSLog(@"Status = %ld, StatusAuthorized = %ld", (long)status, (long)PHAuthorizationStatusAuthorized);
     if (status != PHAuthorizationStatusAuthorized)
     {
-        NSLog(@"Based on status not authorized, launching authorization view controller");
+       //NSLog(@"Based on status not authorized, launching authorization view controller");
         // Get status using AuthorizationViewController
         TFSAuthorizationViewController *avc = [[TFSAuthorizationViewController alloc] init];
         [self.navigationController presentViewController:avc animated:NO completion:nil];
@@ -219,13 +219,13 @@ static int burstRow = 0;
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     return self.sectionFetchResults.count;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     PHFetchResult *fetchResult = self.sectionFetchResults[section];
     return fetchResult.count;
 }
@@ -243,12 +243,12 @@ static int burstRow = 0;
         NSArray *smartAlbums = self.sectionFetchResults[indexPath.section];
         PHFetchResult *smartAlbumFetchResult = smartAlbums[indexPath.row];
         collection = [smartAlbumFetchResult firstObject];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+       //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
         
     } else {
         PHFetchResult *userAlbumFetchResult = self.sectionFetchResults[indexPath.section];
         collection = userAlbumFetchResult[indexPath.row];
-        NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
+       //NSLog(@"Class type of collection is %@", NSStringFromClass([collection class]));
     }
     cell.textLabel.text = collection.localizedTitle;
     cell.textLabel.textAlignment = NSTextAlignmentCenter;
@@ -373,7 +373,7 @@ static int burstRow = 0;
 #pragma mark - PHPhotoLibraryChangeObserver
 
 - (void)photoLibraryDidChange:(PHChange *)changeInstance {
-    NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
+   //NSLog(@"in PhotoSourceViewController photoLibraryDidChange");
     /*
      Change notifications may be made on a background queue. Re-dispatch to the
      main queue before acting on the change as we'll be updating the UI.
@@ -422,10 +422,10 @@ static int burstRow = 0;
 
 - (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated
 {
-    NSLog(@"%s called", __PRETTY_FUNCTION__);
+   //NSLog(@"%s called", __PRETTY_FUNCTION__);
     if ([viewController.class conformsToProtocol:@protocol(UINavigationControllerDelegate)])
     {
-        NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
+       //NSLog(@"viewController to be shown does conform to UINavigationControllerDelegate");
         UIViewController <UINavigationControllerDelegate> *vc = (UIViewController <UINavigationControllerDelegate> *)viewController;
         navigationController.delegate = vc;
     }
@@ -458,7 +458,7 @@ static int burstRow = 0;
     [mc setToRecipients:toRecipents];
     
     if (![MFMailComposeViewController canSendMail]) {
-        NSLog(@"Mail services are not available.");
+       //NSLog(@"Mail services are not available.");
         return;
     }
     // Present mail view controller on screen
@@ -469,23 +469,23 @@ static int burstRow = 0;
 
 - (IBAction)launchTutorial:(id)sender
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // Setup the completion block to run after the demoPhotos are installed.
     //Fix warning about retention cycle
     __weak typeof(self) weakSelf = self;
     self.completionBlock = ^ (Boolean success){
-        NSLog(@"Completion Block Test");
+       //NSLog(@"Completion Block Test");
         __strong typeof(self) strongSelf = weakSelf;
         //NSLog(@"[self class] = %@", NSStringFromClass([self class]));
         if (success)
         {
-            NSLog(@"caller to completion block successful");
+           //NSLog(@"caller to completion block successful");
             //call next step of tutorial
             [strongSelf continueTutorial];
         } else
         {
-            NSLog(@"caller to completion block unsuccessful");
+           //NSLog(@"caller to completion block unsuccessful");
             //inform of error
         }
     };
@@ -503,7 +503,7 @@ static int burstRow = 0;
 
 - (void)continueTutorial
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     dispatch_async(dispatch_get_main_queue(), ^{
         
         [self unsetTutorialLoadingScreen];
@@ -523,12 +523,12 @@ static int burstRow = 0;
         
         
         PHAssetCollection *demoCollection = [TFSDemoLoader retrieveDemoCollection];
-        NSLog(@"demoCollection = %@", demoCollection);
+       //NSLog(@"demoCollection = %@", demoCollection);
         
         //IOS Bug?  using fetchAssetsInAssetCollection produces a type PHManualFetchResult which appears to ignore the fetch options and has count = 0.
         //PHFetchResult *demoFetchResult = [PHAsset fetchAssetsInAssetCollection:demoCollection options:fetchOptions];
         PHFetchResult *demoFetchResult = [PHAsset fetchAssetsWithLocalIdentifiers:[[TFSStateTracker stateTracker].demoAssetLocalIDs copy] options:fetchOptions];
-        NSLog(@"demoFetchResult = %@", demoFetchResult);
+       //NSLog(@"demoFetchResult = %@", demoFetchResult);
         
         TFSPhotoSelectGridViewController *photoSelectGVC = [[TFSPhotoSelectGridViewController alloc] init];
         photoSelectGVC.assetsFetchResults = demoFetchResult;
@@ -593,7 +593,7 @@ static int burstRow = 0;
 
 - (void)setupTooltipsForInitialRun
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
     
     // setup array of text for tool tips
     NSMutableArray *tooltipTextArray = [[NSMutableArray alloc] init];
@@ -621,16 +621,16 @@ static int burstRow = 0;
     switch (result)
     {
         case MFMailComposeResultCancelled:
-            NSLog(@"Mail cancelled");
+           //NSLog(@"Mail cancelled");
             break;
         case MFMailComposeResultSaved:
-            NSLog(@"Mail saved");
+           //NSLog(@"Mail saved");
             break;
         case MFMailComposeResultSent:
-            NSLog(@"Mail sent");
+           //NSLog(@"Mail sent");
             break;
         case MFMailComposeResultFailed:
-            NSLog(@"Mail sent failure: %@", [error localizedDescription]);
+           //NSLog(@"Mail sent failure: %@", [error localizedDescription]);
             break;
         default:
             break;

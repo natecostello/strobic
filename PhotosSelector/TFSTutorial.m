@@ -51,7 +51,7 @@
         
         if ([[self.tooltipTargetArray objectAtIndex:i] isKindOfClass:[UIBarButtonItem class]])
         {
-            NSLog(@"TooltipTarget is a barButtonItem");
+           //NSLog(@"TooltipTarget is a barButtonItem");
             targetBarButtonItem = [self.tooltipTargetArray objectAtIndex:i];
             targetIsView = NO;
             targetIsBarButtonItem = YES;
@@ -59,7 +59,7 @@
         
         if ([[self.tooltipTargetArray objectAtIndex:i] isKindOfClass:[UIView class]])
         {
-            NSLog(@"TooltipTarget is a view");
+           //NSLog(@"TooltipTarget is a view");
             targetView = [self.tooltipTargetArray objectAtIndex:i];
             targetIsView = YES;
             targetIsBarButtonItem = NO;
@@ -91,7 +91,7 @@
     [self.tooltipManager setTextColourForAllTooltips:[UIColor whiteColor]];
     [self.tooltipManager setFontForAllTooltips:[UIFont systemFontOfSize:20.0]];
     
-    NSLog(@"tooltips: %@",[self.tooltipManager tooltips]);
+   //NSLog(@"tooltips: %@",[self.tooltipManager tooltips]);
     [self.tooltipManager showNextTooltip];
 }
 

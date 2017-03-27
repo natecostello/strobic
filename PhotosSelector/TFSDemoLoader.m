@@ -66,15 +66,15 @@
         }
         
     } completionHandler:^(BOOL success, NSError *error) {
-        NSLog(@"Finished adding demo assets, maybe = %@", (success ? @"Success" : error));
+       //NSLog(@"Finished adding demo assets, maybe = %@", (success ? @"Success" : error));
         completionBlock(success);
     }];
 }
 
 + (PHAssetCollection *)retrieveDemoCollection
 {
-    NSLog(@"%s", __PRETTY_FUNCTION__);
-    NSLog(@"[TFSStateTracker stateTracker].demoAssetLocalIDs = %@", [TFSStateTracker stateTracker].demoAssetLocalIDs);
+   //NSLog(@"%s", __PRETTY_FUNCTION__);
+   //NSLog(@"[TFSStateTracker stateTracker].demoAssetLocalIDs = %@", [TFSStateTracker stateTracker].demoAssetLocalIDs);
     
     NSMutableArray *demoPHAssetArray = [[NSMutableArray alloc] init];
     
