@@ -1,0 +1,10 @@
+kernel vec4 _invertColor(sampler source_image) // 1
+{
+vec4 pixValue; // 2
+pixValue = sample(source_image, samplerCoord(source_image)); // 3
+unpremultiply(pixValue); // 4
+pixValue.r = 1.0 - pixValue.r; // 5
+pixValue.g = 1.0 - pixValue.g;
+pixValue.b = 1.0 - pixValue.b;
+return premultiply(pixValue); // 6
+}

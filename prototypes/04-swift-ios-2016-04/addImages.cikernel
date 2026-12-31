@@ -1,0 +1,17 @@
+/*
+A Core Image kernel routine that adds two images.
+*/
+
+kernel vec4 _addImages(__sample srcImg, __sample additiveImg)
+{
+
+vec4 pix = srcImg;
+vec4 avg = additiveImg;
+
+pix.r = pix.r + avg.r;
+pix.g = pix.g + avg.g;
+pix.b = pix.b + avg.b;
+pix.a = 1.0;
+return pix;
+
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strobic - action sequences from burst photos</title>
+<meta name="description" content="Strobic was an iOS app that composited a burst of photos into a single action-sequence image, on the device. Retired; this page is an archive.">
+<link rel="canonical" href="https://natecostello.github.io/strobic/">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Strobic">
+<meta property="og:url" content="https://natecostello.github.io/strobic/">
+<meta property="og:title" content="Strobic - action sequences from burst photos">
+<meta property="og:description" content="A retired iOS app that turned a burst of photos into one image of the action, on the phone. How it worked, with source.">
+<meta property="og:image" content="https://natecostello.github.io/strobic/img/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A snowboarder shown many times along the arc of one jump against a blue sky.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --ink: #16181d; --muted: #5b6270; --line: #d9dde3; --bg: #fafaf8; --panel: #eceef1; --accent: #c8102e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #eceef1; --muted: #9aa2af; --line: #2e333b; --bg: #121417; --panel: #1c2026; --accent: #ff5a6e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 22px; margin: 56px 0 12px; }
+  p { margin: 0 0 14px; max-width: 64ch; }
+  .lede { font-size: 21px; color: var(--muted); }
+  .status { display: inline-block; margin: 0 0 20px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
+  .hero { display: grid; grid-template-columns: 1fr 270px; gap: 40px; align-items: start; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 36px; } }
+  figure.media { margin: 0; }
+  figure.media figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  video, .shots img, .gallery img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--panel); }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 560px) { .gallery { grid-template-columns: 1fr; } }
+  ul.facts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  ul.facts li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 170px 1fr; gap: 12px; }
+  ul.facts span { color: var(--muted); }
+  a { color: var(--accent); }
+  footer { margin-top: 64px; font-size: 14px; color: var(--muted); }
+  strong.k { color: var(--accent); font-weight: 600; }
+  .note { margin: 22px 0 0; padding: 10px 14px; border-left: 3px solid var(--line); color: var(--muted); font-size: 15px; }
+  .pipeline { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+  .pipeline li { position: relative; counter-increment: step; }
+  .pipeline svg { display: block; width: 100%; height: auto; background: var(--panel); border-radius: 8px; }
+  .pipeline h3 { margin: 10px 0 4px; font-size: 16px; }
+  .pipeline h3::before { content: counter(step) ". "; color: var(--accent); }
+  .pipeline p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .pipeline + p { margin-top: 22px; }
+  .pipeline li + li::before { content: ""; position: absolute; left: -11px; top: 38px; width: 8px; height: 8px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); }
+  .pipeline .f { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  .pipeline .g { stroke: var(--muted); stroke-width: 1; }
+  .pipeline .b { fill: var(--accent); }
+  .pipeline .m { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  ul.refs { padding-left: 20px; max-width: 70ch; font-size: 15px; }
+  ul.refs li { margin-bottom: 8px; }
+  h3.sub { font-size: 16px; margin: 22px 0 8px; }
+  .where { display: inline-block; margin-top: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .pipeline { grid-template-columns: 1fr; gap: 18px; }
+    .pipeline li { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: start; }
+    .pipeline h3 { margin-top: 0; }
+    .pipeline li + li::before { left: 60px; top: -14px; transform: rotate(135deg); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <span class="status">Retired iOS app - archive page</span>
+      <h1>Strobic</h1>
+      <p class="lede">Take a burst of photos. Get one image of the action.</p>
+      <p>Strobic composited a series of related photos into a single action sequence, automatically, in about a second per frame on an iPhone 7. All processing ran on the phone. Alignment was automatic, so no tripod was needed.</p>
+      <p><a href="https://github.com/natecostello/strobic">Source code on GitHub</a></p>
+      <p class="note">This page is a retrospective produced from the original source code and App Store materials. The archive and this page were prepared in December 2026 with AI coding assistant aid.</p>
+    </div>
+    <figure class="media">
+      <video controls playsinline preload="none" poster="img/app-preview-poster.jpg" width="720" height="1280">
+        <source src="img/app-preview.mp4" type="video/mp4">
+      </video>
+      <figcaption>The App Store preview video, 2017.</figcaption>
+    </figure>
+  </section>
+
+  <h2>What it produced</h2>
+  <p>Images made in the app, each from a single hand-held burst.</p>
+  <div class="gallery">
+    <img src="img/output-1.jpg" width="1280" height="960" loading="lazy" alt="A snowboarder shown many times along the arc of one jump against a blue sky, with a matching trail of shadows on the snow below.">
+    <img src="img/output-2.jpg" width="1280" height="960" loading="lazy" alt="A motocross rider shown several times through one jump over a dirt track.">
+    <img src="img/output-3.jpg" width="1280" height="960" loading="lazy" alt="A skier in red shown several times carving down a slope in front of a forested hill.">
+    <img src="img/output-4.jpg" width="1280" height="960" loading="lazy" alt="A skateboarder shown many times crossing a painted box in a skate park.">
+  </div>
+
+  <h2>How it worked</h2>
+  <ol class="pipeline">
+    <li><svg viewBox="0 0 120 80" role="img" aria-label="Three separate frames, the subject in a different place in each"><rect class="f" x="10" y="8" width="70" height="44" rx="2"/><rect class="f" x="25" y="18" width="70" height="44" rx="2" style="fill:var(--panel)"/><rect class="f" x="40" y="28" width="70" height="44" rx="2" style="fill:var(--panel)"/><circle class="b" cx="17.5" cy="36" r="3.5"/><circle class="b" cx="62" cy="23" r="3.5"/><circle class="b" cx="94" cy="54" r="3.5"/></svg><div><h3>Burst</h3><p>A hand-held series of frames. The subject moves and the camera drifts a little.</p></div></li>
+    <li><svg viewBox="0 0 120 80" role="img" aria-label="Frames warped so they overlap on a common background"><rect class="f" x="18" y="14" width="84" height="52" rx="2" transform="rotate(-5 60 40)" opacity="0.45"/><rect class="f" x="18" y="14" width="84" height="52" rx="2" transform="rotate(4 60 40)" opacity="0.45"/><rect class="f" x="18" y="14" width="84" height="52" rx="2"/><line class="g" x1="18" y1="52" x2="102" y2="52"/><circle class="b" cx="34" cy="42" r="4"/><circle class="b" cx="60" cy="28" r="4"/><circle class="b" cx="86" cy="42" r="4"/></svg><div><h3>Align</h3><p>Each frame is registered to the middle frame: AKAZE features, ratio-tested matches, RANSAC homography.</p><span class="where">CPU, OpenCV</span></div></li>
+    <li><svg viewBox="0 0 120 80" role="img" aria-label="Averaged image: background only, the subject has faded out"><rect class="f" x="18" y="14" width="84" height="52" rx="2"/><line class="g" x1="18" y1="52" x2="102" y2="52"/><circle class="b" cx="34" cy="42" r="4" opacity="0.12"/><circle class="b" cx="60" cy="28" r="4" opacity="0.12"/><circle class="b" cx="86" cy="42" r="4" opacity="0.12"/></svg><div><h3>Background</h3><p>The aligned frames are averaged, each pixel weighted by how many frames cover it. The subject averages away.</p><span class="where">GPU, custom kernels</span></div></li>
+    <li><svg viewBox="0 0 120 80" role="img" aria-label="One frame with the region that differs from the background outlined"><rect class="f" x="18" y="14" width="84" height="52" rx="2"/><line class="g" x1="18" y1="52" x2="102" y2="52"/><circle class="b" cx="60" cy="28" r="4"/><circle class="m" cx="60" cy="28" r="10"/></svg><div><h3>Compare</h3><p>Frame by frame, pixels that differ from the background by more than the result so far (plus a threshold) are mixed in.</p><span class="where">GPU, custom kernel</span></div></li>
+    <li><svg viewBox="0 0 120 80" role="img" aria-label="Final image: one background with the subject at every position"><rect class="f" x="18" y="14" width="84" height="52" rx="2"/><line class="g" x1="18" y1="52" x2="102" y2="52"/><circle class="b" cx="30" cy="46" r="4" opacity="0.35"/><circle class="b" cx="44" cy="34" r="4" opacity="0.5"/><circle class="b" cx="60" cy="28" r="4" opacity="0.65"/><circle class="b" cx="76" cy="34" r="4" opacity="0.8"/><circle class="b" cx="90" cy="46" r="4"/></svg><div><h3>Composite</h3><p>One image of the whole action. Threshold and per-frame opacity are adjustable, and changing them reruns only this step.</p></div></li>
+  </ol>
+  <p>The feature detection, matching and homography fit in the Align step are OpenCV library calls. My part of that step is the design around them: register at reduced resolution, scale the result back up, and store each frame as four warped corner points so the warp itself runs on the GPU at any size. The Background, Compare and Composite steps are my own Core Image kernels.</p>
+
+  <h2>In the app</h2>
+  <p>Screenshots from the App Store listing.</p>
+  <div class="shots">
+    <img src="img/app-select.jpg" width="621" height="1104" loading="lazy" alt="App screenshot captioned Select: a grid of burst frames with selection circles.">
+    <img src="img/app-edit.jpg" width="621" height="1104" loading="lazy" alt="App screenshot captioned Edit: the composite preview above a strip of frames and two opacity sliders.">
+    <img src="img/app-result.jpg" width="621" height="1104" loading="lazy" alt="App screenshot captioned Strobic: the finished image of a motocross rider repeated across one jump.">
+  </div>
+
+  <h2>Related work and methods</h2>
+  <p>Published work that inspired or parallels the approach, then the published methods the shipped code uses.</p>
+  <h3 class="sub">Inspiration and related work</h3>
+  <ul class="refs">
+    <li>A. Agarwala, M. Dontcheva, M. Agrawala, S. Drucker, A. Colburn, B. Curless, D. Salesin and M. Cohen. "Interactive Digital Photomontage." ACM SIGGRAPH, 2004. (Includes a stroboscopic example: build a background image, then keep what differs from it most.)</li>
+    <li>J. Davis. "Mosaics of Scenes with Moving Objects." IEEE Conference on Computer Vision and Pattern Recognition, 1998.</li>
+    <li>M. Uyttendaele, A. Eden and R. Szeliski. "Eliminating Ghosting and Exposure Artifacts in Image Mosaics." IEEE Conference on Computer Vision and Pattern Recognition, 2001. (This paper and the one above find regions that differ between aligned images in order to remove moving objects. Strobic keeps them.)</li>
+    <li>R. Szeliski. "Image Alignment and Stitching: A Tutorial." Foundations and Trends in Computer Graphics and Vision 2(1), 2006.</li>
+    <li>M. Brown and D. G. Lowe. "Automatic Panoramic Image Stitching using Invariant Features." International Journal of Computer Vision 74(1), 2007.</li>
+    <li>D. G. Lowe. "Distinctive Image Features from Scale-Invariant Keypoints." International Journal of Computer Vision 60(2), 2004. (Source of the ratio test used to filter feature matches.)</li>
+  </ul>
+  <h3 class="sub">Methods in the shipped code</h3>
+  <ul class="refs">
+    <li>P. F. Alcantarilla, J. Nuevo and A. Bartoli. "Fast Explicit Diffusion for Accelerated Features in Nonlinear Scale Spaces." British Machine Vision Conference, 2013. (AKAZE, the feature detector used for alignment.)</li>
+    <li>M. A. Fischler and R. C. Bolles. "Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography." Communications of the ACM 24(6), 1981. (RANSAC, used to fit the homography.)</li>
+    <li>K. Zuiderveld. "Contrast Limited Adaptive Histogram Equalization." Graphics Gems IV, 1994. (CLAHE, an optional contrast step before feature detection.)</li>
+    <li><a href="https://opencv.org/">OpenCV</a> 3.1, including its stitching sample, and the foundry <a href="https://github.com/foundry/OpenCVSwiftStitch">OpenCVSwiftStitch</a> example project (MIT licence), which was the starting point for the first iOS prototype.</li>
+    <li>Apple's <a href="https://developer.apple.com/documentation/coreimage">Core Image</a> framework and <a href="https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CIKernelLangRef/Introduction/Introduction.html">Core Image Kernel Language</a>, used for all GPU stages.</li>
+  </ul>
+
+  <h2>Details</h2>
+  <ul class="facts">
+    <li><span>Platform</span><div>iOS (iPhone and iPad)</div></li>
+    <li><span>Languages</span><div>Objective-C, Objective-C++, C++, GLSL (Core Image kernels)</div></li>
+    <li><span>Image processing</span><div>OpenCV for registration (CPU); six custom Core Image kernels for averaging and compositing (GPU)</div></li>
+    <li><span>On the App Store</span><div>April 2017 to October 2019</div></li>
+    <li><span>Status</span><div>Retired. <a href="https://github.com/natecostello/strobic">Source archived</a>.</div></li>
+  </ul>
+
+  <footer>Strobic was made by Nate Costello. Retrospective page, written December 2026.</footer>
+</main>
+</body>
+</html>

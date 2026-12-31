@@ -1,0 +1,126 @@
+for each image in set
+    find features and compare to features in remainder of set
+    compute distance to other images
+    image with minimum distance to all other images form the keystone image.
+
+Goal for tomorrow:
+
+Implement alignment for n photos
+Implement masking based on n photos
+
+Figure out how to stitch n >= 3 photos
+
+
+Update 2/29
+
+Now implementing in c++.
+
+Brute force matching with the ratio test is the way to go.  It is slower (about half compared to flann), but far better at finding congruent features.
+
+The value of minHession is critical to producing good matches in low contrast images.  I tested values down as far as 50.  However, the lower you go, the more features are located, so the feature detection increases and the matching (BF) increases even more.
+
+So far, a minHession = 250 in conjuction with a ratio test around 0.5 seems to produce good matches that should yield a quality homography.
+
+Further testing showed that dropping the ransac reprojection threshold t 1.0 or 2.0 gave good results on all trials.
+
+Next step:  implement the averaging function and then the remaining image operations to pull out motion.
+
+The canvas algorithm may be wrong...it seems to work well with a 0.5 scale factor but 0.25 doesn't always work.  It may be worth checking the input first to scale to about .5 of whatever I am testing with as inputs.
+
+Also TODO is error handling and optimizing so feature detection only happens once per image.
+
+Also, its worth exploring the fundemental matrix in addition to homography.  Lastly, now that I have a test method, checking other feature detection algorithms to see if any compare/compete with SURF.
+
+On averaging:
+discarding black pixes:
+Separate channels
+using LUT, 0 = 0, 1-255 = 1
+Add all channels
+rerun LUT, 0 = 0, < 0 = 1
+Then add all images
+divide, element wise, by count of non-black.
+That is the average image.
+
+
+Update 3/10 [personal note removed]
+
+Need to think in terms of pipeline
+1. scale images down to medium size
+2. perform contrast/exposure matching before keypoint extraction (do this on smaller images)
+3. perform exposure matching on smaller images
+4. generate homographies
+1. apply homographies to large images
+2. apply contrast matching to large images
+3. stitch
+
+ToDo: 
+implement threshold for difference extraction
+implement a way to produce fullsize canvas from homographies on scaled images
+clean up code
+error handling
+come up with a threshold on maximum homography
+
+on scaled images, with contrast adjustment, it appears that orb does well
+
+Note:
+it appears that the opencv sticther uses .3 as its confidence for its feature matching step.  I tried this and it doesn't appear to work well (too few matches).
+
+Update on 3/12
+I'm going to use sticher for a lot of the heavy lifting.
+I completed writing a threshold function
+ToDo:
+Package for ios.
+Port AKAZE to sticher or get ORB to work well enough.
+Write objective c wrapper
+Write swift code
+
+Update on 3/13
+Completed port of AKAZE to stitcher
+Starting on Apple Iphone App Tutorials in Swift
+
+
+Update 3-23
+Back and forth on using stitching
+
+Decided to move matcher.cpp into my code to customize.
+TODO: modifiy homography to take some parameters
+convert images to B&W
+equalize hist prior to feature finding
+
+pretty convinced to NOT use stiching
+think I have good parameters along with equalize hist
+need to figure whether i can generates homographies of scaled images and just apply those to full images with no changes
+
+Update 3-27
+I've switched from equalize hist to CLAHE for pre-processing.  its pretty robust.  App ready I'd say.  May want to consider some exposure equalization, but other than that...its ready for v1.
+
+Update 4-4-16
+Version using CLAHE is very robust and works in the OBX with nothing by clouds.
+
+Thinking about a few things:
+1 to make overlaps smoother: if threshold is reached, always used the later image (rather than the largest distance).
+
+On the app interface:
+After burst completion:
+portray a very low res result preview
+allow selection of source images to dynamically update preview (not sure if fast enough)
+allow manual image selection or
+provide three scroll bars for start, end, and rate and allow that to eliminate images and update preview
+I think three sliders is the way to do it (until i come up wiht a better way)!
+
+[name removed] says there is cropping (and alignment) in the instagram upload.  The same may be true of facebook and twitter.  That  would eliminate the need to crop and align within the app.
+
+Update 4/9
+Fuctionality proven on actual phone.
+Memory is going to be a problem.
+
+Need to reformulate to take photos iteratively.
+Ideally would have a way move homographies back and forth between cpp and swift
+[line removed]
+
+
+[notes from a call with a designer about logo and icon work removed]
+
+With canvasing, it looks like there is no way, without incremental saving and reading from disk, to process images at 8MP.  Based on max image sizes on facebook, twitter, and instagram, for the mobile version, we are going to need to scale.  I'm considering running two passes of the function that calculates the canvas size, then scale that canvas to some max MP, and then based on that factor, scale all the other images.  Then canvas.  The upside is this should speed things up considerably.
+
+nned to take another looke at findTransformatinECC

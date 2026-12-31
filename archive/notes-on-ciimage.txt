@@ -1,0 +1,16 @@
+Some notes on CIImage and related:
+
+Upon doing timing analysis on computeMaxDifferenceForDisplay:
+Pulling an image from photoStore is about 100 ms.
+Loading an image from immageAccumulator into a filter is about 100 ms.
+Everything else is single digit ms.
+There is no more worthwhile optimazation to be done with the kernel involved as such.
+
+I tried using tail recursion to bypass the imageAccumulator, which simply racked up a lot of memory usage,
+which would limit to 8 images or less, roughly.  Also, it appears to push a long render to the end of the process when the CIImage is rendered to a CGImageRef.  I tried using and EAGLContext (in CIContext), but that provided negligable benefit, and resulted in very strange distortions to the images.
+
+I also tried using an array of maxDiffFilters, to avoid recursion.  Essentially the same performances as the tail recursive case.
+
+So...no real time performance for this application.  Not in the cards without a deep dive and discussion with some apple engineers...maybe brad larson the GPUImage guy would have some insight.
+
+Oh...I also looked at making the color space in CIImageAccumulator nil....but its required to be non nil.  So so much for that.

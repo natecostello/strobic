@@ -1,0 +1,1268 @@
+//
+//  utilities.cpp
+//  time_stamp_cl
+//
+//  Created by Nathaniel Costello on 2/28/16.
+//  Copyright © 2016 tunafish. All rights reserved.
+//
+
+#include "utilities.hpp"
+
+#include <iostream>
+#include <algorithm>
+#include <stdio.h>
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/features2d.hpp>
+//#include <opencv2/calib3d.hpp>
+#include "calib3d.hpp"
+#include <opencv2/xfeatures2d.hpp>
+#include "opencv2/highgui.hpp" //only used for troubleshooting
+#include "opencv2/stitching/detail/exposure_compensate.hpp"
+
+
+using namespace cv;
+using namespace cv::xfeatures2d;
+
+cv::Mat createKeyImageCanvas(cv::Mat key_image, std::vector<cv::Mat> images)
+{
+    double factor = 0.5;
+    //double factor = 1.0;
+    
+    // scale the key image
+    Mat key_image_scaled;
+    resize(key_image, key_image_scaled, Size(), factor, factor);
+    std::cout << "scaled key_image\n";
+    
+    // scale the remaining images
+    std::vector<Mat> images_scaled;
+    Mat image_scaled;
+    for (Mat img : images){
+        resize(img, image_scaled, Size(), factor, factor);
+        images_scaled.push_back(image_scaled.clone());
+    }
+    
+    // find homagraphy and bounding x y values for each image
+    double min_x = 0;
+    double min_y = 0;
+    double max_x = key_image_scaled.cols;
+    double max_y = key_image_scaled.rows;
+    
+    std::cout << "min_x: " << min_x << " min_y: " << min_y
+              << " max_x: " << max_x << " max_y: " << max_y << '\n';
+    
+    Mat homography_matrix;
+    std::vector<double> aligned_dimensions;
+    
+    // Find bounding canvas dimensions
+    for (Mat img : images_scaled){
+        homography_matrix = getHomography(key_image_scaled, img);
+        
+        if (homography_matrix.empty()) {
+            // TODO: throw an exeption (probably in getHomography)
+            std::cout << "Could not calculate homography";
+        }
+        
+        std::cout << "Untranslated Homography:\n" << homography_matrix << "\n";
+        
+        aligned_dimensions = getTransformedDimensions(img, homography_matrix);
+        
+        // TODO: put this elsewhere
+        int min_x_index = 0; int min_y_index = 1; int max_x_index = 2; int max_y_index = 3;
+        
+        min_x = std::min(min_x, aligned_dimensions[min_x_index]);
+        min_y = std::min(min_y, aligned_dimensions[min_y_index]);
+        max_x = std::max(max_x, aligned_dimensions[max_x_index]);
+        max_y = std::max(max_y, aligned_dimensions[max_y_index]);
+    }
+    
+    std::cout << "min_x: " << min_x << " min_y: " << min_y
+    << " max_x: " << max_x << " max_y: " << max_y << '\n';
+    
+    int margin = 40;
+    int x_total = margin + std::abs(min_x)/factor + max_x/factor + margin;
+    int y_total = margin + std::abs(min_y)/factor + max_y/factor + margin;
+    
+    Mat canvas(y_total, x_total, CV_8UC3, Scalar(0,0,0));
+    std::cout << " canvas initilized\n";
+    
+    // offset key_image into new canvas
+    
+    int x_offset = std::abs(min_x)/factor + margin;
+    int y_offset = std::abs(min_y)/factor + margin;
+    std::cout << " key image offset calculated\n";
+    std::cout << "x_offset " << x_offset << "\n";
+    std::cout << "y_offset " << y_offset << "\n";
+    key_image.copyTo(canvas.rowRange(y_offset, y_offset+key_image.rows).colRange(x_offset, x_offset+key_image.cols));
+    
+    return canvas;
+}
+
+cv::Mat getHomography(cv::Mat key_image, cv::Mat unaligned_image)
+{
+    //TODO: Proper error handling
+    if (!key_image.data || !unaligned_image.data) {
+        std::cout << " Error reading images\n";
+    }
+    
+    // Get descritors and features
+    std::vector<KeyPoint> keypoints_key_image, keypoints_unal_image;
+    Mat descriptors_key_image, descriptors_unal_image;
+    computeKeyPointsAndDescriptors_SURF(key_image, keypoints_key_image, descriptors_key_image);
+    computeKeyPointsAndDescriptors_SURF(unaligned_image, keypoints_unal_image, descriptors_unal_image);
+
+    std::vector<DMatch> matches;
+    double lowe_ratio = 0.6;
+    int norm_type = NORM_L2;
+    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
+   
+    std::vector<Point2f> points_key_image;
+    std::vector<Point2f> points_unal_image;
+    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
+    
+    double RANSAC_threshold = 0.05;  //both 2.0 and 1.0 seem too work pretty well on gandee and mar test cases.  Not sure what effect on timing is (seems similar). (and on ried's test)
+    
+    //This call is tricky.  It was done backwards for part of the python implementation.
+    //The terminology to remember is that unaligned image points are the source, and they are
+    //being mapped to the key image points, which is the destination plane.
+    Mat homography = findHomography(points_unal_image, points_key_image, RANSAC, RANSAC_threshold);
+    
+    return homography;
+}
+
+void getHomography(cv::Mat key_image, cv::Mat unaligned_image, cv::Mat& homography, double reprojectionThreshold)
+{
+    //TODO: Proper error handling
+    if (!key_image.data || !unaligned_image.data) {
+        std::cout << " Error reading images\n";
+    }
+    
+    // Get descritors and features
+    std::vector<KeyPoint> keypoints_key_image, keypoints_unal_image;
+    Mat descriptors_key_image, descriptors_unal_image;
+    computeKeyPointsAndDescriptors_SURF(key_image, keypoints_key_image, descriptors_key_image);
+    computeKeyPointsAndDescriptors_SURF(unaligned_image, keypoints_unal_image, descriptors_unal_image);
+    
+    std::vector<DMatch> matches;
+    double lowe_ratio = 0.6;
+    int norm_type = NORM_L2;
+    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
+    
+    std::vector<Point2f> points_key_image;
+    std::vector<Point2f> points_unal_image;
+    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
+    
+    homography = findHomography(points_unal_image, points_key_image, RANSAC, reprojectionThreshold);
+}
+
+
+cv::Mat getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image)
+{
+    //TODO: Proper error handling
+    
+    std::vector<DMatch> matches;
+    double lowe_ratio = 0.5;
+    int norm_type = NORM_L2;
+    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
+    
+    std::vector<Point2f> points_key_image;
+    std::vector<Point2f> points_unal_image;
+    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
+    
+    double RANSAC_threshold = 1; // this is what I used previously. TODO: should play with it
+    //double RANSAC_threshold = 10.0; //
+    
+    //This call is tricky.  It was done backwards for part of the python implementation.
+    //The terminology to remember is that unaligned image points are the source, and they are
+    //being mapped to the key image points, which is the destination plane.
+    Mat homography = findHomography(points_unal_image, points_key_image, RANSAC, RANSAC_threshold);
+    return homography;
+}
+
+void getHomography(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image, cv::Mat& homography, double reprojectionThreshold)
+{
+    //TODO: Proper error handling
+    
+    std::vector<DMatch> matches;
+    double lowe_ratio = 0.6;
+    int norm_type = NORM_L2;
+    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
+    
+    std::vector<Point2f> points_key_image;
+    std::vector<Point2f> points_unal_image;
+    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
+    
+    homography = findHomography(points_unal_image, points_key_image, RANSAC, reprojectionThreshold);
+}
+
+void getHomographyAnalysis(cv::Mat descriptors_key_image, std::vector<cv::KeyPoint> keypoints_key_image, cv::Mat descriptors_unal_image, std::vector<cv::KeyPoint> keypoints_unal_image, cv::Mat& homography, double reprojectionThreshold, cv::Mat& lier_mask)
+{
+    std::vector<DMatch> matches;
+    double lowe_ratio = 0.6;
+    int norm_type = NORM_L2;
+    matchFeatures(descriptors_key_image, descriptors_unal_image, matches, lowe_ratio, norm_type);
+    
+    std::vector<Point2f> points_key_image;
+    std::vector<Point2f> points_unal_image;
+    correspondPoints(keypoints_key_image, keypoints_unal_image, matches, points_key_image, points_unal_image);
+    
+    homography = findHomography(points_unal_image, points_key_image, RANSAC, reprojectionThreshold, lier_mask);
+    
+    //test
+}
+
+
+
+std::vector<double> getTransformedDimensions(cv::Mat unaligned_image, cv::Mat homography)
+{
+    double x = unaligned_image.cols;
+    double y = unaligned_image.rows;
+    
+    //construct the points that form the unaligned image corners
+    Mat base_p1 = (Mat_<double>(3,1) << 0, 0, 1);
+    Mat base_p2 = (Mat_<double>(3,1) << x, 0, 1);
+    Mat base_p3 = (Mat_<double>(3,1) << 0, y, 1);
+    Mat base_p4 = (Mat_<double>(3,1) << x, y, 1);
+    
+    //process the first point to initialize the maximums and minimums
+    //this is accomplished by transforming the point and normalizing it
+    //see math behind findHomography in opencv documentation
+    std::cout << "corner_vector=\n" << base_p1 << "\n";
+    Mat homo_point = homography * base_p1;
+    std::cout << "Homograph * corner_vector=\n" << homo_point << "\n";
+    double normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
+    double normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
+    
+    double max_x = normalized_x;
+    double max_y = normalized_y;
+    double min_x = normalized_x;
+    double min_y = normalized_y;
+    
+    //iterate over the remaining corner points obtaining the transformed and normalized points
+    //set values for the maximums based on the normalized points
+    
+    std::vector<Mat> points = {base_p2, base_p3, base_p4};
+    
+    for (Mat point : points){
+        homo_point = homography * point;
+        normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
+        normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
+        
+        if (normalized_x > max_x) max_x = normalized_x;
+        if (normalized_y > max_y) max_y = normalized_y;
+        if (normalized_x < min_x) min_x = normalized_x;
+        if (normalized_y < min_y) min_y = normalized_y;
+    }
+    
+    std::vector<double> dimensions = {min_x, min_y, max_x, max_y};
+    
+    return dimensions;
+}
+
+void computeKeyPointsAndDescriptors_SURF(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
+{
+    int minHessian = 300; // 400 is recommended value
+    Ptr<SURF> detector = SURF::create();
+    detector->setHessianThreshold(minHessian);
+    detector->detectAndCompute(image, Mat(), keypoints, descriptors);
+    std::cout << " SURF complete\n";
+}
+
+void computeKeyPointsAndDescriptors_ORB(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
+{
+    Ptr<ORB> detector = ORB::create();
+    detector->detectAndCompute(image, Mat(), keypoints, descriptors);
+    std::cout << " ORB complete\n";
+}
+
+void computeKeyPointsAndDescriptors_AKAZE(cv::Mat image, std::vector<cv::KeyPoint>& keypoints, cv::Mat& descriptors)
+{
+    Ptr<AKAZE> detector = AKAZE::create();
+    
+    detector->setDescriptorSize(256); //default is 0 (128 and 256 both matched faster)
+    // Ultimate test 21 images
+    // Brute force:
+    //  0 -> 9292 ms
+    // 32 -> 1334 ms * started to see bad alignment
+    // 64 -> 1847 ms
+    //128 -> 2898 ms
+    //256 -> 5109 ms
+    //512 -> ERROR
+    // With FlannLSH even accounting for cores wasnt that great + seg fault unpredicable
+    
+    
+    detector->setDescriptorType(AKAZE::DESCRIPTOR_MLDB); //default is MLDB
+    detector->setDescriptorChannels(3); //default is 3 (1,2,3)
+    //detector->setThreshold(0.0004f); //default is 0.001f
+    detector->setThreshold(0.00004f); //default is 0.001f
+    detector->setNOctaves(3); //default is 4
+    detector->setNOctaveLayers(4); //default is 4
+    detector->setDiffusivity(KAZE::DIFF_PM_G2); //default is PM_G2
+    
+    detector->detectAndCompute(image, Mat(), keypoints, descriptors);
+}
+
+
+
+cv::Mat alignImageToKeyImage(cv::Mat key_image, cv::Mat unaligned_image, cv::Mat homography)
+{
+    Mat aligned_image;
+    //warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_NEAREST);
+    warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_LINEAR);
+    
+//    warpPerspective(unaligned_image, aligned_image, homography, key_image.size(), INTER_LINEAR, BORDER_CONSTANT);
+    Mat border_mask = computeBorderMask(aligned_image);
+    erode(border_mask, border_mask, Mat(), Point(-1, -1), 1, BORDER_CONSTANT, 1);
+    
+    Mat border_mask_inv;
+    bitwise_not(border_mask, border_mask_inv);
+    bitwise_and(aligned_image, Mat::zeros(aligned_image.rows, aligned_image.cols, CV_8UC3), aligned_image, border_mask_inv);
+    
+    return aligned_image;
+}
+
+cv::Mat computeAverageImage(std::vector<cv::Mat> images)
+{
+    //create look up table
+    Mat lookUpTable(1, 256, CV_8U);
+    uchar* p = lookUpTable.ptr();
+    for (int i = 0; i < 256; i++) {
+        if (i == 0)
+            p[i] = 0;
+        else
+            p[i] = 1;
+    }
+//    std::cout << "lookup table created\n";
+    // split channels
+    Mat non_black_count = Mat::zeros(images[0].rows, images[0].cols, CV_32FC1);
+    
+    for (Mat image: images){
+        
+        Mat image_non_zero;
+        LUT(image, lookUpTable, image_non_zero);
+        
+        std::vector<Mat> bgr_channels_non_zero;
+        split(image_non_zero, bgr_channels_non_zero);
+        
+//        std::cout << "About to add non_zero_channels\n";
+        
+        Mat composite_non_zero = bgr_channels_non_zero[0] + bgr_channels_non_zero[1] + bgr_channels_non_zero[2];
+        
+//        std::cout << "Adding non_zero_channels successful\n";
+        
+        LUT(composite_non_zero, lookUpTable, composite_non_zero);
+//        std::cout << "LUT on composit_non_zero successful\n";
+//        imwrite("composite_non_zero.png", composite_non_zero * 255);
+        
+        add(non_black_count, composite_non_zero, non_black_count, noArray(), CV_32FC1);
+        // I don't think this is necessary to do on separate channels consider optimizing
+//        std::cout << "one image processed for non_black_count\n";
+    }
+    
+    Mat non_black_count_c3;
+    std::vector<Mat> non_black_count_vec = {non_black_count, non_black_count, non_black_count};
+    merge(non_black_count_vec, non_black_count_c3);
+    
+//    std::cout << "non_black_count channels merged\n";
+//    imwrite("non_black_count_c3.png", non_black_count_c3 * 2000000);
+    
+    
+    Mat image_sum = Mat::zeros(images[0].rows, images[0].cols, CV_32FC3);
+    for (Mat image: images){
+        add(image_sum, image, image_sum, noArray(), CV_32FC3);
+    }
+    
+//    std::cout << "images summed\n";
+    
+    Mat image_average;
+    double scale_factor = 1;
+    divide(image_sum, non_black_count_c3, image_average, scale_factor, CV_8U);
+    
+//    std::cout << "images divided by non_black_count\n";
+    
+//    GaussianBlur(image_average, image_average, Size(5,5), 0, 0, BORDER_DEFAULT);
+//    GaussianBlur(image_average, image_average, Size(5,5), 0, 0, BORDER_DEFAULT);
+//    
+    return image_average;
+}
+
+cv::Mat computeMaxDiffImage(std::vector<cv::Mat> images)
+{
+    int num_images = images.size();
+    int max_x = images[0].cols;
+    int max_y = images[0].rows;
+    
+    Mat average_image = computeAverageImage(images);
+    imwrite("average_image.png", average_image);
+    
+    
+    
+    Mat max_diff_image = Mat::zeros(max_y, max_x, CV_8UC3);
+    
+    Mat average_image_mat = Mat(max_y, max_y, CV_16UC3);
+    average_image_mat = average_image;
+    
+    Mat max_diff = Mat::zeros(max_y, max_x, CV_16U);
+    
+    for (int i = 0; i < num_images; i++){
+        
+        imwrite("image" + std::to_string(i) + ".png", images[i]);
+        
+        // create mask for black areas
+        Mat image_gray;
+        cvtColor(images[i], image_gray, COLOR_BGR2GRAY);
+        Mat black_mask = Mat::zeros(max_y, max_x, CV_8U);
+        threshold(image_gray, black_mask, 1, 255, THRESH_BINARY);
+        
+        imwrite("black_mask" + std::to_string(i) + ".png", black_mask * 255);
+        
+        std::cout << "created mask for black areas\n";
+        
+        // calcuate image difference from average
+        //Mat image_mat = Mat(max_y, max_x, CV_16SC3);
+        Mat image_mat = Mat::zeros(max_y, max_x, CV_16UC3); //May not be necessary
+        image_mat = images[i];
+        
+        Mat image_diff_mat = Mat::zeros(max_y, max_x, CV_16UC3);  //May not be necessary instead try just declaring
+        //Mat image_diff_mat = abs(average_image_mat - image_mat);
+        //image_diff_mat = abs(average_image_mat - image_mat);
+        //replacing the above expression:
+        subtract(average_image_mat, image_mat, image_diff_mat, black_mask, CV_16SC3);
+        image_diff_mat = abs(image_diff_mat);
+        
+        std::cout << "calculated absolute value of average image minus image\n";
+        
+        // now have to sum the three channels at each pixel
+        // the best way is probably to split and add
+        Mat b, r, g; //not sure if needed
+        std::vector<Mat> bgr_vec = {b, r, g}; //not sure if needed
+        split(image_diff_mat, bgr_vec);
+        Mat image_diff = Mat(max_y, max_x, CV_16U); //may just need declaration
+        //Mat image_diff = bgr_vec[0] + bgr_vec[1] + bgr_vec[2];
+        //break this addition up into add operations to ensure no saturation
+        //image_diff = bgr_vec[0] + bgr_vec[1] + bgr_vec[2];
+//        add(bgr_vec[0], bgr_vec[1], image_diff, noArray(), CV_16UC1);
+//        add(bgr_vec[2], image_diff, image_diff, noArray(), CV_16UC1);
+        //Adding black_mask to see what that does (not much)
+        add(bgr_vec[0], bgr_vec[1], image_diff, black_mask, CV_16UC1);
+        add(bgr_vec[2], image_diff, image_diff, black_mask, CV_16UC1);
+        image_diff.convertTo(image_diff, CV_16U);  // not sure if needed
+        
+        //image_diff is the sum of the absolute difference in each channel of image from the average image
+        imwrite("image_diff" + std::to_string(i) + ".png", image_diff * 1024);
+        
+        
+        std::cout << "calculated channel sum of absolute value of average image minus image\n";
+        std::cout << "test test test\n";
+        std::cout << "black mask size: " << black_mask.size() << "\n";
+        std::cout << "image_diff size: " << image_diff.size() << "\n";
+        
+        bitwise_and(image_diff, image_diff, image_diff, black_mask);
+        //this is expiremental consider initializing a zero matrix out of loop that is used for this
+        Mat black_mask_inv; //move to black mask initialization
+        bitwise_not(black_mask, black_mask_inv);
+        bitwise_and(image_diff, Mat::zeros(image_diff.rows, image_diff.cols, image_diff.type()), image_diff, black_mask_inv);
+        
+        //image_diff now masked by the black boarders of the image (but not really)
+        imwrite("image_diff_masked" + std::to_string(i) + ".png", image_diff * 1024);
+        
+        std::cout << "masked image difference with black area mask\n";
+        std::cout << "max_diff size: " << max_diff.size() << "\n";
+        std::cout << "image_diff size: " << image_diff.size() << "\n";
+        std::cout << "max_diff type: " << max_diff.type() << "\n";
+        std::cout << "image_diff type: " << image_diff.type() << "\n";
+        
+        Mat image_diff_mask;
+        compare(image_diff, max_diff, image_diff_mask, CMP_GE);
+        //expiremental
+//        compare(image_diff, max_diff, image_diff_mask, CMP_GT);
+        // this below line was critical to making this work
+        bitwise_and(image_diff_mask, Mat::zeros(image_diff_mask.rows, image_diff_mask.cols, image_diff_mask.type()), image_diff_mask, black_mask_inv);
+        
+        //image_diff_mask is a matrix that consists of '1s' at pixel locations where image_diff is greater than max_diff and zero's otherwise.  It is also masked with zeros in areas not covered by image of this iteration
+        imwrite("image_diff_mask" + std::to_string(i) + ".png", image_diff_mask * 1024);
+        std::cout << "created image difference mask\n";
+        
+        Mat max_diff_mask;
+        bitwise_not(image_diff_mask, max_diff_mask);
+        //expiremental (when used, cut off final image around last black mask...no surprise)
+//        bitwise_and(max_diff_mask, Mat::zeros(max_diff_mask.rows, max_diff_mask.cols, max_diff_mask.type()), max_diff_mask, black_mask_inv);
+//        
+        //max_diff_max is the inverse of image_diff_mask
+        std::cout << "created max difference mask\n";
+        
+        Mat image_keep;
+        bitwise_and(images[i], images[i], image_keep, image_diff_mask);
+        imwrite("image_keep" + std::to_string(i) + ".png", image_keep);
+        // image_keep is the collection of pixels from the image of this iteration that will be carried over going forward.  The correspond to the locations of '1's in image diff mask.
+        
+        std::cout << "extracted image portion to keep\n";
+        
+        Mat image_diff_keep;
+        bitwise_and(image_diff, image_diff, image_diff_keep, image_diff_mask);
+        imwrite("image_diff_keep" + std::to_string(i) + ".png", image_diff_keep);
+        
+        std::cout << "extracted image difference portion to keep\n";
+        
+        Mat max_diff_keep;
+        bitwise_and(max_diff, max_diff, max_diff_keep, max_diff_mask);
+        imwrite("max_diff_keep.png", max_diff_keep);
+        imwrite("max_diff_keep" + std::to_string(i) + ".png", max_diff_keep*1024);
+        
+        std::cout << "extracted max portion to keep\n";
+        
+        max_diff = image_diff_keep + max_diff_keep;
+        imwrite("max_diff" + std::to_string(i) + ".png", max_diff * 1024);
+        
+        std::cout << "updated max difference\n";
+        
+        Mat max_diff_image_keep;
+        bitwise_and(max_diff_image, max_diff_image, max_diff_image_keep, max_diff_mask);
+        
+        add(image_keep, max_diff_image_keep, max_diff_image);
+        imwrite("max_diff_image" + std::to_string(i) + ".png", max_diff_image);
+        
+    }
+    
+    return max_diff_image;
+}
+
+cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images)
+{
+    int num_images = images.size();
+    int max_x = images[0].cols;
+    int max_y = images[0].rows;
+    
+    Mat average_image = computeAverageImage(images);
+//    imwrite("average_image.png", average_image);
+    
+    Mat max_diff_image = Mat::zeros(max_y, max_x, CV_8UC3);
+    
+    Mat average_image_mat = Mat(max_y, max_y, CV_16UC3);
+    average_image_mat = average_image;
+    
+    Mat max_diff = Mat::zeros(max_y, max_x, CV_16U);
+    Mat zero_mat_U16 = Mat::zeros(max_y, max_x, CV_16U);
+    Mat zero_mat_U8 = Mat::zeros(max_y, max_x, CV_8U);
+    Mat zero_mat_U8C3 = Mat::zeros(max_y, max_x, CV_8UC3);
+    
+    for (int i = 0; i < num_images; i++){
+        
+//        imwrite("image" + std::to_string(i) + ".png", images[i]);
+        
+        // create mask for black areas (and inverse mask)
+        Mat image_gray;
+        cvtColor(images[i], image_gray, COLOR_BGR2GRAY);
+//        Mat black_mask = Mat::zeros(max_y, max_x, CV_8U);
+        Mat black_mask;
+        threshold(image_gray, black_mask, 1, 255, THRESH_BINARY);
+        
+        Mat black_mask_inv; //move to black mask initialization
+        bitwise_not(black_mask, black_mask_inv);
+        
+//        imwrite("black_mask" + std::to_string(i) + ".png", black_mask * 255);
+        
+//        std::cout << "created mask for black areas\n";
+        
+        // calcuate image difference from average
+        //Mat image_mat = Mat(max_y, max_x, CV_16SC3);
+//        Mat image_mat = Mat::zeros(max_y, max_x, CV_16UC3); //May not be necessary
+//        Mat image_mat;
+        Mat image_mat = images[i];
+        
+//        Mat image_diff_mat = Mat::zeros(max_y, max_x, CV_16UC3);  //May not be necessary instead try just declaring
+        Mat image_diff_mat;
+        //Mat image_diff_mat = abs(average_image_mat - image_mat);
+        //image_diff_mat = abs(average_image_mat - image_mat);
+        //replacing the above expression:
+        subtract(average_image_mat, image_mat, image_diff_mat, black_mask, CV_16SC3);
+        image_diff_mat = abs(image_diff_mat);
+        
+//        std::cout << "calculated absolute value of average image minus image\n";
+        
+        // now have to sum the three channels at each pixel
+        // the best way is probably to split and add
+//        Mat b, r, g; //not sure if needed
+//        std::vector<Mat> bgr_vec = {b, r, g}; //not sure if needed
+        std::vector<Mat> bgr_vec;
+        split(image_diff_mat, bgr_vec);
+//        Mat image_diff = Mat(max_y, max_x, CV_16U); //may just need declaration
+        Mat image_diff;
+        //Mat image_diff = bgr_vec[0] + bgr_vec[1] + bgr_vec[2];
+        //break this addition up into add operations to ensure no saturation
+        //image_diff = bgr_vec[0] + bgr_vec[1] + bgr_vec[2];
+        //        add(bgr_vec[0], bgr_vec[1], image_diff, noArray(), CV_16UC1);
+        //        add(bgr_vec[2], image_diff, image_diff, noArray(), CV_16UC1);
+        //Adding black_mask to see what that does (not much)
+        add(bgr_vec[0], bgr_vec[1], image_diff, black_mask, CV_16UC1);
+        add(bgr_vec[2], image_diff, image_diff, black_mask, CV_16UC1);
+        //image_diff.convertTo(image_diff, CV_16U);  // not sure if needed
+        
+        //image_diff is the sum of the absolute difference in each channel of image from the average image
+//        imwrite("image_diff" + std::to_string(i) + ".png", image_diff * 1024);
+        
+        
+//        std::cout << "calculated channel sum of absolute value of average image minus image\n";
+//        std::cout << "test test test\n";
+//        std::cout << "black mask size: " << black_mask.size() << "\n";
+//        std::cout << "image_diff size: " << image_diff.size() << "\n";
+        
+        bitwise_and(image_diff, image_diff, image_diff, black_mask);
+        //this is expiremental consider initializing a zero matrix out of loop that is used for this
+        
+//        bitwise_and(image_diff, Mat::zeros(image_diff.rows, image_diff.cols, image_diff.type()), image_diff, black_mask_inv);
+        bitwise_and(image_diff, zero_mat_U16, image_diff, black_mask_inv);
+        
+        //image_diff now masked by the black boarders of the image (but not really)
+//        imwrite("image_diff_masked" + std::to_string(i) + ".png", image_diff * 1024);
+        
+//        std::cout << "masked image difference with black area mask\n";
+//        std::cout << "max_diff size: " << max_diff.size() << "\n";
+//        std::cout << "image_diff size: " << image_diff.size() << "\n";
+//        std::cout << "max_diff type: " << max_diff.type() << "\n";
+//        std::cout << "image_diff type: " << image_diff.type() << "\n";
+        
+        Mat image_diff_mask;
+        compare(image_diff, max_diff, image_diff_mask, CMP_GE);
+        //expiremental
+        //        compare(image_diff, max_diff, image_diff_mask, CMP_GT);
+        // this below line was critical to making this work
+//        bitwise_and(image_diff_mask, Mat::zeros(image_diff_mask.rows, image_diff_mask.cols, image_diff_mask.type()), image_diff_mask, black_mask_inv);
+        bitwise_and(image_diff_mask, zero_mat_U8, image_diff_mask, black_mask_inv);
+        
+        //image_diff_mask is a matrix that consists of '1s' at pixel locations where image_diff is greater than max_diff and zero's otherwise.  It is also masked with zeros in areas not covered by image of this iteration
+//        imwrite("image_diff_mask" + std::to_string(i) + ".png", image_diff_mask * 1024);
+//        std::cout << "created image difference mask\n";
+        
+        Mat max_diff_mask;
+        bitwise_not(image_diff_mask, max_diff_mask);
+        //expiremental (when used, cut off final image around last black mask...no surprise)
+        //        bitwise_and(max_diff_mask, Mat::zeros(max_diff_mask.rows, max_diff_mask.cols, max_diff_mask.type()), max_diff_mask, black_mask_inv);
+        //
+        //max_diff_max is the inverse of image_diff_mask
+//        std::cout << "created max difference mask\n";
+        
+        Mat image_keep;
+//        bitwise_and(images[i], images[i], image_keep, image_diff_mask);
+        bitwise_or(images[i], zero_mat_U8C3, image_keep, image_diff_mask);
+//        imwrite("image_keep" + std::to_string(i) + ".png", image_keep);
+        // image_keep is the collection of pixels from the image of this iteration that will be carried over going forward.  The correspond to the locations of '1's in image diff mask.
+        
+//        std::cout << "extracted image portion to keep\n";
+        
+        Mat image_diff_keep;
+//        bitwise_and(image_diff, image_diff, image_diff_keep, image_diff_mask);
+        bitwise_or(image_diff, zero_mat_U16, image_diff_keep, image_diff_mask); //seems faster than above by about 80 milliseconds
+//        imwrite("image_diff_keep" + std::to_string(i) + ".png", image_diff_keep);
+        
+//        std::cout << "extracted image difference portion to keep\n";
+        
+        Mat max_diff_keep;
+//        bitwise_and(max_diff, max_diff, max_diff_keep, max_diff_mask);
+        bitwise_or(max_diff, zero_mat_U16, max_diff_keep, max_diff_mask);
+//        imwrite("max_diff_keep.png", max_diff_keep);
+//        imwrite("max_diff_keep" + std::to_string(i) + ".png", max_diff_keep*1024);
+        
+//        std::cout << "extracted max portion to keep\n";
+        
+        max_diff = image_diff_keep + max_diff_keep;
+//        imwrite("max_diff" + std::to_string(i) + ".png", max_diff * 1024);
+        
+//        std::cout << "updated max difference\n";
+        
+        Mat max_diff_image_keep;
+//        bitwise_and(max_diff_image, max_diff_image, max_diff_image_keep, max_diff_mask);
+        bitwise_or(max_diff_image, zero_mat_U8C3, max_diff_image_keep, max_diff_mask);
+        
+        add(image_keep, max_diff_image_keep, max_diff_image);
+//        imwrite("max_diff_image" + std::to_string(i) + ".png", max_diff_image);
+        
+    }
+    
+    return max_diff_image;
+}
+
+
+cv::Mat computeMaxDiffImageOP(std::vector<cv::Mat> images, int diff_threshold)
+{
+    int num_images = images.size();
+    int max_x = images[0].cols;
+    int max_y = images[0].rows;
+    
+    Mat average_image = computeAverageImage(images);
+    imwrite("average_image.png", average_image);
+    
+    //stricly troubleshooting will affect performance
+    std::vector<cv::Mat> images_no_key;
+    for (int i = 0; i < num_images - 1; i++)
+    {
+        images_no_key.push_back(images[i]);
+    }
+    Mat average_image_no_key = computeAverageImage(images_no_key);
+    imwrite("average_no_key.png", average_image_no_key);
+    
+    //end of strickly troubleshooting
+    Mat max_diff_image = average_image.clone();
+    
+    
+    
+    Mat max_diff = Mat::zeros(max_y, max_x, CV_16U);
+    Mat zero_mat_U16 = Mat::zeros(max_y, max_x, CV_16U);
+    Mat zero_mat_U8 = Mat::zeros(max_y, max_x, CV_8U);
+    Mat zero_mat_U8C3 = Mat::zeros(max_y, max_x, CV_8UC3);
+    
+    for (int i = 0; i < num_images; i++){
+        
+        
+        // create mask for black areas (and inverse mask)
+        Mat black_mask = computeBorderMask(images[i]);
+        
+        // erode
+        //erode(black_mask, black_mask, Mat(), Point(-1, -1), 1, BORDER_CONSTANT, 1);
+        
+        Mat black_mask_inv;
+        bitwise_not(black_mask, black_mask_inv);
+//        imwrite("border_mask" + std::to_string(i) + ".png", black_mask);
+        
+//        std::cout << "computed border mask\n";
+        
+        // calcuate image difference from average
+//        Mat image = images[i];
+        Mat image_diff_C3 = Mat::zeros(images[i].rows, images[i].cols, CV_16SC3);
+        subtract(average_image, images[i], image_diff_C3, black_mask, CV_16SC3);
+//        imwrite("image_diff_C3_pre_abs" + std::to_string(i) + ".png", image_diff_C3*5);
+        image_diff_C3 = abs(image_diff_C3);
+//        imwrite("image_diff_C3_" + std::to_string(i) + ".png", image_diff_C3);
+        
+//        std::cout << "calculated absolute value of average image minus image\n";
+        
+        // now have to sum the three channels at each pixel
+        // the best way is probably to split and add
+        //        Mat b, r, g; //not sure if needed
+        //        std::vector<Mat> bgr_vec = {b, r, g}; //not sure if needed
+        std::vector<Mat> image_diff_bgr_vec;
+        split(image_diff_C3, image_diff_bgr_vec);
+        Mat image_diff_C1;
+        //Adding black_mask to see what that does (not much)
+        add(image_diff_bgr_vec[0], image_diff_bgr_vec[1], image_diff_C1, black_mask, CV_16UC1);
+        add(image_diff_bgr_vec[2], image_diff_C1, image_diff_C1, black_mask, CV_16UC1);
+        
+        //image_diff is the sum of the absolute difference in each channel of image from the average image
+//        imwrite("image_diff" + std::to_string(i) + ".png", image_diff_C1 * 255);
+        
+        //Threshold Expirement:
+        Mat diff_threshold_mat = Mat::ones(image_diff_C1.rows, image_diff_C1.cols, CV_16UC1)*diff_threshold;
+//        std::cout << "Completed diff threshold mat construction\n";
+        Mat image_diff_threshold;
+        compare(image_diff_C1, diff_threshold_mat, image_diff_threshold, CMP_GE);
+        
+//        imwrite("image_diff_threshold" + std::to_string(i) + ".png", image_diff_threshold * 255);
+        
+//        std::cout << "Completed diff threshold comparison\n";
+        
+        //Modify image diff by eliminating values below threshold
+        Mat image_diff_threshold_inv;
+        bitwise_not(image_diff_threshold, image_diff_threshold_inv);
+        bitwise_and(image_diff_C1, zero_mat_U16, image_diff_C1, image_diff_threshold_inv);
+        
+//        imwrite("image_diff_after_thresh" + std::to_string(i) + ".png", image_diff_C1 * 255);
+        
+        Mat image_diff_mask;
+        compare(image_diff_C1, max_diff, image_diff_mask, CMP_GE);
+        //expiremental
+        //this below line was critical to making this work
+        bitwise_and(image_diff_mask, Mat::zeros(image_diff_mask.rows, image_diff_mask.cols, image_diff_mask.type()), image_diff_mask, black_mask_inv);
+        
+        //image_diff_mask is a matrix that consists of '1s' at pixel locations where image_diff is greater than max_diff and zero's otherwise.  It is also masked with zeros in areas not covered by image of this iteration
+//        imwrite("image_diff_mask" + std::to_string(i) + ".png", image_diff_mask * 1024);
+//        std::cout << "created image difference mask\n";
+        
+        Mat max_diff_mask;
+        bitwise_not(image_diff_mask, max_diff_mask);
+        
+        //max_diff_max is the inverse of image_diff_mask
+//        std::cout << "created max difference mask\n";
+        
+        Mat image_keep;
+        //        bitwise_and(images[i], images[i], image_keep, image_diff_mask);
+        bitwise_or(images[i], zero_mat_U8C3, image_keep, image_diff_mask);
+        //        imwrite("image_keep" + std::to_string(i) + ".png", image_keep);
+        // image_keep is the collection of pixels from the image of this iteration that will be carried over going forward.  The correspond to the locations of '1's in image diff mask.
+        
+        //        std::cout << "extracted image portion to keep\n";
+        
+        Mat image_diff_keep;
+        //        bitwise_and(image_diff, image_diff, image_diff_keep, image_diff_mask);
+        bitwise_or(image_diff_C1, zero_mat_U16, image_diff_keep, image_diff_mask); //seems faster than above by about 80 milliseconds
+        //        imwrite("image_diff_keep" + std::to_string(i) + ".png", image_diff_keep);
+        
+        //        std::cout << "extracted image difference portion to keep\n";
+        
+        Mat max_diff_keep;
+        //        bitwise_and(max_diff, max_diff, max_diff_keep, max_diff_mask);
+        bitwise_or(max_diff, zero_mat_U16, max_diff_keep, max_diff_mask);
+        //        imwrite("max_diff_keep.png", max_diff_keep);
+        //        imwrite("max_diff_keep" + std::to_string(i) + ".png", max_diff_keep*1024);
+        
+        //        std::cout << "extracted max portion to keep\n";
+        
+        max_diff = image_diff_keep + max_diff_keep;
+        //        imwrite("max_diff" + std::to_string(i) + ".png", max_diff * 1024);
+        
+        //        std::cout << "updated max difference\n";
+        
+        Mat max_diff_image_keep;
+        //        bitwise_and(max_diff_image, max_diff_image, max_diff_image_keep, max_diff_mask);
+        bitwise_or(max_diff_image, zero_mat_U8C3, max_diff_image_keep, max_diff_mask);
+        
+        add(image_keep, max_diff_image_keep, max_diff_image);
+        //        imwrite("max_diff_image" + std::to_string(i) + ".png", max_diff_image);
+        
+    }
+    
+    return max_diff_image;
+}
+
+cv::Mat computeBorderMask(cv::Mat image){
+    Mat image_gray;
+    cvtColor(image, image_gray, COLOR_BGR2GRAY);
+    
+    Mat border_mask;
+    threshold(image_gray, border_mask, 1, 255, THRESH_BINARY);
+    
+    return border_mask;
+}
+
+std::vector<cv::Mat> computeBorderMasks(std::vector<cv::Mat> images){
+    std::vector<Mat> border_masks;
+    
+    for (cv::Mat image : images){
+        border_masks.push_back(computeBorderMask(image));
+    }
+    
+    return border_masks;
+}
+
+std::vector<cv::Mat> compensateExposures(std::vector<cv::Mat> aligned_images, std::vector<cv::Mat> border_masks)
+{
+    
+    //create vector of upper left points of each image (0,0) in our case
+    std::vector<Point> corners;
+    for (int i = 0; i < aligned_images.size(); i++)
+    {
+        corners.push_back(Point(0,0));
+    }
+    
+    //scale images and border masks
+    
+    std::vector<cv::UMat> aligned_images_umat;
+    std::vector<cv::UMat> border_masks_umat;
+    double factor = 0.125;
+    
+    for (int i = 0; i < aligned_images.size(); i++)
+    {
+        Mat image_scaled;
+        Mat border_mask_scaled;
+        
+        resize(aligned_images[i], image_scaled, Size(), factor, factor);
+        std::cout << "resized image\n";
+        aligned_images_umat.push_back(image_scaled.getUMat(ACCESS_READ));
+        std::cout << "added image UMat to vector\n";
+        border_mask_scaled = computeBorderMask(image_scaled);
+        std::cout << "resized border\n";
+        border_masks_umat.push_back(border_mask_scaled.getUMat(ACCESS_READ));
+        std::cout << "added border UMat to vector\n";
+    }
+    
+//    for (int i = 0; i < aligned_images.size(); i++)
+//    {
+//        aligned_images_umat.push_back(aligned_images[i].getUMat(ACCESS_RW));
+//        border_masks_umat.push_back(border_masks[i].getUMat(ACCESS_RW));
+//        imwrite("border_mask" + std::to_string(i) + ".png", border_masks[i]);
+//        imwrite("aligned_image" + std::to_string(i) + ".png", aligned_images[i]);
+//        
+//        
+//    }
+    
+    std::cout << "corners.size() " << corners.size() << '\n';
+    std::cout << "aligned_images_umat.size() " << aligned_images_umat.size() << '\n';
+    std::cout << "border_masks_umat.size() " << border_masks_umat.size() << '\n';
+    
+    Ptr<cv::detail::ExposureCompensator> compensator = cv::detail::ExposureCompensator::createDefault(cv::detail::ExposureCompensator::GAIN_BLOCKS);
+    
+    
+    std::cout << "created compensator \n";
+    
+    compensator->feed(corners, aligned_images_umat, border_masks_umat);
+    
+    std::cout << "completed feed \n";
+    
+    //not sure if this is neccessary
+    std::vector<cv::Mat> compensated_images;
+    for (int i; i < aligned_images.size(); i++)
+    {
+        compensator->apply(i, corners[i], aligned_images[i], border_masks[i]);
+        std::cout << "completed iteration :" << i << "\n";
+    }
+    
+    return aligned_images;
+}
+
+void matchFeatures(cv::Mat descriptors_key_image, cv::Mat descriptors_unaligned_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType)
+{
+    //TODO: Proper error handling
+    
+    // BF Matching using ratio test:
+    BFMatcher matcher(normType);
+    std::vector<std::vector<DMatch>> matches_vec;
+    matcher.knnMatch(descriptors_key_image, descriptors_unaligned_image, matches_vec, 2);  // Find two nearest matches
+    
+    for (int i = 0; i < matches_vec.size(); ++i)
+    {
+        // As in Lowe's paper (.8); can be tuned: used .5 in python
+        if (matches_vec[i][0].distance < lowe_ratio * matches_vec[i][1].distance)
+        {
+            matches.push_back(matches_vec[i][0]);
+        }
+    }
+}
+
+void matchFeaturesLSH(cv::Mat descriptors_key_image, cv::Mat descriptors_unaligned_image, std::vector<cv::DMatch>& matches, double lowe_ratio, int normType)
+{
+    // Flann Matching
+    FlannBasedMatcher matcher(new flann::LshIndexParams(11,19,2));
+    // 13 image test match time
+    //307374 milliseconds for (20,10,2)
+    //never finished for      (30,8,2)
+    //segmentation fault for  (5,24,2)
+    //154777 milliseconds for (10,10,2)
+    //10910.3 milliseconds for(10,20,2)
+    //segmentation fault for  (10,30,2)
+    //segmentation fault for  (10,25,2)
+    //segmentation fault for  (10,22,2)
+    //8323.96 milliseconds for(10,21,2)
+    //9419.01 milliseconds for(11,21,2)
+    //7180.26 milliseconds for(9,21,2)
+    //6094.65 milliseconds for(8,21,2)
+    //5263.25 milliseconds for(7,21,2)
+    //segmentation fault for  (6,21,2)
+    //segmentation fault for  (7,22,2)
+    //6302.33 milliseconds for(7,20,2)
+    //8129.4 milliseconds for BRUTEFORCE
+    
+    // 28 image test match time
+    //20082.1 milliseconds for BRUTEFORCE
+    //segmentation fault for  (7,21,2)
+    //16945.3 milliseconds for(9,21,2)
+    //Segmentation fault for  (8,21,2)
+    //Segmentation fault for  (9,21,1)
+    // note BRUTEFORCE uses all 8 cores LSH uses 1
+    
+    
+    
+    
+    
+    std::vector<std::vector<DMatch>> matches_vec;
+    matcher.knnMatch(descriptors_key_image, descriptors_unaligned_image, matches_vec, 2);  // Find two nearest matches
+    
+    for (int i = 0; i < matches_vec.size(); ++i)
+    {
+        // As in Lowe's paper (.8); can be tuned: used .5 in python
+        if (matches_vec[i][0].distance < lowe_ratio * matches_vec[i][1].distance)
+        {
+            matches.push_back(matches_vec[i][0]);
+        }
+    }
+}
+
+
+void correspondPoints(std::vector<cv::KeyPoint> keypoints_key_image, std::vector<cv::KeyPoint> keypoints_unal_image, std::vector<cv::DMatch> matches, std::vector<cv::Point2f>& key_image_points, std::vector<cv::Point2f>& unaligned_image_points)
+{
+    for (DMatch m : matches){
+        key_image_points.push_back(keypoints_key_image[m.queryIdx].pt);
+        unaligned_image_points.push_back(keypoints_unal_image[m.trainIdx].pt);
+    }
+}
+
+void resizeImage(cv::Mat image, cv::Mat& image_scaled, double& factor, int working_resolution)
+{
+//    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
+//    std::cout << "About to resize one image\n";
+    
+//    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
+//    std::cout << "forcing factor to be: 1\n";
+    factor = min(1.0, sqrt(1.0*working_resolution / image.size().area()));
+//    factor = 1;
+    
+//    std::cout << "IN RESIZEIMAGE (working_resolution)\n";
+//    std::cout << "factor calculated to be: " << factor << "\n";
+    
+    resize(image, image_scaled, Size(), factor, factor, INTER_LINEAR);
+}
+
+void resizeImage(cv::Mat image, cv::Mat& image_scaled, double factor)
+{
+//    std::cout << "IN RESIZEIMAGE (factor)\n";
+//    std::cout << "About to resize one image\n";
+
+    //resize(image, image_scaled, Size(), factor, factor, INTER_LINEAR);
+    resize(image, image_scaled, Size(), factor, factor, INTER_LANCZOS4);
+}
+
+void resizeImages(std::vector<cv::Mat> images, std::vector<cv::Mat>& images_scaled, double factor)
+{
+//    std::cout << "IN RESIZEIMAGES\n";
+//    std::cout << "About to resize several images\n";
+
+    for (Mat img: images){
+        Mat img_scaled;
+        resizeImage(img, img_scaled, factor);
+        images_scaled.push_back(img_scaled.clone());
+    }
+}
+
+void preprocessImage(cv::Mat image, cv::Mat& image_preprocessed)
+{
+    cvtColor(image, image_preprocessed, COLOR_BGR2GRAY);
+    
+    //equalizeHist(image_preprocessed, image_preprocessed);
+//    int clahe_clip_limit = 13;
+//    int clahe_grid_size = 7;
+//    
+//    Ptr<CLAHE> clahe = createCLAHE();
+//    clahe->setClipLimit(clahe_clip_limit);
+//    clahe->setTilesGridSize(Size(clahe_grid_size,clahe_grid_size));
+//    clahe->apply(image_preprocessed, image_preprocessed);
+    
+}
+
+void computeCanvasSizeAndOffset(cv::Size key_image_size, std::vector<cv::Size> images_size, std::vector<cv::Mat> images_homographies, cv::Size& canvas_size, double& x_offset, double& y_offset)
+{
+    
+    // find homagraphy and bounding x y values for each image
+    double min_x = 0;
+    double min_y = 0;
+    double max_x = key_image_size.width;//key_image_scaled.cols;
+    double max_y = key_image_size.height;//key_image_scaled.rows;
+    
+//    std::cout << "min_x: " << min_x << " min_y: " << min_y << " max_x: " << max_x << " max_y: " << max_y << '\n';
+    
+    std::vector<double> aligned_dimensions;
+    
+    // Find bounding canvas dimensions
+    for (int i = 0; i < images_size.size(); i++){
+        double img_max_x;
+        double img_min_x;
+        double img_max_y;
+        double img_min_y;
+        computeTransformedMaxDimensions(images_size[i], images_homographies[i], img_max_x, img_min_x, img_max_y, img_min_y);
+        
+        min_x = std::min(min_x, img_min_x);
+        min_y = std::min(min_y, img_min_y);
+        max_x = std::max(max_x, img_max_x);
+        max_y = std::max(max_y, img_max_y);
+    }
+    
+//    std::cout << "min_x: " << min_x << " min_y: " << min_y << " max_x: " << max_x << " max_y: " << max_y << '\n';
+    
+    // Calculate canvas dimensions
+    int margin = 40;
+    int x_total = margin + std::abs(min_x) + max_x + margin;
+    int y_total = margin + std::abs(min_y) + max_y + margin;
+    
+    canvas_size = Size(x_total, y_total);
+//    std::cout << " canvas initilized\n";
+    
+    // Calculate offset
+    x_offset = std::abs(min_x) + margin;
+    y_offset = std::abs(min_y) + margin;
+    
+//    std::cout << " key image offset calculated\n";
+//    std::cout << "x_offset " << x_offset << "\n";
+//    std::cout << "y_offset " << y_offset << "\n";
+}
+
+void computeTransformedMaxDimensions(cv::Size image_size, cv::Mat homography, double& max_x, double& min_x, double& max_y, double& min_y)
+{
+    double x = image_size.width;
+    double y = image_size.height;
+    
+    //construct the points that form the unaligned image corners
+    Mat base_p1 = (Mat_<double>(3,1) << 0, 0, 1);
+    Mat base_p2 = (Mat_<double>(3,1) << x, 0, 1);
+    Mat base_p3 = (Mat_<double>(3,1) << 0, y, 1);
+    Mat base_p4 = (Mat_<double>(3,1) << x, y, 1);
+    
+    //process the first point to initialize the maximums and minimums
+    //this is accomplished by transforming the point and normalizing it
+    //see math behind findHomography in opencv documentation
+//    std::cout << "INSIDE computeTransformedMaxDimensions-----\n";
+//    std::cout << "corner_vector=\n" << base_p1 << "\n";
+    
+    Mat homo_point = homography * base_p1;
+    
+//    std::cout << "Homograph * corner_vector=\n" << homo_point << "\n";
+    
+    double normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
+    double normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
+    
+    double _max_x = normalized_x;
+    double _max_y = normalized_y;
+    double _min_x = normalized_x;
+    double _min_y = normalized_y;
+    
+    //iterate over the remaining corner points obtaining the transformed and normalized points
+    //set values for the maximums based on the normalized points
+    
+    std::vector<Mat> points = {base_p2, base_p3, base_p4};
+    
+    for (Mat point : points){
+        homo_point = homography * point;
+        normalized_x = homo_point.at<double>(0,0)/homo_point.at<double>(2,0);
+        normalized_y = homo_point.at<double>(1,0)/homo_point.at<double>(2,0);
+        
+        if (normalized_x > _max_x) _max_x = normalized_x;
+        if (normalized_y > _max_y) _max_y = normalized_y;
+        if (normalized_x < _min_x) _min_x = normalized_x;
+        if (normalized_y < _min_y) _min_y = normalized_y;
+    }
+    
+    max_x = _max_x;
+    min_x = _min_x;
+    max_y = _max_y;
+    min_y = _min_y;
+}
+
+void computeTranslationMatrix(double x_offset, double y_offset, cv::Mat& translation_matrix)
+{
+    Point2d inputQuad[4];
+    Point2d outputQuad[4];
+    Point2d shift(x_offset, y_offset);
+    //Point2d shift(y_offset, x_offset);
+    //Point2d shift(0.0, 0.0);
+    inputQuad[0] = Point2d(0.0, 0.0);
+    inputQuad[1] = Point2d(1.0, 0.0);
+    inputQuad[2] = Point2d(0.0, 1.0);
+    inputQuad[3] = Point2d(1.0, 1.0);
+    
+    outputQuad[0] = inputQuad[0] + shift;
+    outputQuad[1] = inputQuad[1] + shift;
+    outputQuad[2] = inputQuad[2] + shift;
+    outputQuad[3] = inputQuad[3] + shift;
+    
+    translation_matrix = getPerspectiveTransform(inputQuad, outputQuad);
+}
+
+void computeScalingUpMatrix(double factor, cv::Mat& scale_up_matrix)
+{
+    Point2d inputQuad[4];
+    Point2d outputQuad[4];
+    
+    inputQuad[0] = Point2d(0.0, 0.0);
+    inputQuad[1] = Point2d(1.0, 0.0);
+    inputQuad[2] = Point2d(0.0, 1.0);
+    inputQuad[3] = Point2d(1.0, 1.0);
+    
+    outputQuad[0] = inputQuad[0] / factor;
+    outputQuad[1] = inputQuad[1] / factor;
+    outputQuad[2] = inputQuad[2] / factor;
+    outputQuad[3] = inputQuad[3] / factor;
+    
+    scale_up_matrix = getPerspectiveTransform(inputQuad, outputQuad);
+    std::cout << "scale up matrix :\n" << scale_up_matrix << '\n';
+
+}
+
+void computeScalingDownMatrix(double factor, cv::Mat& scale_down_matrix)
+{
+    Point2d inputQuad[4];
+    Point2d outputQuad[4];
+    
+    inputQuad[0] = Point2d(0.0, 0.0);
+    inputQuad[1] = Point2d(1.0, 0.0);
+    inputQuad[2] = Point2d(0.0, 1.0);
+    inputQuad[3] = Point2d(1.0, 1.0);
+    
+    outputQuad[0] = inputQuad[0] * factor;
+    outputQuad[1] = inputQuad[1] * factor;
+    outputQuad[2] = inputQuad[2] * factor;
+    outputQuad[3] = inputQuad[3] * factor;
+    
+    scale_down_matrix = getPerspectiveTransform(inputQuad, outputQuad);
+    std::cout << "scale down matrix :\n" << scale_down_matrix << '\n';
+
+}
+
+cv::Mat getPerspectiveTransform( const Point2d src[], const Point2d dst[] )
+{
+    Mat M(3, 3, CV_64F), X(8, 1, CV_64F, M.ptr());
+    double a[8][8], b[8];
+    Mat A(8, 8, CV_64F, a), B(8, 1, CV_64F, b);
+    
+    for( int i = 0; i < 4; ++i )
+    {
+        a[i][0] = a[i+4][3] = src[i].x;
+        a[i][1] = a[i+4][4] = src[i].y;
+        a[i][2] = a[i+4][5] = 1;
+        a[i][3] = a[i][4] = a[i][5] =
+        a[i+4][0] = a[i+4][1] = a[i+4][2] = 0;
+        a[i][6] = -src[i].x*dst[i].x;
+        a[i][7] = -src[i].y*dst[i].x;
+        a[i+4][6] = -src[i].x*dst[i].y;
+        a[i+4][7] = -src[i].y*dst[i].y;
+        b[i] = dst[i].x;
+        b[i+4] = dst[i].y;
+    }
+    
+    solve( A, B, X, DECOMP_SVD );
+    M.ptr<double>()[8] = 1.;
+    
+    return M;
+}
+
+void computeFullSizeHomography(double factor, cv::Mat scaled_homography, cv::Mat& full_homography)
+{
+    Mat up_m;
+    Mat down_m;
+    computeScalingUpMatrix(factor, up_m);
+    computeScalingDownMatrix(factor, down_m);
+    full_homography = scaled_homography * down_m;
+    full_homography = up_m * full_homography;
+}
+
+void computeFullSizeHomography(cv::Mat scale_up_matrix, cv::Mat scale_down_matrix, cv::Mat scaled_homography, cv::Mat& full_homography)
+{
+    full_homography = scaled_homography * scale_down_matrix;
+    full_homography = scale_up_matrix * full_homography;
+}
+
+
+void translateKeyImage(cv::Mat key_image, cv::Mat& dst, cv::Size canvas_size, cv::Mat translation_matrix)
+{
+    //linear interpolation is default
+    warpPerspective(key_image, dst, translation_matrix, canvas_size);
+    
+    //Trim edge
+    Mat border_mask = computeBorderMask(dst);
+    erode(border_mask, border_mask, Mat(), Point(-1, -1), 1, BORDER_CONSTANT, 1);
+    Mat border_mask_inv;
+    bitwise_not(border_mask, border_mask_inv);
+    bitwise_and(dst, Mat::zeros(dst.rows, dst.cols, CV_8UC3), dst, border_mask_inv);
+}
+
+void warpAndTranslateImage(cv::Mat image, cv::Mat& dst, cv::Size canvas_size, cv::Mat homography, cv::Mat translation_matrix)
+{
+    Mat tran_homo = translation_matrix * homography;
+    warpPerspective(image, dst, tran_homo, canvas_size);
+    
+    std::cout << "Trans Homography: " <<'\n' << tran_homo << '\n';
+    
+    //Trim edge
+    Mat border_mask = computeBorderMask(dst);
+    erode(border_mask, border_mask, Mat(), Point(-1, -1), 1, BORDER_CONSTANT, 1);
+    Mat border_mask_inv;
+    bitwise_not(border_mask, border_mask_inv);
+    bitwise_and(dst, Mat::zeros(dst.rows, dst.cols, CV_8UC3), dst, border_mask_inv);
+}
+
+

@@ -1,0 +1,40 @@
+kernel vec4 _countNonBlack(sampler src, __table sampler mult)
+{
+vec4 pixValue; // 2
+vec4 multValue;
+
+float non_black;
+float num_non_black;
+float non_black_added;
+float new_mult;
+
+pixValue = sample(src, samplerCoord(mult)); // 3
+multValue = sample(mult, samplerCoord(mult)); // 3
+
+unpremultiply(pixValue); // 4
+unpremultiply(multValue); // 4
+
+// add all channels, if pixel is black, then non_black is zero
+non_black = pixValue.r + pixValue.g + pixValue.b;
+
+// if non_black is zero, then non_black_added is zero otherwise non_black_added is 1
+//non_black_added = ( non_black <= 0 ? 0 : 1);
+non_black_added = compare(non_black - 0.0001, 0.0, 1.0);
+
+// if mult_val for this pixel is 0, then num_non_black is set to 1 to avoid a later division by zero
+// otherwise, num_non_black is set to 1/multValue
+//num_non_black = ( multValue.r <= 0 ? 1.0 : 1.0 / multValue.r);
+num_non_black = compare(multValue.r - 0.0001, 0.0, 1.0/multValue.r);
+
+num_non_black = num_non_black + non_black_added;
+
+new_mult = compare(num_non_black - 0.0001, 0.0, 1.0/num_non_black);
+//new_mult = 1.0/num_non_black;
+
+multValue.r = new_mult;
+multValue.g = new_mult;
+multValue.b = new_mult;
+multValue.a = 1.0;
+
+return premultiply(multValue);
+}

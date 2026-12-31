@@ -1,0 +1,26 @@
+TestFlight and AppSubmission
+
+1. Log onto itunesconnect.apple.com with apple developer ID
+2. Update required tax and contact information (one time)
+NOTE: Can no longer add users with "technical" role.  Will rely on external beta solely.
+3. If first time submitting App:
+    a. Log onto developer.apple.com
+        b. Go to Account
+        c. Go to "Certificates, Identifiers & Profiles"
+        d. Go to "App IDs"
+        e. Click "+" button
+        f. Fill in "App ID Description" (not sure if this has to match or determines app name - doubtful)
+        g. Select "Explicit App ID" option
+        h. Fill in "Bundle ID" using Bundle ID from your app in xcode [MUST MATCH EXACTLY]
+        i. Enable any applicable App Services
+        j. Click Continue
+        k. Confirm and click Register
+        l. Click done...it should take you back to a page that shows the new App ID in the list.
+    m. Go back to itunesconnect
+        n. Click My Apps
+        o. Click "+"
+        p. Fill out info for New App (select bundle ID from drop down).
+        q. This is where you name your App!
+        r. Fill in information
+    s. Go back to Xcode
+        t. When ready select Product>archive and submit
